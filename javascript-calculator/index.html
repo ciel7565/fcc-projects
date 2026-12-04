@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #1f2933; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #calculator { width: 320px; background: #323f4b; border-radius: 14px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  #display { background: #0b0f13; color: #f5f7fa; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px;
+             text-align: right; font-family: ui-monospace, Consolas, monospace; font-size: 1.9rem; overflow: hidden; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  button { border: 0; border-radius: 8px; padding: 16px 0; font-size: 1.1rem; cursor: pointer; background: #52606d; color: #f5f7fa; }
+  button:hover { background: #616e7c; }
+  .op { background: #3e4c59; }
+  #clear { background: #b91c1c; grid-column: span 2; }
+  #clear:hover { background: #d02a2a; }
+  #equals { background: #0e7490; }
+  #equals:hover { background: #0f8ba8; }
+  #zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+<div id="calculator">
+  <div id="display">0</div>
+  <div class="keys">
+    <button id="clear" type="button">AC</button>
+    <button id="divide" class="op" type="button">/</button>
+    <button id="multiply" class="op" type="button">*</button>
+    <button id="seven" type="button">7</button>
+    <button id="eight" type="button">8</button>
+    <button id="nine" type="button">9</button>
+    <button id="subtract" class="op" type="button">-</button>
+    <button id="four" type="button">4</button>
+    <button id="five" type="button">5</button>
+    <button id="six" type="button">6</button>
+    <button id="add" class="op" type="button">+</button>
+    <button id="one" type="button">1</button>
+    <button id="two" type="button">2</button>
+    <button id="three" type="button">3</button>
+    <button id="equals" type="button">=</button>
+    <button id="zero" type="button">0</button>
+    <button id="decimal" type="button">.</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var OPS = ['+', '-', '*', '/'];
+    var parts = [];
+    var typing = false;
+    var justEvaluated = false;
+    var displayEl = document.getElementById('display');
+
+    function isOp(t) { return OPS.indexOf(t) !== -1; }
+
+    function render() {
+      var v = '0';
+      if (parts.length) {
+        var last = parts[parts.length - 1];
+        if (isOp(last)) {
+          for (var k = parts.length - 2; k >= 0; k--) {
+            if (!isOp(parts[k])) { v = parts[k]; break; }
+          }
+        } else {
+          v = last;
+        }
+      }
+      displayEl.textContent = v;
+    }
+
+    function clearAll() {
+      parts = [];
+      typing = false;
+      justEvaluated = false;
+      displayEl.textContent = '0';
+    }
+
+    function digit(d) {
+      if (justEvaluated) { parts = []; typing = false; justEvaluated = false; }
+      if (!typing) {
+        var last = parts[parts.length - 1];
+        if (last === '-' && parts.length > 1 && isOp(parts[parts.length - 2])) {
+          parts[parts.length - 1] = '-' + d;
+        } else {
+          parts.push(d);
+        }
+        typing = true;
+      } else {
+        var i = parts.length - 1;
+        var cur = parts[i];
+        if (cur === '0') { if (d === '0') { render(); return; } parts[i] = d; }
+        else if (cur === '-0') { if (d === '0') { render(); return; } parts[i] = '-' + d; }
+        else parts[i] = cur + d;
+      }
+      render();
+    }
+
+    function decimal() {
+      if (justEvaluated) { parts = []; typing = false; justEvaluated = false; }
+      if (!typing) { parts.push('0.'); typing = true; }
+      else {
+        var i = parts.length - 1;
+        if (parts[i].indexOf('.') === -1) parts[i] = parts[i] + '.';
+      }
+      render();
+    }
+
+    function operator(op) {
+      if (justEvaluated) { justEvaluated = false; typing = false; }
+      if (!parts.length) {
+        parts.push('0');
+        parts.push(op);
+        typing = false;
+        render();
+        return;
+      }
+      var last = parts[parts.length - 1];
+      if (typing || !isOp(last)) {
+        parts.push(op);
+        typing = false;
+        render();
+        return;
+      }
+      if (op === '-') {
+        if (last === '*' || last === '/') {
+          parts.push('-');
+          typing = false;
+          render();
+          return;
+        }
+      }
+      while (parts.length && isOp(parts[parts.length - 1])) parts.pop();
+      parts.push(op);
+      typing = false;
+      render();
+    }
+
+    function evaluate() {
+      var toks = parts.slice();
+      while (toks.length && isOp(toks[toks.length - 1])) toks.pop();
+      if (!toks.length) { displayEl.textContent = '0'; return; }
+      var acc = parseFloat(toks[0]);
+      for (var k = 1; k < toks.length; k += 2) {
+        var op = toks[k];
+        var n = parseFloat(toks[k + 1]);
+        if (isNaN(n)) break;
+        if (op === '+') acc += n;
+        else if (op === '-') acc -= n;
+        else if (op === '*') acc *= n;
+        else if (op === '/') acc = acc / n;
+      }
+      acc = Math.round(acc * 1e10) / 1e10;
+      var s = String(acc);
+      displayEl.textContent = s;
+      parts = [s];
+      typing = false;
+      justEvaluated = true;
+    }
+
+    var buttons = {
+      zero: '0', one: '1', two: '2', three: '3', four: '4',
+      five: '5', six: '6', seven: '7', eight: '8', nine: '9'
+    };
+    Object.keys(buttons).forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function () { digit(buttons[id]); });
+    });
+    document.getElementById('decimal').addEventListener('click', decimal);
+    document.getElementById('add').addEventListener('click', function () { operator('+'); });
+    document.getElementById('subtract').addEventListener('click', function () { operator('-'); });
+    document.getElementById('multiply').addEventListener('click', function () { operator('*'); });
+    document.getElementById('divide').addEventListener('click', function () { operator('/'); });
+    document.getElementById('equals').addEventListener('click', evaluate);
+    document.getElementById('clear').addEventListener('click', clearAll);
+  })();
+</script>
+<script>var projectName = "javascript-calculator";</script>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>(function(){var d=window.onkeydown,u=window.onkeyup;window.onkeydown=function(e){try{if(d)d(e);}catch(err){}};window.onkeyup=function(e){try{if(u)u(e);}catch(err){}};})();</script>
+</body>
+</html>

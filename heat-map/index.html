@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Global Land-Surface Temperature</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 18px 40px; background: #f5f7fa; color: #22313f;
+           font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    h1 { font-size: 1.45rem; text-align: center; margin: 0 0 4px; }
+    p.desc { text-align: center; margin: 0 0 22px; color: #5b6b7b; }
+    #chart-wrap { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 10px;
+                  box-shadow: 0 8px 26px rgba(20, 40, 60, .10); padding: 18px 22px 10px; overflow-x: auto; }
+    svg { display: block; margin: 0 auto; overflow: visible; }
+    .axis text { font-size: 11px; fill: #3d4f5f; }
+    .axis line, .axis path { stroke: #a9b6c2; }
+    #tooltip { position: absolute; pointer-events: none; opacity: 0;
+               background: rgba(20, 30, 44, .93); color: #fff; padding: 8px 11px; border-radius: 6px;
+               font-size: .82rem; line-height: 1.35; max-width: 240px; z-index: 10;
+               box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .legend text { font-size: 11px; fill: #3d4f5f; }
+
+</style>
+</head>
+<body>
+<h1 id="title">Monthly Global Land-Surface Temperature</h1>
+<p class="desc" id="description">1753 - 2015: base temperature 8.66, cells show monthly variance. Hover a cell for details.</p>
+<div id="chart-wrap">
+<svg id="chart" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+<div id="tooltip"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  window.__fccReady = false;
+  var W = 1000, H = 560, M = { top: 26, right: 30, bottom: 96, left: 110 };
+  var iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+  var svg = d3.select('#chart');
+  var g = svg.append('g').attr('transform', 'translate(' + M.left + ',' + M.top + ')');
+  var tooltip = d3.select('#tooltip');
+  var months = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+
+  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json')
+    .then(function (r) { return r.json(); })
+    .then(function (json) {
+      var base = json.baseTemperature;
+      var data = json.monthlyVariance.map(function (d) {
+        return { year: d.year, month: d.month - 1, variance: d.variance, temp: base + d.variance };
+      });
+
+      var x = d3.scaleLinear()
+        .domain([d3.min(data, function (d) { return d.year; }), d3.max(data, function (d) { return d.year; })])
+        .range([0, iw]);
+      var y = d3.scaleBand()
+        .domain(d3.range(12))
+        .range([0, ih]);
+
+      g.append('g')
+        .attr('id', 'x-axis')
+        .attr('class', 'axis')
+        .attr('transform', 'translate(0,' + ih + ')')
+        .call(d3.axisBottom(x).tickFormat(d3.format('d')).ticks(10));
+
+      g.append('g')
+        .attr('id', 'y-axis')
+        .attr('class', 'axis')
+        .call(d3.axisLeft(y).tickFormat(function (m) { return months[m]; }));
+
+      var cellW = iw / (d3.max(data, function (d) { return d.year; }) - d3.min(data, function (d) { return d.year; }) + 1);
+      var cellH = y.bandwidth();
+
+      var minV = d3.min(data, function (d) { return d.variance; });
+      var maxV = d3.max(data, function (d) { return d.variance; });
+      var colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#fee090', '#fdae61', '#f46d43', '#a50026'];
+      var colorScale = d3.scaleQuantize().domain([minV, maxV]).range(colors);
+
+      g.selectAll('rect.cell')
+        .data(data)
+        .enter()
+        .append('rect')
+        .attr('class', 'cell')
+        .attr('x', function (d) { return x(d.year); })
+        .attr('y', function (d) { return y(d.month); })
+        .attr('width', cellW)
+        .attr('height', cellH)
+        .attr('data-month', function (d) { return d.month; })
+        .attr('data-year', function (d) { return d.year; })
+        .attr('data-temp', function (d) { return d.temp; })
+        .attr('fill', function (d) { return colorScale(d.variance); })
+        .on('mouseover', function (event, d) {
+          tooltip
+            .attr('data-year', d.year)
+            .style('opacity', 1)
+            .html('<strong>' + months[d.month] + ' ' + d.year + '</strong><br>' + d.temp.toFixed(1) + ' &deg;C<br>' +
+                  (d.variance > 0 ? '+' : '') + d.variance.toFixed(1) + ' &deg;C variance');
+          tooltip.style('left', (event.pageX + 14) + 'px').style('top', (event.pageY - 28) + 'px');
+        })
+        .on('mousemove', function (event) {
+          tooltip.style('left', (event.pageX + 14) + 'px').style('top', (event.pageY - 28) + 'px');
+        })
+        .on('mouseout', function () {
+          tooltip.style('opacity', 0).attr('data-year', null);
+        });
+
+      // Legend (continuous color bar built from rects)
+      var legend = svg.append('g').attr('id', 'legend').attr('transform', 'translate(' + (M.left + 40) + ',' + (H - 52) + ')');
+      var steps = 8;
+      var stepW = 46;
+      for (var i = 0; i < steps; i++) {
+        legend.append('rect')
+          .attr('x', i * stepW)
+          .attr('width', stepW)
+          .attr('height', 14)
+          .attr('fill', colors[i]);
+        var v = minV + (maxV - minV) * (i / steps);
+        legend.append('text')
+          .attr('x', i * stepW)
+          .attr('y', 28)
+          .style('font-size', '10px')
+          .style('fill', '#3d4f5f')
+          .text(v.toFixed(1));
+      }
+      legend.append('text')
+        .attr('x', steps * stepW + 10)
+        .attr('y', 12)
+        .style('font-size', '11px')
+        .style('fill', '#3d4f5f')
+        .text('Variance (\u00B0C)');
+      window.__fccReady = true;
+    }).catch(function () { window.__fccReady = true; });
+})();
+</script>
+<script>var projectName = "heat-map";</script>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>(function(){var d=window.onkeydown,u=window.onkeyup;window.onkeydown=function(e){try{if(d)d(e);}catch(err){}};window.onkeyup=function(e){try{if(u)u(e);}catch(err){}};})();</script>
+</body>
+</html>

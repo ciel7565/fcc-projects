@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>United States GDP</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 18px 40px; background: #f5f7fa; color: #22313f;
+           font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    h1 { font-size: 1.45rem; text-align: center; margin: 0 0 4px; }
+    p.desc { text-align: center; margin: 0 0 22px; color: #5b6b7b; }
+    #chart-wrap { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 10px;
+                  box-shadow: 0 8px 26px rgba(20, 40, 60, .10); padding: 18px 22px 10px; overflow-x: auto; }
+    svg { display: block; margin: 0 auto; overflow: visible; }
+    .axis text { font-size: 11px; fill: #3d4f5f; }
+    .axis line, .axis path { stroke: #a9b6c2; }
+    #tooltip { position: absolute; pointer-events: none; opacity: 0;
+               background: rgba(20, 30, 44, .93); color: #fff; padding: 8px 11px; border-radius: 6px;
+               font-size: .82rem; line-height: 1.35; max-width: 240px; z-index: 10;
+               box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .legend text { font-size: 11px; fill: #3d4f5f; }
+
+</style>
+</head>
+<body>
+<h1 id="title">United States GDP</h1>
+<p class="desc" id="description">Gross Domestic Product, quarterly, 1947-2015 (billions of USD). Hover a bar for details.</p>
+<div id="chart-wrap">
+<svg id="chart" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+<div id="tooltip"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  window.__fccReady = false;
+  var W = 900, H = 520, M = { top: 30, right: 24, bottom: 56, left: 78 };
+  var iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+  var svg = d3.select('#chart');
+  var g = svg.append('g').attr('transform', 'translate(' + M.left + ',' + M.top + ')');
+  var tooltip = d3.select('#tooltip');
+
+  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/GDP-data.json')
+    .then(function (r) { return r.json(); })
+    .then(function (json) {
+      var data = json.data.map(function (d) {
+        return { date: new Date(d[0] + 'T00:00:00'), gdp: d[1], raw: d[0] };
+      });
+      var x = d3.scaleTime()
+        .domain([d3.min(data, function (d) { return d.date; }), d3.max(data, function (d) { return d.date; })])
+        .range([0, iw]);
+      var y = d3.scaleLinear()
+        .domain([0, d3.max(data, function (d) { return d.gdp; })])
+        .nice()
+        .range([ih, 0]);
+
+      var band = iw / data.length;
+
+      g.append('g')
+        .attr('id', 'x-axis')
+        .attr('class', 'axis')
+        .attr('transform', 'translate(0,' + ih + ')')
+        .call(d3.axisBottom(x).ticks(d3.timeYear.every(5)).tickFormat(d3.timeFormat('%Y')));
+
+      g.append('g')
+        .attr('id', 'y-axis')
+        .attr('class', 'axis')
+        .call(d3.axisLeft(y).tickFormat(function (d) { return d3.format(',')(d); }));
+
+      g.selectAll('rect.bar')
+        .data(data)
+        .enter()
+        .append('rect')
+        .attr('class', 'bar')
+        .attr('x', function (d) { return x(d.date); })
+        .attr('y', function (d) { return y(d.gdp); })
+        .attr('width', band)
+        .attr('height', function (d) { return ih - y(d.gdp); })
+        .attr('data-date', function (d) { return d.raw; })
+        .attr('data-gdp', function (d) { return d.gdp; })
+        .attr('fill', '#2f7fd1')
+        .on('mouseover', function (event, d) {
+          d3.select(this).attr('fill', '#1c5f9e');
+          tooltip
+            .attr('data-date', d.raw)
+            .style('opacity', 1)
+            .html('<strong>' + d.raw.slice(0, 4) + (d.raw.slice(5, 7) === '04' ? ' Q2' : d.raw.slice(5, 7) === '07' ? ' Q3' : d.raw.slice(5, 7) === '10' ? ' Q4' : ' Q1') + '</strong><br>$' + d3.format(',')(d.gdp) + ' Billion');
+          moveTip(event);
+        })
+        .on('mousemove', moveTip)
+        .on('mouseout', function () {
+          d3.select(this).attr('fill', '#2f7fd1');
+          tooltip.style('opacity', 0).attr('data-date', null);
+        });
+
+      function moveTip(event) {
+        tooltip
+          .style('left', (event.pageX + 14) + 'px')
+          .style('top', (event.pageY - 28) + 'px');
+      }
+
+      g.append('text')
+        .attr('x', iw / 2)
+        .attr('y', ih + 44)
+        .attr('text-anchor', 'middle')
+        .attr('class', 'axis-label')
+        .style('font-size', '12px')
+        .style('fill', '#3d4f5f')
+        .text('Year');
+
+      svg.append('text')
+        .attr('x', 18)
+        .attr('y', M.top + ih / 2)
+        .attr('transform', 'rotate(-90, 18,' + (M.top + ih / 2) + ')')
+        .attr('text-anchor', 'middle')
+        .style('font-size', '12px')
+        .style('fill', '#3d4f5f')
+        .text('GDP (billions of USD)');
+      window.__fccReady = true;
+    }).catch(function () { window.__fccReady = true; });
+})();
+</script>
+<script>var projectName = "bar-chart";</script>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>(function(){var d=window.onkeydown,u=window.onkeyup;window.onkeydown=function(e){try{if(d)d(e);}catch(err){}};window.onkeyup=function(e){try{if(u)u(e);}catch(err){}};})();</script>
+</body>
+</html>

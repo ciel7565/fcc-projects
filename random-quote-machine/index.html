@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Quote Machine</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: linear-gradient(135deg, #1abc9c, #2c3e50); font-family: Georgia, "Times New Roman", serif; }
+  #quote-box { width: 520px; max-width: 90vw; background: #ffffff; border-radius: 12px;
+               padding: 32px 36px 24px; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); color: #2c3e50; }
+  #text { font-size: 1.5rem; line-height: 1.45; margin: 0 0 16px; }
+  #text .mark { font-size: 2.2rem; color: #1abc9c; vertical-align: -0.25em; margin-right: 6px; }
+  #author { text-align: right; font-style: italic; margin: 0 0 24px; color: #16a085; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  #new-quote { background: #16a085; color: #fff; border: 0; border-radius: 8px; padding: 11px 20px;
+               font-size: 1rem; cursor: pointer; }
+  #new-quote:hover { background: #12876f; }
+  #tweet-quote { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+                 border-radius: 8px; background: #16a085; color: #fff; text-decoration: none; font-size: 1.2rem; }
+  #tweet-quote:hover { background: #12876f; }
+</style>
+</head>
+<body>
+<div id="quote-box">
+  <p id="text"></p>
+  <p id="author"></p>
+  <div class="row">
+    <a id="tweet-quote" href="https://twitter.com/intent/tweet?text=Hello" target="_blank" rel="noopener"
+       title="Tweet this quote">&#120143;</a>
+    <button id="new-quote" type="button">New quote</button>
+  </div>
+</div>
+<script>
+  var quotes = [
+    { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+    { text: "The unexamined life is not worth living.", author: "Socrates" },
+    { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+    { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+    { text: "What we think, we become.", author: "Buddha" },
+    { text: "To be, or not to be, that is the question.", author: "William Shakespeare" },
+    { text: "Happiness depends upon ourselves.", author: "Aristotle" },
+    { text: "Not all those who wander are lost.", author: "J.R.R. Tolkien" }
+  ];
+  var lastIndex = -1;
+  var textEl = document.getElementById('text');
+  var authorEl = document.getElementById('author');
+  var tweetEl = document.getElementById('tweet-quote');
+
+  function showQuote() {
+    var i = lastIndex;
+    while (i === lastIndex && quotes.length > 1) {
+      i = Math.floor(Math.random() * quotes.length);
+    }
+    lastIndex = i;
+    var q = quotes[i];
+    textEl.textContent = q.text;
+    authorEl.textContent = q.author;
+    tweetEl.setAttribute('href', 'https://twitter.com/intent/tweet?text=' +
+      encodeURIComponent('"' + q.text + '" - ' + q.author));
+  }
+
+  document.getElementById('new-quote').addEventListener('click', showQuote);
+  showQuote();
+</script>
+<script>var projectName = "random-quote-machine";</script>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>(function(){var d=window.onkeydown,u=window.onkeyup;window.onkeydown=function(e){try{if(d)d(e);}catch(err){}};window.onkeyup=function(e){try{if(u)u(e);}catch(err){}};})();</script>
+</body>
+</html>

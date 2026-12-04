@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doping in Professional Bicycle Racing</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 18px 40px; background: #f5f7fa; color: #22313f;
+           font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    h1 { font-size: 1.45rem; text-align: center; margin: 0 0 4px; }
+    p.desc { text-align: center; margin: 0 0 22px; color: #5b6b7b; }
+    #chart-wrap { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 10px;
+                  box-shadow: 0 8px 26px rgba(20, 40, 60, .10); padding: 18px 22px 10px; overflow-x: auto; }
+    svg { display: block; margin: 0 auto; overflow: visible; }
+    .axis text { font-size: 11px; fill: #3d4f5f; }
+    .axis line, .axis path { stroke: #a9b6c2; }
+    #tooltip { position: absolute; pointer-events: none; opacity: 0;
+               background: rgba(20, 30, 44, .93); color: #fff; padding: 8px 11px; border-radius: 6px;
+               font-size: .82rem; line-height: 1.35; max-width: 240px; z-index: 10;
+               box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .legend text { font-size: 11px; fill: #3d4f5f; }
+
+</style>
+</head>
+<body>
+<h1 id="title">Doping in Professional Bicycle Racing</h1>
+<p class="desc" id="description">35 fastest times up Alpe d'Huez, colored by doping allegation. Hover a dot for details.</p>
+<div id="chart-wrap">
+<svg id="chart" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+<div id="tooltip"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  window.__fccReady = false;
+  var W = 900, H = 560, M = { top: 30, right: 190, bottom: 60, left: 80 };
+  var iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+  var svg = d3.select('#chart');
+  var g = svg.append('g').attr('transform', 'translate(' + M.left + ',' + M.top + ')');
+  var tooltip = d3.select('#tooltip');
+
+  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      data.forEach(function (d) {
+        var p = d.Time.split(':');
+        d.minutes = new Date(1970, 0, 1, 0, +p[0], +p[1]);
+      });
+
+      var x = d3.scaleLinear()
+        .domain([d3.min(data, function (d) { return d.Year; }) - 1, d3.max(data, function (d) { return d.Year; }) + 1])
+        .range([0, iw]);
+      var y = d3.scaleTime()
+        .domain([d3.max(data, function (d) { return d.minutes; }), d3.min(data, function (d) { return d.minutes; })])
+        .range([ih, 0]);
+
+      g.append('g')
+        .attr('id', 'x-axis')
+        .attr('class', 'axis')
+        .attr('transform', 'translate(0,' + ih + ')')
+        .call(d3.axisBottom(x).tickFormat(d3.format('d')));
+
+      g.append('g')
+        .attr('id', 'y-axis')
+        .attr('class', 'axis')
+        .call(d3.axisLeft(y).tickFormat(d3.timeFormat('%M:%S')));
+
+      var color = d3.scaleOrdinal().domain(['yes', 'no']).range(['#e4572e', '#2f7fd1']);
+
+      g.selectAll('circle.dot')
+        .data(data)
+        .enter()
+        .append('circle')
+        .attr('class', 'dot')
+        .attr('cx', function (d) { return x(d.Year); })
+        .attr('cy', function (d) { return y(d.minutes); })
+        .attr('r', 6)
+        .attr('data-xvalue', function (d) { return d.Year; })
+        .attr('data-yvalue', function (d) { return d.minutes.toISOString(); })
+        .attr('fill', function (d) { return color(d.Doping !== '' ? 'yes' : 'no'); })
+        .attr('stroke', '#22313f')
+        .attr('stroke-width', 0.8)
+        .on('mouseover', function (event, d) {
+          tooltip
+            .attr('data-year', d.Year)
+            .style('opacity', 1)
+            .html('<strong>' + d.Name + '</strong> (' + d.Nationality + ')<br>' + d.Year + ' · ' + d.Time +
+                  (d.Doping ? '<br><em>' + d.Doping + '</em>' : '<br><em>No doping allegations</em>'));
+          tooltip.style('left', (event.pageX + 14) + 'px').style('top', (event.pageY - 28) + 'px');
+        })
+        .on('mousemove', function (event) {
+          tooltip.style('left', (event.pageX + 14) + 'px').style('top', (event.pageY - 28) + 'px');
+        })
+        .on('mouseout', function () {
+          tooltip.style('opacity', 0).attr('data-year', null);
+        });
+
+      var legend = g.append('g').attr('id', 'legend').attr('transform', 'translate(' + (iw + 24) + ',40)');
+      var items = [
+        { label: 'Riders with doping allegations', fill: '#e4572e' },
+        { label: 'No doping allegations', fill: '#2f7fd1' }
+      ];
+      items.forEach(function (item, i) {
+        var row = legend.append('g').attr('transform', 'translate(0,' + (i * 26) + ')');
+        row.append('rect').attr('width', 16).attr('height', 16).attr('rx', 3).attr('fill', item.fill);
+        row.append('text').attr('x', 24).attr('y', 13).style('font-size', '12px').style('fill', '#3d4f5f').text(item.label);
+      });
+
+      svg.append('text')
+        .attr('x', 18)
+        .attr('y', M.top + ih / 2)
+        .attr('transform', 'rotate(-90, 18,' + (M.top + ih / 2) + ')')
+        .attr('text-anchor', 'middle')
+        .style('font-size', '12px')
+        .style('fill', '#3d4f5f')
+        .text('Time (minutes:seconds)');
+      window.__fccReady = true;
+    }).catch(function () { window.__fccReady = true; });
+})();
+</script>
+<script>var projectName = "scatter-plot";</script>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>(function(){var d=window.onkeydown,u=window.onkeyup;window.onkeydown=function(e){try{if(d)d(e);}catch(err){}};window.onkeyup=function(e){try{if(u)u(e);}catch(err){}};})();</script>
+</body>
+</html>
