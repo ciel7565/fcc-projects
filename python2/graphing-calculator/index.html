@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphing Calculator — College Algebra with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 18px 60px; background: #f5f7fa; color: #22313f;
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 20px; line-height: 1.55; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;
+          box-shadow: 0 6px 20px rgba(20, 40, 60, .08); }
+  #menu { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .op { font: inherit; font-size: .84rem; padding: 7px 12px; border-radius: 999px;
+        border: 1px solid #c9d4de; background: #fff; color: #22313f; cursor: pointer; }
+  .op.active { background: #0a0a23; color: #fff; border-color: #0a0a23; }
+  label { display: block; font-size: .82rem; color: #5b6b7b; margin: 0 0 10px; }
+  label input { display: block; width: 100%; margin-top: 5px; font: inherit; font-size: .92rem;
+                padding: 8px 10px; border: 1px solid #ccd6df; border-radius: 6px; }
+  .help { font-size: .82rem; color: #6b7b8b; margin: 0 0 12px; }
+  button.primary { font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+                   background: #1c5f9e; color: #fff; cursor: pointer; }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  #status { font-size: .84rem; color: #5b6b7b; margin: 12px 0 0; }
+  pre { background: #0f1724; color: #dfe7f1; padding: 14px 16px; border-radius: 8px;
+        font-size: .84rem; line-height: 1.55; white-space: pre-wrap; margin: 14px 0 0; }
+  img#figure { max-width: 100%; margin-top: 14px; border: 1px solid #e2e8ee; border-radius: 8px; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Graphing Calculator</h1>
+  <p class="desc">Plots one or more functions, builds tables of values, shades above or below a line, and solves systems and quadratics.</p>
+
+  <div class="card">
+    <div id="menu"></div>
+    <div id="fields"></div>
+    <button type="button" class="primary" id="run">Run</button>
+    <p id="status">Starting Python…</p>
+    <pre id="result" hidden></pre>
+    <img id="figure" alt="chart" hidden>
+  </div>
+
+  <details>
+    <summary>The Python program</summary>
+    <pre id="code"></pre>
+  </details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>window.APP = {
+ "code": "import io\nimport base64\nimport math\nimport numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport sympy\nfrom sympy import symbols, solve, Eq, sympify\n\nx = symbols('x')\n\n\ndef _png(fig):\n    buffer = io.BytesIO()\n    fig.savefig(buffer, format='png', dpi=110, bbox_inches='tight')\n    plt.close(fig)\n    return base64.b64encode(buffer.getvalue()).decode()\n\n\ndef _expr(text):\n    return sympify(str(text).replace('^', '**'))\n\n\ndef _frame(title):\n    fig, ax = plt.subplots(figsize=(7.2, 4.6))\n    ax.axhline(0, color='#333', linewidth=0.9)\n    ax.axvline(0, color='#333', linewidth=0.9)\n    ax.grid(alpha=0.28)\n    ax.set_title(title)\n    ax.set_xlabel('x')\n    ax.set_ylabel('y')\n    return fig, ax\n\n\ndef graph_functions(functions, xmin, xmax):\n    left, right = float(xmin), float(xmax)\n    if right <= left:\n        return 'The maximum x must be greater than the minimum x.'\n    xs = np.linspace(left, right, 500)\n    fig, ax = _frame('Graph of ' + str(functions))\n    table = []\n    names = [part.strip() for part in str(functions).split(',') if part.strip()]\n    for text in names:\n        expression = _expr(text)\n        fn = sympy.lambdify(x, expression, 'numpy')\n        try:\n            ys = fn(xs)\n        except Exception:\n            return 'Could not plot y = ' + text + '. Check the expression.'\n        ax.plot(xs, ys, label='y = ' + text)\n        table.append('Table for y = ' + text)\n        table.append('   x        y')\n        step = (right - left) / 5\n        for i in range(6):\n            value = left + i * step\n            table.append('   {:<8.2f} {:.3f}'.format(value, float(fn(value))))\n    ax.legend()\n    return 'FIGURE:' + _png(fig) + '|||' + '\\n'.join(table)\n\n\ndef table_values(function, start, stop, step):\n    first, last, gap = float(start), float(stop), float(step)\n    if gap == 0:\n        return 'The step cannot be zero.'\n    expression = _expr(function)\n    fn = sympy.lambdify(x, expression, 'numpy')\n    rows = ['   x        y   (y = ' + str(function) + ')']\n    value = first\n    guard = 0\n    while (gap > 0 and value <= last + 1e-9) or (gap < 0 and value >= last - 1e-9):\n        rows.append('   {:<8.2f} {:.4f}'.format(value, float(fn(value))))\n        value += gap\n        guard += 1\n        if guard > 200:\n            rows.append('   (stopped after 200 rows)')\n            break\n    return '\\n'.join(rows)\n\n\ndef graph_shade(function, direction, xmin, xmax):\n    left, right = float(xmin), float(xmax)\n    expression = _expr(function)\n    fn = sympy.lambdify(x, expression, 'numpy')\n    xs = np.linspace(left, right, 400)\n    ys = fn(xs)\n    fig, ax = _frame('Shading ' + str(direction) + ' y = ' + str(function))\n    ax.plot(xs, ys, color='#1c5f9e', label='y = ' + str(function))\n    if str(direction).strip().lower().startswith('below'):\n        ax.fill_between(xs, ys, ys.min() - 1, alpha=0.25, color='#1c5f9e', label='below the line')\n    else:\n        ax.fill_between(xs, ys, ys.max() + 1, alpha=0.25, color='#e07b39', label='above the line')\n    ax.legend()\n    return 'FIGURE:' + _png(fig) + '|||' + 'Shaded ' + str(direction) + ' y = ' + str(function)\n\n\ndef graph_system(first, second, xmin, xmax):\n    left, right = float(xmin), float(xmax)\n    equations = []\n    for text in (first, second):\n        clean = str(text).replace(' ', '').replace('^', '**')\n        if '=' in clean:\n            a, b = clean.split('=', 1)\n            equations.append(Eq(sympify(a), sympify(b)))\n        else:\n            equations.append(Eq(sympify(clean), 0))\n    solution = solve(equations, (x, sympy.symbols('y')), dict=True)\n    fig, ax = _frame('System: ' + str(first) + ' and ' + str(second))\n    xs = np.linspace(left, right, 400)\n    lines = []\n    for text, equation in zip((first, second), equations):\n        y = sympy.solve(equation, sympy.symbols('y'))[0]\n        fn = sympy.lambdify(x, y, 'numpy')\n        ax.plot(xs, fn(xs), label=str(text))\n        lines.append('y = ' + str(y))\n    answer = []\n    if solution:\n        point = solution[0]\n        point_x = float(point[x])\n        point_y = float(point[sympy.symbols('y')])\n        ax.plot([point_x], [point_y], 'o', color='#c0392b')\n        answer.append('Intersection: ({:.3f}, {:.3f})'.format(point_x, point_y))\n    else:\n        answer.append('The lines do not intersect at a single point.')\n    ax.legend()\n    return 'FIGURE:' + _png(fig) + '|||' + '\\n'.join(lines + answer)\n\n\ndef solve_quadratic(a, b, c):\n    a, b, c = float(a), float(b), float(c)\n    if a == 0:\n        return 'a cannot be zero.'\n    discriminant = b * b - 4 * a * c\n    if discriminant < 0:\n        return 'No real roots (discriminant is {}).'.format(round(discriminant, 4))\n    root = math.sqrt(discriminant)\n    first = (-b + root) / (2 * a)\n    second = (-b - root) / (2 * a)\n    xs = np.linspace(min(first, second) - 2, max(first, second) + 2, 400)\n    fig, ax = _frame('y = {0}x^2 + {1}x + {2}'.format(a, b, c))\n    ax.plot(xs, a * xs ** 2 + b * xs + c, color='#1c5f9e')\n    ax.plot([first, second], [0, 0], 'o', color='#c0392b')\n    text = 'Roots: x = {:.4f} and x = {:.4f}'.format(first, second)\n    return 'FIGURE:' + _png(fig) + '|||' + text\n",
+ "ops": [
+  {
+   "label": "Graph functions",
+   "fn": "graph_functions",
+   "help": "Comma-separated functions of x, such as x**2, 2*x + 1.",
+   "fields": [
+    {
+     "key": "functions",
+     "label": "Functions",
+     "value": "x**2, 2*x + 1"
+    },
+    {
+     "key": "xmin",
+     "label": "Minimum x",
+     "value": "-6"
+    },
+    {
+     "key": "xmax",
+     "label": "Maximum x (zoom out with a wider range)",
+     "value": "6"
+    }
+   ]
+  },
+  {
+   "label": "Table of values",
+   "fn": "table_values",
+   "help": "Lists (x, y) pairs for one function.",
+   "fields": [
+    {
+     "key": "function",
+     "label": "Function",
+     "value": "x**2 - 8"
+    },
+    {
+     "key": "start",
+     "label": "Start x",
+     "value": "-3"
+    },
+    {
+     "key": "stop",
+     "label": "Stop x",
+     "value": "3"
+    },
+    {
+     "key": "step",
+     "label": "Step",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "label": "Shade above or below",
+   "fn": "graph_shade",
+   "help": "Shades the region above or below a line.",
+   "fields": [
+    {
+     "key": "function",
+     "label": "Function",
+     "value": "x + 2"
+    },
+    {
+     "key": "direction",
+     "label": "above or below",
+     "value": "below"
+    },
+    {
+     "key": "xmin",
+     "label": "Minimum x",
+     "value": "-6"
+    },
+    {
+     "key": "xmax",
+     "label": "Maximum x",
+     "value": "6"
+    }
+   ]
+  },
+  {
+   "label": "Solve and graph a system",
+   "fn": "graph_system",
+   "help": "Two equations with x and y, such as y = 5*x + 4 and y = 2*x + 1.",
+   "fields": [
+    {
+     "key": "first",
+     "label": "First equation",
+     "value": "y = 5*x + 4"
+    },
+    {
+     "key": "second",
+     "label": "Second equation",
+     "value": "y = 2*x + 1"
+    },
+    {
+     "key": "xmin",
+     "label": "Minimum x",
+     "value": "-10"
+    },
+    {
+     "key": "xmax",
+     "label": "Maximum x",
+     "value": "10"
+    }
+   ]
+  },
+  {
+   "label": "Solve a quadratic",
+   "fn": "solve_quadratic",
+   "help": "Solves ax² + bx + c = 0 and draws the parabola.",
+   "fields": [
+    {
+     "key": "a",
+     "label": "a",
+     "value": "1"
+    },
+    {
+     "key": "b",
+     "label": "b",
+     "value": "-2"
+    },
+    {
+     "key": "c",
+     "label": "c",
+     "value": "-8"
+    }
+   ]
+  }
+ ],
+ "packages": [
+  "sympy"
+ ],
+ "pip": []
+};</script>
+<script src="../app.js"></script>
+</body>
+</html>

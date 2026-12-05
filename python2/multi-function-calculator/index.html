@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Function Calculator — College Algebra with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 18px 60px; background: #f5f7fa; color: #22313f;
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 20px; line-height: 1.55; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;
+          box-shadow: 0 6px 20px rgba(20, 40, 60, .08); }
+  #menu { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .op { font: inherit; font-size: .84rem; padding: 7px 12px; border-radius: 999px;
+        border: 1px solid #c9d4de; background: #fff; color: #22313f; cursor: pointer; }
+  .op.active { background: #0a0a23; color: #fff; border-color: #0a0a23; }
+  label { display: block; font-size: .82rem; color: #5b6b7b; margin: 0 0 10px; }
+  label input { display: block; width: 100%; margin-top: 5px; font: inherit; font-size: .92rem;
+                padding: 8px 10px; border: 1px solid #ccd6df; border-radius: 6px; }
+  .help { font-size: .82rem; color: #6b7b8b; margin: 0 0 12px; }
+  button.primary { font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+                   background: #1c5f9e; color: #fff; cursor: pointer; }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  #status { font-size: .84rem; color: #5b6b7b; margin: 12px 0 0; }
+  pre { background: #0f1724; color: #dfe7f1; padding: 14px 16px; border-radius: 8px;
+        font-size: .84rem; line-height: 1.55; white-space: pre-wrap; margin: 14px 0 0; }
+  img#figure { max-width: 100%; margin-top: 14px; border: 1px solid #e2e8ee; border-radius: 8px; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Multi-Function Calculator</h1>
+  <p class="desc">A calculator for proportions, solving for x, factoring square roots, and converting between decimals, fractions and percents.</p>
+
+  <div class="card">
+    <div id="menu"></div>
+    <div id="fields"></div>
+    <button type="button" class="primary" id="run">Run</button>
+    <p id="status">Starting Python…</p>
+    <pre id="result" hidden></pre>
+    <img id="figure" alt="chart" hidden>
+  </div>
+
+  <details>
+    <summary>The Python program</summary>
+    <pre id="code"></pre>
+  </details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>window.APP = {
+ "code": "import math\nfrom fractions import Fraction\nimport sympy\nfrom sympy import symbols, solve, Eq, sympify, factorint\n\nx = symbols('x')\n\n\ndef _num(value):\n    return float(str(value).strip())\n\n\ndef solve_proportion(a, b, c):\n    a, b, c = _num(a), _num(b), _num(c)\n    if a == 0:\n        return 'a must not be zero for a proportion to have a solution.'\n    value = b * c / a\n    lines = [\n        'Proportion:  a / b = c / x',\n        '            {} / {} = {} / x'.format(_show(a), _show(b), _show(c)),\n        'Cross multiply:  a * x = b * c',\n        'x = (b * c) / a = ({} * {}) / {}'.format(_show(b), _show(c), _show(a)),\n        'x = ' + _show(value)\n    ]\n    return '\\n'.join(lines)\n\n\ndef _show(value):\n    if float(value).is_integer():\n        return str(int(value))\n    return str(round(value, 6))\n\n\ndef solve_equation(equation):\n    text = str(equation).replace(' ', '').replace('^', '**')\n    if '=' in text:\n        left, right = text.split('=', 1)\n        expression = Eq(sympify(left), sympify(right))\n    else:\n        expression = Eq(sympify(text), 0)\n    solutions = solve(expression, x)\n    if not solutions:\n        return 'No solution was found for ' + str(equation) + '.'\n    lines = ['Equation: ' + str(equation)]\n    for index, value in enumerate(solutions, start=1):\n        lines.append('x{} = {}'.format(index if len(solutions) > 1 else '', value))\n    return '\\n'.join(lines)\n\n\ndef factor_sqrt(n):\n    number = int(float(str(n)))\n    if number < 0:\n        return 'Enter a non-negative integer.'\n    root = sympy.sqrt(number)\n    if number == 0:\n        return 'sqrt(0) = 0'\n    if root.is_Integer:\n        return 'sqrt({0}) = {1}  (a perfect square)'.format(number, root)\n    outside = 1\n    inside = number\n    factor = 2\n    while factor * factor <= inside:\n        while inside % (factor * factor) == 0:\n            outside *= factor\n            inside //= factor * factor\n        factor += 1\n    return 'sqrt({0}) = {1} * sqrt({2})'.format(number, outside, inside)\n\n\ndef decimal_to_fraction(value):\n    text = str(value).strip()\n    number = float(text)\n    fraction = Fraction(text).limit_denominator(1000000)\n    percent = number * 100\n    return ('Decimal: {0}\\nFraction: {1}/{2}\\nPercent: {3}%'\n            .format(text, fraction.numerator, fraction.denominator, _show(percent)))\n\n\ndef fraction_to_decimal(numerator, denominator):\n    top = float(str(numerator))\n    bottom = float(str(denominator))\n    if bottom == 0:\n        return 'The denominator must not be zero.'\n    decimal = top / bottom\n    return ('Fraction: {0}/{1}\\nDecimal: {2}\\nPercent: {3}%'\n            .format(int(top) if top.is_integer() else top,\n                    int(bottom) if bottom.is_integer() else bottom,\n                    _show(decimal), _show(decimal * 100)))\n\n\ndef percent_to_decimal(value):\n    text = str(value).strip().replace('%', '')\n    percent = float(text)\n    decimal = percent / 100\n    fraction = Fraction(decimal).limit_denominator(1000000)\n    return ('Percent: {0}%\\nDecimal: {1}\\nFraction: {2}/{3}'\n            .format(percent, _show(decimal), fraction.numerator, fraction.denominator))\n\n\ndef prime_factors(n):\n    number = int(float(str(n)))\n    if number < 2:\n        return str(number) + ' has no prime factors.'\n    factors = factorint(number)\n    parts = []\n    for prime, power in sorted(factors.items()):\n        parts.append(str(prime) if power == 1 else '{}^{}'.format(prime, power))\n    return '{} = {}'.format(number, ' * '.join(parts))\n\n\ndef solve_quadratic(a, b, c):\n    a, b, c = _num(a), _num(b), _num(c)\n    if a == 0:\n        return 'If a is zero this is a linear equation, not a quadratic.'\n    discriminant = b * b - 4 * a * c\n    lines = ['Quadratic: {0}x^2 + {1}x + {2} = 0'.format(_show(a), _show(b), _show(c))]\n    lines.append('Discriminant: b^2 - 4ac = ' + _show(discriminant))\n    if discriminant < 0:\n        root = math.sqrt(-discriminant)\n        real = -b / (2 * a)\n        imaginary = root / (2 * a)\n        lines.append('No real roots. Complex roots:')\n        lines.append('x = {0} + {1}i  and  x = {0} - {1}i'.format(_show(real), _show(imaginary)))\n        return '\\n'.join(lines)\n    root = math.sqrt(discriminant)\n    first = (-b + root) / (2 * a)\n    second = (-b - root) / (2 * a)\n    if discriminant == 0:\n        lines.append('One repeated root: x = ' + _show(first))\n    else:\n        lines.append('x = ' + _show(first) + '  and  x = ' + _show(second))\n    return '\\n'.join(lines)\n",
+ "ops": [
+  {
+   "label": "Solve a proportion",
+   "fn": "solve_proportion",
+   "help": "a / b = c / x — enter a, b and c, and the app solves for x.",
+   "fields": [
+    {
+     "key": "a",
+     "label": "a",
+     "value": "3"
+    },
+    {
+     "key": "b",
+     "label": "b",
+     "value": "4"
+    },
+    {
+     "key": "c",
+     "label": "c",
+     "value": "15"
+    }
+   ]
+  },
+  {
+   "label": "Solve for x",
+   "fn": "solve_equation",
+   "help": "Type an equation in x, such as 2*x + 3 = 11 or x**2 = 9.",
+   "fields": [
+    {
+     "key": "equation",
+     "label": "Equation",
+     "value": "2*x + 3 = 11"
+    }
+   ]
+  },
+  {
+   "label": "Factor a square root",
+   "fn": "factor_sqrt",
+   "help": "Pulls the greatest perfect square out of the radical, like sqrt(12) = 2 * sqrt(3).",
+   "fields": [
+    {
+     "key": "n",
+     "label": "Number under the radical",
+     "value": "72"
+    }
+   ]
+  },
+  {
+   "label": "Decimal to fraction and percent",
+   "fn": "decimal_to_fraction",
+   "help": "Turns 0.375 into its fraction and percent.",
+   "fields": [
+    {
+     "key": "value",
+     "label": "Decimal",
+     "value": "0.375"
+    }
+   ]
+  },
+  {
+   "label": "Fraction to decimal and percent",
+   "fn": "fraction_to_decimal",
+   "help": "Turns 3/8 into a decimal and a percent.",
+   "fields": [
+    {
+     "key": "numerator",
+     "label": "Numerator",
+     "value": "3"
+    },
+    {
+     "key": "denominator",
+     "label": "Denominator",
+     "value": "8"
+    }
+   ]
+  },
+  {
+   "label": "Percent to decimal and fraction",
+   "fn": "percent_to_decimal",
+   "help": "Turns 37.5% into a decimal and a fraction.",
+   "fields": [
+    {
+     "key": "value",
+     "label": "Percent",
+     "value": "37.5"
+    }
+   ]
+  },
+  {
+   "label": "Prime factors",
+   "fn": "prime_factors",
+   "help": "Breaks a whole number into its prime factors.",
+   "fields": [
+    {
+     "key": "n",
+     "label": "Number",
+     "value": "360"
+    }
+   ]
+  },
+  {
+   "label": "Quadratic equation",
+   "fn": "solve_quadratic",
+   "help": "Solves ax² + bx + c = 0, including complex roots.",
+   "fields": [
+    {
+     "key": "a",
+     "label": "a",
+     "value": "1"
+    },
+    {
+     "key": "b",
+     "label": "b",
+     "value": "-5"
+    },
+    {
+     "key": "c",
+     "label": "c",
+     "value": "6"
+    }
+   ]
+  }
+ ],
+ "packages": [
+  "sympy"
+ ],
+ "pip": []
+};</script>
+<script src="../app.js"></script>
+</body>
+</html>

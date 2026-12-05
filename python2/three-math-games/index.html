@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Math Games — College Algebra with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 18px 60px; background: #f5f7fa; color: #22313f;
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { font: inherit; font-size: .86rem; padding: 8px 14px; border-radius: 999px;
+         border: 1px solid #c9d4de; background: #fff; cursor: pointer; color: #22313f; }
+  .tab.active { background: #0a0a23; color: #fff; border-color: #0a0a23; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;
+          box-shadow: 0 6px 20px rgba(20, 40, 60, .08); }
+  .game { display: none; }
+  .game.active { display: block; }
+  canvas { display: block; max-width: 100%; border: 1px solid #e2e8ee; border-radius: 8px;
+           background: #fbfcfe; margin: 10px 0; cursor: crosshair; }
+  .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 8px; }
+  label { font-size: .8rem; color: #5b6b7b; display: block; }
+  input, select { font: inherit; font-size: .9rem; padding: 7px 9px; border: 1px solid #ccd6df;
+                  border-radius: 6px; margin-top: 4px; width: 120px; }
+  button.primary { font: inherit; font-size: .9rem; padding: 9px 16px; border: 0; border-radius: 6px;
+                   background: #1c5f9e; color: #fff; cursor: pointer; }
+  .message { margin-top: 10px; font-size: .9rem; min-height: 1.4em; }
+  .ok { color: #146c3c; font-weight: 600; }
+  .no { color: #9b1c1c; font-weight: 600; }
+  .note { font-size: .8rem; color: #6b7b8b; margin-top: 6px; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; }
+  pre { background: #0f1724; color: #dfe7f1; padding: 14px 16px; border-radius: 8px;
+        font-size: .82rem; line-height: 1.55; white-space: pre-wrap; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Three Math Games</h1>
+  <p class="desc">A scatter-plot guessing game, algebra practice, and a projectile game. The game logic runs in Python, the board is drawn here.</p>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-game="scatter">Scatter plot game</button>
+    <button type="button" class="tab" data-game="algebra">Algebra practice</button>
+    <button type="button" class="tab" data-game="projectile">Projectile game</button>
+  </div>
+
+  <section class="card game active" id="game-scatter">
+    <strong>Find the point</strong>
+    <p class="note">Click the point on the grid. Python picks the target and checks your click.</p>
+    <canvas id="scatter-canvas" width="620" height="420" aria-label="Coordinate grid"></canvas>
+    <div class="row">
+      <button type="button" class="primary" id="scatter-new">New point</button>
+    </div>
+    <p class="message" id="scatter-message">Loading Python…</p>
+  </section>
+
+  <section class="card game" id="game-algebra">
+    <strong>Solve for x</strong>
+    <p class="note">Python makes a random equation; type the value of x.</p>
+    <p id="algebra-equation" style="font-size:1.3rem;margin:8px 0 0;">…</p>
+    <div class="row">
+      <label>Your answer<input id="algebra-answer" type="text" inputmode="decimal" placeholder="x ="></label>
+      <button type="button" class="primary" id="algebra-check">Check</button>
+      <button type="button" class="primary" id="algebra-new">New equation</button>
+    </div>
+    <p class="message" id="algebra-message"></p>
+  </section>
+
+  <section class="card game" id="game-projectile">
+    <strong>Hit the target</strong>
+    <p class="note">Choose an angle and a speed. Python computes the flight path and where the shot lands.</p>
+    <canvas id="projectile-canvas" width="620" height="300" aria-label="Projectile field"></canvas>
+    <div class="row">
+      <label>Angle (°)<input id="proj-angle" type="number" value="45" min="1" max="85"></label>
+      <label>Speed (m/s)<input id="proj-speed" type="number" value="30" min="5" max="80"></label>
+      <label>Target (m)<input id="proj-target" type="number" value="100" min="20" max="400"></label>
+      <button type="button" class="primary" id="proj-shoot">Shoot</button>
+    </div>
+    <p class="message" id="projectile-message"></p>
+  </section>
+
+  <details>
+    <summary>The Python program</summary>
+    <pre id="code"></pre>
+  </details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+const PYTHON = `
+import math
+import random
+
+
+def new_point():
+    x = random.randint(-6, 6)
+    y = random.randint(-6, 6)
+    return '{} {}'.format(x, y)
+
+
+def check_point(guess_x, guess_y, target_x, target_y):
+    try:
+        hit = int(float(guess_x)) == int(target_x) and int(float(guess_y)) == int(target_y)
+    except ValueError:
+        return 'False'
+    return 'True' if hit else 'False'
+
+
+def new_equation():
+    a = random.randint(2, 9)
+    b = random.randint(-9, 9)
+    answer = random.randint(-6, 9)
+    c = a * answer + b
+    return '{}x + {} = {}|||{}'.format(a, b, c, answer)
+
+
+def check_answer(given, expected):
+    try:
+        return 'True' if abs(float(given) - float(expected)) < 1e-9 else 'False'
+    except ValueError:
+        return 'False'
+
+
+def shoot(angle, speed, target):
+    angle = float(angle)
+    speed = float(speed)
+    gravity = 9.81
+    radians = math.radians(angle)
+    velocity_x = speed * math.cos(radians)
+    velocity_y = speed * math.sin(radians)
+    if velocity_y <= 0:
+        return '0|||0,0'
+    flight = 2 * velocity_y / gravity
+    landing = velocity_x * flight
+    points = []
+    for step in range(41):
+        t = flight * step / 40
+        px = velocity_x * t
+        py = velocity_y * t - 0.5 * gravity * t * t
+        points.append('{:.2f},{:.2f}'.format(px, py))
+    return '{:.2f}|||{}'.format(landing, ';'.join(points))
+`;
+
+document.getElementById('code').textContent = PYTHON.trim();
+
+let pyodide = null;
+const scatterCanvas = document.getElementById('scatter-canvas');
+const projCanvas = document.getElementById('projectile-canvas');
+const scatterMessage = document.getElementById('scatter-message');
+let target = { x: 0, y: 0 };
+let hitCount = 0;
+
+function scaleFor(canvas, min, max) {
+  const size = Math.min(canvas.width, canvas.height) - 40;
+  const originX = canvas.width / 2;
+  const originY = canvas.height / 2;
+  return {
+    toPixel: (x, y) => ({ px: originX + (x / max) * (size / 2), py: originY - (y / max) * (size / 2) }),
+    toValue: (px, py) => ({
+      x: Math.round(((px - originX) / (size / 2)) * max),
+      y: Math.round(-((py - originY) / (size / 2)) * max)
+    }),
+    max
+  };
+}
+
+function drawGrid() {
+  const context = scatterCanvas.getContext('2d');
+  const width = scatterCanvas.width;
+  const height = scatterCanvas.height;
+  context.clearRect(0, 0, width, height);
+  const scale = scaleFor(scatterCanvas, -6, 6);
+  context.strokeStyle = '#dbe3ec';
+  context.lineWidth = 1;
+  for (let value = -6; value <= 6; value++) {
+    const vertical = scale.toPixel(value, 0);
+    const horizontal = scale.toPixel(0, value);
+    context.beginPath();
+    context.moveTo(vertical.px, 20);
+    context.lineTo(vertical.px, height - 20);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(20, horizontal.py);
+    context.lineTo(width - 20, horizontal.py);
+    context.stroke();
+  }
+  context.strokeStyle = '#8fa3b8';
+  context.lineWidth = 1.6;
+  const origin = scale.toPixel(0, 0);
+  context.beginPath();
+  context.moveTo(20, origin.py);
+  context.lineTo(width - 20, origin.py);
+  context.moveTo(origin.px, 20);
+  context.lineTo(origin.px, height - 20);
+  context.stroke();
+}
+
+function drawTarget() {
+  drawGrid();
+  const context = scatterCanvas.getContext('2d');
+  const scale = scaleFor(scatterCanvas, -6, 6);
+  const point = scale.toPixel(target.x, target.y);
+  context.fillStyle = '#c0392b';
+  context.beginPath();
+  context.arc(point.px, point.py, 6, 0, Math.PI * 2);
+  context.fill();
+}
+
+scatterCanvas.addEventListener('click', event => {
+  if (!pyodide) return;
+  const box = scatterCanvas.getBoundingClientRect();
+  const px = (event.clientX - box.left) * (scatterCanvas.width / box.width);
+  const py = (event.clientY - box.top) * (scatterCanvas.height / box.height);
+  const scale = scaleFor(scatterCanvas, -6, 6);
+  const guess = scale.toValue(px, py);
+  const check = pyodide.globals.get('check_point');
+  const correct = check(String(guess.x), String(guess.y), String(target.x), String(target.y));
+  if (correct === 'True') {
+    hitCount += 1;
+    scatterMessage.textContent = 'Hit! (' + target.x + ', ' + target.y + ') — score ' + hitCount + '.';
+    scatterMessage.className = 'message ok';
+    const context = scatterCanvas.getContext('2d');
+    const point = scale.toPixel(target.x, target.y);
+    context.fillStyle = '#146c3c';
+    context.beginPath();
+    context.arc(point.px, point.py, 10, 0, Math.PI * 2);
+    context.fill();
+  } else {
+    scatterMessage.textContent = 'You clicked (' + guess.x + ', ' + guess.y + '). Not the target — try again.';
+    scatterMessage.className = 'message no';
+  }
+});
+
+document.getElementById('scatter-new').addEventListener('click', () => {
+  if (!pyodide) return;
+  const make = pyodide.globals.get('new_point');
+  const parts = String(make()).split(' ');
+  target = { x: Number(parts[0]), y: Number(parts[1]) };
+  drawTarget();
+  scatterMessage.textContent = 'Find (' + target.x + ', ' + target.y + ') on the grid.';
+  scatterMessage.className = 'message';
+});
+
+let algebraAnswer = 0;
+function newEquation() {
+  if (!pyodide) return;
+  const make = pyodide.globals.get('new_equation');
+  const parts = String(make()).split('|||');
+  document.getElementById('algebra-equation').textContent = parts[0];
+  algebraAnswer = Number(parts[1]);
+  document.getElementById('algebra-answer').value = '';
+  document.getElementById('algebra-message').textContent = '';
+}
+
+document.getElementById('algebra-new').addEventListener('click', newEquation);
+document.getElementById('algebra-check').addEventListener('click', () => {
+  if (!pyodide) return;
+  const given = document.getElementById('algebra-answer').value;
+  const check = pyodide.globals.get('check_answer');
+  const result = check(given, String(algebraAnswer));
+  const message = document.getElementById('algebra-message');
+  if (result === 'True') {
+    message.textContent = 'Correct! x = ' + algebraAnswer;
+    message.className = 'message ok';
+  } else {
+    message.textContent = 'Not yet. Try rearranging the equation.';
+    message.className = 'message no';
+  }
+});
+
+function drawProjectile(points, landing, targetDistance) {
+  const context = projCanvas.getContext('2d');
+  const width = projCanvas.width;
+  const height = projCanvas.height;
+  context.clearRect(0, 0, width, height);
+  const maxX = Math.max(400, landing * 1.1, targetDistance * 1.1);
+  const maxY = Math.max(...points.map(p => p[1]), 10) * 1.2;
+  const px = x => 40 + (x / maxX) * (width - 60);
+  const py = y => height - 30 - (y / maxY) * (height - 60);
+
+  context.strokeStyle = '#9bb0c4';
+  context.beginPath();
+  context.moveTo(40, height - 30);
+  context.lineTo(width - 20, height - 30);
+  context.stroke();
+
+  context.fillStyle = '#c0392b';
+  context.beginPath();
+  context.arc(px(targetDistance), height - 30, 7, 0, Math.PI * 2);
+  context.fill();
+
+  context.strokeStyle = '#1c5f9e';
+  context.lineWidth = 2;
+  context.beginPath();
+  points.forEach((point, index) => {
+    const x = px(point[0]);
+    const y = py(point[1]);
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  });
+  context.stroke();
+}
+
+document.getElementById('proj-shoot').addEventListener('click', () => {
+  if (!pyodide) return;
+  const angle = document.getElementById('proj-angle').value;
+  const speed = document.getElementById('proj-speed').value;
+  const targetDistance = Number(document.getElementById('proj-target').value);
+  const shoot = pyodide.globals.get('shoot');
+  const output = String(shoot(angle, speed, String(targetDistance)));
+  const parts = output.split('|||');
+  const landing = Number(parts[0]);
+  const points = parts[1].split(';').map(pair => pair.split(',').map(Number));
+  drawProjectile(points, landing, targetDistance);
+  const message = document.getElementById('projectile-message');
+  const difference = Math.abs(landing - targetDistance);
+  if (difference <= 3) {
+    message.textContent = 'Direct hit! The shot lands at ' + landing.toFixed(1) + ' m.';
+    message.className = 'message ok';
+  } else {
+    message.textContent = 'The shot lands at ' + landing.toFixed(1) + ' m — ' +
+      difference.toFixed(1) + ' m from the target. Adjust the angle or speed.';
+    message.className = 'message no';
+  }
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.game').forEach(g => g.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('game-' + tab.dataset.game).classList.add('active');
+  });
+});
+
+(async function boot() {
+  pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/' });
+  await pyodide.runPythonAsync(PYTHON);
+  drawGrid();
+  document.getElementById('scatter-new').click();
+  newEquation();
+  document.getElementById('projectile-message').textContent = 'Pick an angle and speed, then press Shoot.';
+})();
+</script>
+</body>
+</html>
