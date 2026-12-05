@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conway's Game of Life</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #12161f;
+    color: #e8edf5;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.6rem 1rem 2.5rem;
+  }
+  h1 { margin: 0 0 0.25rem; font-size: 1.35rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sub { margin: 0 0 1.2rem; font-size: 0.8rem; color: #8f9bb0; }
+  .board {
+    display: grid;
+    gap: 1px;
+    background: #1d2430;
+    padding: 1px;
+    border-radius: 6px;
+    overflow: auto;
+    max-width: 100%;
+  }
+  .cell {
+    width: 13px;
+    height: 13px;
+    background: #222b3a;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .cell.alive { background: #66e0a3; box-shadow: 0 0 6px rgba(102, 224, 163, 0.45); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 1.2rem;
+  }
+  button {
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #3a465c;
+    background: #1d2430;
+    color: #dbe3ef;
+    cursor: pointer;
+  }
+  button.primary { background: #66e0a3; border-color: #66e0a3; color: #0d2018; font-weight: 600; }
+  button:hover { border-color: #5d6d8a; }
+  .meta { display: flex; gap: 1.4rem; margin-top: 1rem; font-size: 0.82rem; color: #9aa7bd; }
+  .meta strong { color: #e8edf5; font-weight: 500; }
+  label.speed { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: #9aa7bd; }
+  input[type="range"] { width: 110px; accent-color: #66e0a3; }
+</style>
+</head>
+<body>
+  <h1>Game of Life</h1>
+  <p class="sub">Click cells to draw, then press Start. The grid wraps at the edges.</p>
+  <div class="board" id="board" role="grid" aria-label="Game of life board"></div>
+  <div class="controls">
+    <button type="button" class="primary" id="play">Start</button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="random">Randomize</button>
+    <button type="button" id="glider">Glider</button>
+    <label class="speed">Speed
+      <input type="range" id="speed" min="1" max="20" value="8" aria-label="generations per second">
+    </label>
+  </div>
+  <div class="meta">
+    <span>Generation: <strong id="generation">0</strong></span>
+    <span>Alive: <strong id="alive">0</strong></span>
+  </div>
+
+<script>
+  const COLS = 50;
+  const ROWS = 30;
+  const boardEl = document.getElementById('board');
+  const playBtn = document.getElementById('play');
+  const generationEl = document.getElementById('generation');
+  const aliveEl = document.getElementById('alive');
+  const speedInput = document.getElementById('speed');
+
+  let grid = empty();
+  let running = false;
+  let generation = 0;
+  let timer = null;
+
+  boardEl.style.gridTemplateColumns = 'repeat(' + COLS + ', 13px)';
+
+  const cells = [];
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      cell.dataset.row = row;
+      cell.dataset.col = col;
+      cell.setAttribute('aria-label', 'row ' + (row + 1) + ', column ' + (col + 1));
+      cell.addEventListener('click', () => {
+        grid[row][col] = grid[row][col] ? 0 : 1;
+        paint();
+      });
+      boardEl.appendChild(cell);
+      cells.push(cell);
+    }
+  }
+
+  function empty() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  }
+
+  function paint() {
+    let alive = 0;
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const index = row * COLS + col;
+        const isAlive = grid[row][col] === 1;
+        cells[index].classList.toggle('alive', isAlive);
+        if (isAlive) alive++;
+      }
+    }
+    generationEl.textContent = generation;
+    aliveEl.textContent = alive;
+  }
+
+  function neighbours(row, col) {
+    let count = 0;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const r = (row + dr + ROWS) % ROWS;
+        const c = (col + dc + COLS) % COLS;
+        count += grid[r][c];
+      }
+    }
+    return count;
+  }
+
+  function step() {
+    const next = empty();
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const count = neighbours(row, col);
+        if (grid[row][col] === 1) {
+          next[row][col] = (count === 2 || count === 3) ? 1 : 0;
+        } else {
+          next[row][col] = count === 3 ? 1 : 0;
+        }
+      }
+    }
+    grid = next;
+    generation++;
+    paint();
+  }
+
+  function tick() {
+    step();
+    timer = setTimeout(tick, 1000 / Number(speedInput.value));
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    playBtn.textContent = 'Pause';
+    tick();
+  }
+
+  function pause() {
+    running = false;
+    playBtn.textContent = 'Start';
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  playBtn.addEventListener('click', () => (running ? pause() : start()));
+
+  document.getElementById('clear').addEventListener('click', () => {
+    pause();
+    grid = empty();
+    generation = 0;
+    paint();
+  });
+
+  document.getElementById('random').addEventListener('click', () => {
+    pause();
+    generation = 0;
+    grid = grid.map(row => row.map(() => (Math.random() < 0.28 ? 1 : 0)));
+    paint();
+  });
+
+  document.getElementById('glider').addEventListener('click', () => {
+    pause();
+    grid = empty();
+    generation = 0;
+    const pattern = [[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]];
+    pattern.forEach(([dr, dc]) => {
+      grid[2 + dr][2 + dc] = 1;
+      grid[10 + dr][20 + dc] = 1;
+      grid[18 + dr][38 + dc] = 1;
+    });
+    paint();
+  });
+
+  // A classic glider starts the board, paused, so the page is never empty.
+  [[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]].forEach(([dr, dc]) => {
+    grid[1 + dr][1 + dc] = 1;
+  });
+  paint();
+</script>
+</body>
+</html>

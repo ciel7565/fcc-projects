@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Box</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fdf8f3;
+    color: #2f2a25;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  header { text-align: center; padding: 2.2rem 1rem 1.2rem; }
+  header h1 { margin: 0 0 0.3rem; font-size: 1.9rem; letter-spacing: 0.02em; }
+  header p { margin: 0; font-size: 0.9rem; color: #8b7d70; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  main { max-width: 720px; margin: 0 auto 4rem; padding: 0 1rem; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .toolbar span { font-size: 0.82rem; color: #8b7d70; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  button {
+    font: inherit;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.82rem;
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    border: 1px solid #b8a898;
+    background: #fff;
+    color: #4a3f35;
+    cursor: pointer;
+  }
+  button.primary { background: #8a5a35; border-color: #8a5a35; color: #fff; }
+  button.danger { border-color: #c78787; color: #a33; }
+  button:hover { filter: brightness(0.97); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .recipe {
+    background: #fff;
+    border: 1px solid #ecdfd2;
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 8px rgba(120, 90, 60, 0.06);
+  }
+  .recipe h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.12rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #8a5a35;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+  .ingredients {
+    margin: 0.55rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #4a3f35;
+  }
+  .ingredients li { margin-bottom: 0.1rem; }
+  .actions { margin-top: 0.7rem; display: flex; gap: 0.5rem; }
+  .hidden { display: none; }
+  dialog {
+    border: 0;
+    border-radius: 10px;
+    padding: 1.4rem;
+    width: min(460px, 92vw);
+    box-shadow: 0 20px 50px rgba(60, 40, 20, 0.28);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+  dialog::backdrop { background: rgba(40, 30, 20, 0.45); }
+  dialog h2 { margin: 0 0 1rem; font-family: Georgia, serif; font-size: 1.2rem; }
+  label { display: block; font-size: 0.8rem; color: #6b5d51; margin: 0.8rem 0 0.25rem; }
+  input, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #d8cabb;
+    border-radius: 4px;
+    background: #fffdfa;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .dialog-actions { margin-top: 1.1rem; display: flex; justify-content: flex-end; gap: 0.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recipe Box</h1>
+  <p>A small collection of recipes, kept in your browser</p>
+</header>
+<main>
+  <div class="toolbar">
+    <span id="count">No recipes yet</span>
+    <button type="button" class="primary" id="add">Add recipe</button>
+  </div>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="editor">
+  <form id="form" method="dialog">
+    <h2 id="editor-title">Add a recipe</h2>
+    <label for="name">Recipe name</label>
+    <input id="name" required maxlength="80" placeholder="e.g. Banana pancakes">
+    <label for="ingredients">Ingredients, one per line</label>
+    <textarea id="ingredients" required placeholder="2 ripe bananas&#10;2 eggs&#10;1 cup flour"></textarea>
+    <div class="dialog-actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="button" class="primary" id="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const STORAGE_KEY = 'fcc-recipes';
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('count');
+  const dialog = document.getElementById('editor');
+  const nameInput = document.getElementById('name');
+  const ingredientsInput = document.getElementById('ingredients');
+  const editorTitle = document.getElementById('editor-title');
+
+  const seed = [
+    { id: 'seed-1', name: 'Cinnamon oatmeal', ingredients: ['1 cup rolled oats', '2 cups milk', '1 tsp cinnamon', '1 tbsp honey'] },
+    { id: 'seed-2', name: 'Egg fried rice', ingredients: ['2 cups cooked rice', '2 eggs', '1 cup mixed vegetables', '2 tbsp soy sauce'] }
+  ];
+
+  let recipes = load();
+  let editingId = null;
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(saved) ? saved : seed.slice();
+    } catch (error) {
+      return seed.slice();
+    }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+  }
+
+  function render() {
+    listEl.innerHTML = '';
+    countEl.textContent = recipes.length
+      ? recipes.length + (recipes.length === 1 ? ' recipe' : ' recipes')
+      : 'No recipes yet';
+
+    recipes.forEach(recipe => {
+      const li = document.createElement('li');
+      li.className = 'recipe';
+
+      const heading = document.createElement('h2');
+      const name = document.createElement('span');
+      name.textContent = recipe.name;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'toggle';
+      toggle.textContent = 'Show ingredients';
+      heading.appendChild(name);
+      heading.appendChild(toggle);
+
+      const list = document.createElement('ul');
+      list.className = 'ingredients hidden';
+      recipe.ingredients.forEach(item => {
+        const row = document.createElement('li');
+        row.textContent = item;
+        list.appendChild(row);
+      });
+
+      toggle.addEventListener('click', () => {
+        const hidden = list.classList.toggle('hidden');
+        toggle.textContent = hidden ? 'Show ingredients' : 'Hide ingredients';
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', () => openEditor(recipe));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'danger';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', () => {
+        recipes = recipes.filter(item => item.id !== recipe.id);
+        save();
+        render();
+      });
+      actions.appendChild(edit);
+      actions.appendChild(remove);
+
+      li.appendChild(heading);
+      li.appendChild(list);
+      li.appendChild(actions);
+      listEl.appendChild(li);
+    });
+  }
+
+  function openEditor(recipe) {
+    editingId = recipe ? recipe.id : null;
+    editorTitle.textContent = recipe ? 'Edit recipe' : 'Add a recipe';
+    nameInput.value = recipe ? recipe.name : '';
+    ingredientsInput.value = recipe ? recipe.ingredients.join('\n') : '';
+    dialog.showModal();
+    nameInput.focus();
+  }
+
+  document.getElementById('add').addEventListener('click', () => openEditor(null));
+  document.getElementById('cancel').addEventListener('click', () => dialog.close());
+
+  document.getElementById('save').addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    const ingredients = ingredientsInput.value
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean);
+
+    if (!name || !ingredients.length) {
+      if (!name) nameInput.reportValidity();
+      else ingredientsInput.setCustomValidity('Add at least one ingredient.');
+      return;
+    }
+    ingredientsInput.setCustomValidity('');
+
+    if (editingId) {
+      recipes = recipes.map(recipe => recipe.id === editingId ? { ...recipe, name, ingredients } : recipe);
+    } else {
+      recipes = recipes.concat({ id: String(Date.now()), name, ingredients });
+    }
+    save();
+    render();
+    dialog.close();
+  });
+
+  render();
+</script>
+</body>
+</html>

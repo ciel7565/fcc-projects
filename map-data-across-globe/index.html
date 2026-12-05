@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meteorite Landings Across the Globe</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 14px 40px;
+    background: #0b1220;
+    color: #e6edf8;
+    font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 1.35rem; font-weight: 500; text-align: center; margin: 0 0 4px; }
+  p.desc { text-align: center; margin: 0 0 16px; color: #8b98b2; font-size: 0.83rem; }
+  #chart-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: #0f1728;
+    border: 1px solid #1d2740;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .country { fill: #1b2740; stroke: #0b1220; stroke-width: 0.4px; }
+  .meteorite { fill-opacity: 0.62; stroke: #0b1220; stroke-width: 0.4px; cursor: pointer; }
+  .meteorite:hover { stroke: #ffd166; stroke-width: 1.2px; fill-opacity: 0.9; }
+  #tooltip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(6, 10, 18, 0.95);
+    border: 1px solid #2a3550;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    max-width: 230px;
+    transition: opacity 0.12s ease;
+    color: #eef2fa;
+    border-color: #2a3550;
+    z-index: 10;
+  }
+  #tooltip strong { font-size: 0.84rem; }
+  .legend { display: block; margin: 0 auto; }
+  .legend text { fill: #9aa7bd; font-size: 10px; }
+  footer { text-align: center; color: #66738c; font-size: 0.75rem; margin-top: 12px; }
+  .hint { text-align: center; color: #66738c; font-size: 0.74rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1 id="title">Meteorite Landings</h1>
+<p class="desc" id="description">Every recorded meteorite strike, sized by mass and coloured by the decade it fell.</p>
+<div id="chart-wrap">
+  <svg id="chart" viewBox="0 0 1080 620" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="tooltip"></div>
+</div>
+<p class="hint">Drag to pan, scroll to zoom, hover a circle for details.</p>
+<footer>Landings: freeCodeCamp ProjectReferenceData · Map: world-atlas</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+(function () {
+  window.__fccReady = false;
+  const width = 1080;
+  const height = 620;
+  const svg = d3.select('#chart');
+  const tooltip = d3.select('#tooltip');
+
+  const WORLD_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
+  const DATA_URL = 'https://raw.githubusercontent.com/FreeCodeCamp/ProjectReferenceData/master/meteorite-strike-data.json';
+
+  const projection = d3.geoMercator()
+    .scale(width / 6.3)
+    .translate([width / 2, height / 1.55]);
+
+  const path = d3.geoPath().projection(projection);
+
+  const zoomLayer = svg.append('g');
+
+  svg.call(d3.zoom()
+    .scaleExtent([1, 8])
+    .on('zoom', event => zoomLayer.attr('transform', event.transform)));
+
+  const color = d3.scaleSequential()
+    .domain([1850, 2020])
+    .interpolator(d3.interpolateTurbo);
+
+  const radius = d3.scaleSqrt()
+    .domain([1, 60000000])
+    .range([1.2, 26]);
+
+  Promise.all([
+    fetch(WORLD_URL).then(r => r.json()),
+    fetch(DATA_URL).then(r => r.json())
+  ]).then(([world, meteorites]) => {
+    const countries = topojson.feature(world, world.objects.countries).features;
+
+    zoomLayer.append('g')
+      .selectAll('path')
+      .data(countries)
+      .join('path')
+      .attr('class', 'country')
+      .attr('d', path);
+
+    const points = meteorites.features
+      .filter(feature => feature.geometry && feature.geometry.coordinates)
+      .map(feature => {
+        const props = feature.properties || {};
+        const coordinates = feature.geometry.coordinates;
+        return {
+          name: props.name || 'Unnamed',
+          mass: Number(props.mass) || 1,
+          year: props.year ? Number(String(props.year).slice(0, 4)) : null,
+          point: projection([Number(coordinates[0]), Number(coordinates[1])])
+        };
+      })
+      .filter(item => item.point && isFinite(item.point[0]) && isFinite(item.point[1]));
+
+    zoomLayer.append('g')
+      .selectAll('circle')
+      .data(points)
+      .join('circle')
+      .attr('class', 'meteorite')
+      .attr('cx', d => d.point[0])
+      .attr('cy', d => d.point[1])
+      .attr('r', d => Math.max(1.2, radius(d.mass)))
+      .attr('fill', d => color(d.year || 1900))
+      .on('mouseover', (event, d) => {
+        tooltip
+          .style('opacity', 1)
+          .html('<strong>' + d.name + '</strong><br>' +
+            'Mass: ' + d.mass.toLocaleString() + ' g<br>' +
+            'Year: ' + (d.year || 'unknown'));
+      })
+      .on('mousemove', event => {
+        const bounds = document.getElementById('chart-wrap').getBoundingClientRect();
+        tooltip
+          .style('left', (event.clientX - bounds.left + 14) + 'px')
+          .style('top', (event.clientY - bounds.top - 10) + 'px');
+      })
+      .on('mouseout', () => tooltip.style('opacity', 0));
+
+    // A simple colour legend for the decades.
+    const legend = svg.append('g')
+      .attr('class', 'legend')
+      .attr('transform', 'translate(' + (width / 2 - 160) + ',' + (height - 26) + ')');
+
+    for (let i = 0; i <= 10; i++) {
+      const year = 1850 + i * 17;
+      legend.append('rect')
+        .attr('x', i * 30)
+        .attr('width', 26)
+        .attr('height', 8)
+        .attr('fill', color(year));
+    }
+    legend.append('text').attr('x', 0).attr('y', 22).text('1850');
+    legend.append('text').attr('x', 300).attr('y', 22).text('today');
+
+    window.__fccReady = true;
+  }).catch(() => {
+    svg.append('text')
+      .attr('x', width / 2)
+      .attr('y', height / 2)
+      .attr('text-anchor', 'middle')
+      .attr('fill', '#8b98b2')
+      .text('Could not load the map data.');
+  });
+})();
+</script>
+</body>
+</html>

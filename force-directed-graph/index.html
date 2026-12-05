@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Contiguity — Force Directed Graph</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 14px 40px;
+    background: #0d1017;
+    color: #e7ecf6;
+    font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 1.35rem; font-weight: 500; text-align: center; margin: 0 0 4px; }
+  p.desc { text-align: center; margin: 0 0 18px; color: #8d99b1; font-size: 0.83rem; }
+  #chart-wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: #131824;
+    border: 1px solid #202838;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .link { stroke: #3c4a63; stroke-width: 1px; }
+  .node circle { fill: #5ec8f2; stroke: #0d1017; stroke-width: 1.2px; }
+  .node text { fill: #cfd8e8; font-size: 8px; pointer-events: none; text-anchor: middle; }
+  .node { cursor: pointer; }
+  .node:hover circle { fill: #ffd166; }
+  #tooltip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(10, 14, 22, 0.95);
+    border: 1px solid #2c3648;
+    color: #eef2fa;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    max-width: 220px;
+    transition: opacity 0.12s ease;
+    z-index: 10;
+  }
+  #tooltip strong { font-weight: 600; }
+  footer { text-align: center; color: #6d788d; font-size: 0.75rem; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1 id="title">National Contiguity</h1>
+<p class="desc" id="description">Countries that share a border are linked. Node size shows how many neighbours a country has.</p>
+<div id="chart-wrap">
+  <svg id="chart" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+<div id="tooltip"></div>
+<footer>Border data: DealPete/forceDirected countries.json</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  window.__fccReady = false;
+  const svg = d3.select('#chart');
+  const tooltip = d3.select('#tooltip');
+  const width = 1000;
+  const height = 640;
+
+  const DATA_URL = 'https://raw.githubusercontent.com/DealPete/forceDirected/master/countries.json';
+
+  fetch(DATA_URL)
+    .then(response => response.json())
+    .then(data => {
+      const nodes = data.nodes.map(d => ({ ...d }));
+      const links = data.links.map(d => ({ ...d }));
+      const neighbours = new Map(nodes.map(node => [node.code, 0]));
+      links.forEach(link => {
+        neighbours.set(link.source, (neighbours.get(link.source) || 0) + 1);
+        neighbours.set(link.target, (neighbours.get(link.target) || 0) + 1);
+      });
+      nodes.forEach(node => { node.borders = neighbours.get(node.code) || 0; });
+
+      const radius = d3.scaleSqrt()
+        .domain([0, d3.max(nodes, d => d.borders) || 1])
+        .range([2.5, 12]);
+
+      const simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.code).distance(24).strength(0.6))
+        .force('charge', d3.forceManyBody().strength(-26))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collide', d3.forceCollide().radius(d => radius(d.borders) + 1.5));
+
+      const link = svg.append('g')
+        .attr('class', 'links')
+        .selectAll('line')
+        .data(links)
+        .join('line')
+        .attr('class', 'link');
+
+      const node = svg.append('g')
+        .attr('class', 'nodes')
+        .selectAll('g')
+        .data(nodes)
+        .join('g')
+        .attr('class', 'node')
+        .call(d3.drag()
+          .on('start', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0.25).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          })
+          .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+          .on('end', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          }));
+
+      node.append('circle')
+        .attr('r', d => radius(d.borders));
+
+      node.append('text')
+        .attr('dy', d => radius(d.borders) + 8)
+        .text(d => d.code.toUpperCase());
+
+      node
+        .on('mouseover', (event, d) => {
+          tooltip
+            .style('opacity', 1)
+            .html('<strong>' + d.country + '</strong><br>' + d.borders + ' bordering countries');
+        })
+        .on('mousemove', event => {
+          tooltip
+            .style('left', (event.pageX + 14) + 'px')
+            .style('top', (event.pageY - 12) + 'px');
+        })
+        .on('mouseout', () => tooltip.style('opacity', 0));
+
+      simulation.on('tick', () => {
+        link
+          .attr('x1', d => d.source.x)
+          .attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x)
+          .attr('y2', d => d.target.y);
+
+        node.attr('transform', d => 'translate(' + d.x + ',' + d.y + ')');
+      });
+
+      window.__fccReady = true;
+    })
+    .catch(() => {
+      svg.append('text')
+        .attr('x', width / 2)
+        .attr('y', height / 2)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#8d99b1')
+        .text('Could not load the country border data.');
+    });
+})();
+</script>
+</body>
+</html>

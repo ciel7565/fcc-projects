@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roguelike Dungeon Crawler</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0b0f12;
+    color: #e3e8ee;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 2.5rem;
+  }
+  h1 { font-size: 1.1rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 400; margin: 0 0 1rem; }
+  .frame { display: flex; gap: 1.4rem; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .dungeon {
+    display: grid;
+    grid-template-columns: repeat(6, 64px);
+    grid-template-rows: repeat(6, 64px);
+    gap: 4px;
+    background: #181d22;
+    padding: 8px;
+    border: 2px solid #2b333b;
+    border-radius: 6px;
+  }
+  .tile {
+    width: 64px;
+    height: 64px;
+    border: 1px solid #232a31;
+    background: #12171b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+  .tile.wall { background: #20262c; border-color: #2c343c; }
+  .tile.floor { background: #141a1f; }
+  .tile.remembered { opacity: 0.35; }
+  .tile.hidden { background: #0b0f12; color: transparent; border-color: #101519; }
+  .tile.player { background: #17331f; }
+  .tile.enemy { background: #331818; }
+  .tile.boss { background: #3d1020; }
+  .tile.item { background: #1a2a36; }
+  .tile.stairs { background: #2a2a18; }
+  .tile:hover { border-color: #4d5a67; }
+  .panel {
+    width: 220px;
+    background: #141a1f;
+    border: 1px solid #2b333b;
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+  .panel h2 { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8b98a5; margin: 0 0 0.5rem; font-weight: 400; }
+  .stat { display: flex; justify-content: space-between; }
+  .stat span:last-child { color: #f0c674; }
+  .bar { height: 9px; background: #2a1a1a; border: 1px solid #3a2626; border-radius: 3px; margin: 0.15rem 0 0.6rem; overflow: hidden; }
+  .bar div { height: 100%; background: #c94b4b; width: 100%; transition: width 0.2s ease; }
+  .xp-bar div { background: #5aa9e6; }
+  .log { margin-top: 0.8rem; font-size: 0.72rem; color: #97a4b1; min-height: 3.4em; line-height: 1.5; }
+  .controls { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; margin-top: 0.9rem; }
+  .controls button {
+    font: inherit;
+    font-size: 0.95rem;
+    height: 38px;
+    border-radius: 4px;
+    border: 1px solid #37404a;
+    background: #1d242a;
+    color: #dfe6ee;
+    cursor: pointer;
+  }
+  .controls button:hover { background: #26303a; }
+  .controls .up { grid-column: 2; }
+  .controls .left { grid-column: 1; grid-row: 2; }
+  .controls .down { grid-column: 2; grid-row: 2; }
+  .controls .right { grid-column: 3; grid-row: 2; }
+  .keys { font-size: 0.7rem; color: #7d8a96; margin-top: 0.7rem; line-height: 1.5; }
+  .actions { display: flex; gap: 0.4rem; margin-top: 0.8rem; }
+  .actions button {
+    flex: 1;
+    font: inherit;
+    font-size: 0.7rem;
+    padding: 0.4rem 0.2rem;
+    border-radius: 4px;
+    border: 1px solid #37404a;
+    background: #1d242a;
+    color: #dfe6ee;
+    cursor: pointer;
+  }
+  .actions button:hover { background: #26303a; }
+  .victory { color: #7ee08a; }
+  .defeat { color: #e07070; }
+</style>
+</head>
+<body>
+<h1>Dungeon Crawler</h1>
+<div class="frame">
+  <div class="dungeon" id="dungeon" role="grid" aria-label="6 by 6 dungeon grid"></div>
+  <aside class="panel">
+    <h2>Adventurer</h2>
+    <div class="stat"><span>Health</span><span id="hp-label">100 / 100</span></div>
+    <div class="bar"><div id="hp-bar"></div></div>
+    <div class="stat"><span>Level</span><span id="level">1</span></div>
+    <div class="stat"><span>Experience</span><span id="xp-label">0 / 100</span></div>
+    <div class="bar xp-bar"><div id="xp-bar" style="width:0%"></div></div>
+    <div class="stat"><span>Weapon</span><span id="weapon">Fists (+3)</span></div>
+    <div class="stat"><span>Potions</span><span id="potions">0</span></div>
+    <div class="stat"><span>Dungeon</span><span id="depth">1 of 3</span></div>
+
+    <div class="controls">
+      <button type="button" class="up" data-move="up" aria-label="Move up">↑</button>
+      <button type="button" class="left" data-move="left" aria-label="Move left">←</button>
+      <button type="button" class="down" data-move="down" aria-label="Move down">↓</button>
+      <button type="button" class="right" data-move="right" aria-label="Move right">→</button>
+    </div>
+    <div class="actions">
+      <button type="button" id="potion">Drink potion</button>
+      <button type="button" id="restart">Restart</button>
+    </div>
+    <p class="keys">Arrow keys or WASD to move, P for a potion. Walk into a monster to attack it.</p>
+    <div class="log" id="log">The dungeon is dark. Something moves nearby…</div>
+  </aside>
+</div>
+
+<script>
+  const SIZE = 6;
+  const DEPTHS = 3;
+  const WEAPONS = [
+    { name: 'Fists', power: 3 },
+    { name: 'Dagger', power: 7 },
+    { name: 'Sword', power: 12 },
+    { name: 'Battle axe', power: 18 }
+  ];
+
+  const dungeonEl = document.getElementById('dungeon');
+  const logEl = document.getElementById('log');
+
+  let game = null;
+
+  function makeMap(depth) {
+    const map = Array.from({ length: SIZE }, () => Array(SIZE).fill('floor'));
+    // A few walls that never block the whole board.
+    const walls = depth === 1 ? [[0, 4], [1, 4], [4, 1], [5, 1]]
+      : depth === 2 ? [[0, 1], [1, 1], [2, 1], [3, 4], [4, 4]]
+        : [[0, 2], [1, 2], [4, 3], [5, 3], [3, 3]];
+    walls.forEach(([row, col]) => { map[row][col] = 'wall'; });
+    return map;
+  }
+
+  function randomFloor(game, taken) {
+    let row, col;
+    do {
+      row = Math.floor(Math.random() * SIZE);
+      col = Math.floor(Math.random() * SIZE);
+    } while (
+      game.map[row][col] === 'wall' ||
+      (game.player.row === row && game.player.col === col) ||
+      taken.some(item => item.row === row && item.col === col)
+    );
+    return { row, col };
+  }
+
+  function newGame() {
+    game = {
+      depth: 1,
+      player: { row: 0, col: 0, hp: 100, maxHp: 100, xp: 0, level: 1, weapon: 0, potions: 1, attack: WEAPONS[0].power },
+      map: null,
+      enemies: [],
+      boss: null,
+      items: [],
+      stairs: null,
+      seen: {},
+      turn: 0,
+      over: false
+    };
+    buildLevel(1);
+  }
+
+  function buildLevel(depth) {
+    game.depth = depth;
+    game.map = makeMap(depth);
+    game.enemies = [];
+    game.items = [];
+    game.boss = null;
+    game.seen = {};
+    game.player.row = 0;
+    game.player.col = 0;
+
+    const taken = [];
+
+    const enemyCount = depth === 1 ? 2 : depth === 2 ? 3 : 2;
+    for (let i = 0; i < enemyCount; i++) {
+      const spot = randomFloor(game, taken);
+      taken.push(spot);
+      game.enemies.push({
+        ...spot,
+        hp: 14 + depth * 6,
+        maxHp: 14 + depth * 6,
+        attack: 4 + depth * 2,
+        xp: 25 + depth * 10
+      });
+    }
+
+    if (depth === DEPTHS) {
+      const spot = randomFloor(game, taken);
+      taken.push(spot);
+      game.boss = {
+        ...spot,
+        hp: 90,
+        maxHp: 90,
+        attack: 12,
+        xp: 200,
+        isBoss: true
+      };
+    }
+
+    if (depth < DEPTHS) {
+      const spot = randomFloor(game, taken);
+      taken.push(spot);
+      game.stairs = spot;
+    }
+
+    const lootCount = 2 + (depth === DEPTHS ? 1 : 0);
+    for (let i = 0; i < lootCount; i++) {
+      const spot = randomFloor(game, taken);
+      taken.push(spot);
+      const weaponIndex = Math.min(depth, WEAPONS.length - 1);
+      const isPotion = Math.random() < (depth === 1 ? 0.55 : 0.35);
+      game.items.push({
+        ...spot,
+        type: isPotion ? 'potion' : 'weapon',
+        weapon: weaponIndex,
+        label: isPotion ? '🧪' : '⚔️'
+      });
+    }
+  }
+
+  function message(text, tone) {
+    logEl.textContent = text;
+    logEl.className = 'log' + (tone ? ' ' + tone : '');
+  }
+
+  function distance(a, b) {
+    return Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
+  }
+
+  function isVisible(row, col) {
+    return distance({ row, col }, game.player) <= 2;
+  }
+
+  function render() {
+    dungeonEl.innerHTML = '';
+    for (let row = 0; row < SIZE; row++) {
+      for (let col = 0; col < SIZE; col++) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'tile';
+        tile.setAttribute('role', 'gridcell');
+
+        const isPlayer = game.player.row === row && game.player.col === col;
+        const enemy = game.enemies.find(item => item.row === row && item.col === col);
+        const boss = game.boss && game.boss.row === row && game.boss.col === col;
+        const item = game.items.find(entry => entry.row === row && entry.col === col);
+        const stairs = game.stairs && game.stairs.row === row && game.stairs.col === col;
+
+        const visible = isPlayer || isVisible(row, col);
+        if (visible) game.seen[row + ',' + col] = true;
+
+        if (game.map[row][col] === 'wall') {
+          tile.classList.add('wall');
+        } else {
+          tile.classList.add('floor');
+        }
+
+        if (!visible && !game.seen[row + ',' + col]) {
+          tile.classList.add('hidden');
+          tile.textContent = '';
+        } else if (!visible) {
+          tile.classList.add('remembered');
+        }
+
+        let label = '';
+        if (game.map[row][col] === 'wall' && visible) label = '▓';
+        if (stairs && visible) {
+          label = '⇩';
+          tile.classList.add('stairs');
+        }
+        if (item && visible) {
+          label = item.label;
+          tile.classList.add('item');
+        }
+        if (enemy && visible) {
+          label = '👹';
+          tile.classList.add('enemy');
+        }
+        if (boss && visible) {
+          label = '🐲';
+          tile.classList.add('boss');
+        }
+        if (isPlayer) {
+          label = '🧙';
+          tile.classList.add('player');
+        }
+
+        tile.textContent = label;
+        tile.setAttribute('aria-label', 'row ' + (row + 1) + ' column ' + (col + 1) + (label ? ' ' + label : ''));
+        tile.addEventListener('click', () => {
+          const step = {
+            up: [-1, 0],
+            down: [1, 0],
+            left: [0, -1],
+            right: [0, 1]
+          };
+          const dr = row - game.player.row;
+          const dc = col - game.player.col;
+          if (Math.abs(dr) + Math.abs(dc) !== 1) return;
+          if (dr === -1) move('up');
+          else if (dr === 1) move('down');
+          else if (dc === -1) move('left');
+          else move('right');
+        });
+
+        dungeonEl.appendChild(tile);
+      }
+    }
+
+    document.getElementById('hp-label').textContent = Math.max(0, game.player.hp) + ' / ' + game.player.maxHp;
+    document.getElementById('hp-bar').style.width = Math.max(0, (game.player.hp / game.player.maxHp) * 100) + '%';
+    document.getElementById('level').textContent = game.player.level;
+    document.getElementById('xp-label').textContent = game.player.xp + ' / ' + game.player.level * 100;
+    document.getElementById('xp-bar').style.width = ((game.player.xp % 100) / 100 * 100) + '%';
+    document.getElementById('weapon').textContent = WEAPONS[game.player.weapon].name + ' (+' + WEAPONS[game.player.weapon].power + ')';
+    document.getElementById('potions').textContent = game.player.potions;
+    document.getElementById('depth').textContent = game.depth + ' of ' + DEPTHS;
+  }
+
+  function gainXp(amount) {
+    game.player.xp += amount;
+    while (game.player.xp >= game.player.level * 100) {
+      game.player.xp -= game.player.level * 100;
+      game.player.level += 1;
+      game.player.maxHp += 20;
+      game.player.hp = game.player.maxHp;
+      message('You reached level ' + game.player.level + '! Health restored.', 'victory');
+    }
+  }
+
+  function hurtPlayer(amount, attacker) {
+    game.player.hp -= amount;
+    if (game.player.hp <= 0) {
+      game.player.hp = 0;
+      game.over = true;
+      message('You fell to the ' + attacker + '. The dungeon keeps its secrets.', 'defeat');
+    } else {
+      message('The ' + attacker + ' hits you for ' + amount + ' damage.');
+    }
+  }
+
+  function enemiesTurn() {
+    game.enemies.forEach(enemy => {
+      if (distance(enemy, game.player) === 1) {
+        hurtPlayer(enemy.attack, 'goblin');
+        return;
+      }
+      const dr = Math.sign(game.player.row - enemy.row);
+      const dc = Math.sign(game.player.col - enemy.col);
+      const target = Math.abs(game.player.row - enemy.row) >= Math.abs(game.player.col - enemy.col)
+        ? { row: enemy.row + dr, col: enemy.col }
+        : { row: enemy.row, col: enemy.col + dc };
+      if (game.map[target.row] && game.map[target.row][target.col] !== 'wall' &&
+        !(target.row === game.player.row && target.col === game.player.col) &&
+        !game.enemies.some(other => other !== enemy && other.row === target.row && other.col === target.col)) {
+        enemy.row = target.row;
+        enemy.col = target.col;
+      }
+    });
+
+    if (game.boss && !game.over) {
+      if (distance(game.boss, game.player) === 1) {
+        hurtPlayer(game.boss.attack, 'dungeon dragon');
+      } else {
+        const dr = Math.sign(game.player.row - game.boss.row);
+        const dc = Math.sign(game.player.col - game.boss.col);
+        const target = Math.abs(game.player.row - game.boss.row) >= Math.abs(game.player.col - game.boss.col)
+          ? { row: game.boss.row + dr, col: game.boss.col }
+          : { row: game.boss.row, col: game.boss.col + dc };
+        if (game.map[target.row] && game.map[target.row][target.col] !== 'wall' &&
+          !(target.row === game.player.row && target.col === game.player.col)) {
+          game.boss.row = target.row;
+          game.boss.col = target.col;
+        }
+      }
+    }
+  }
+
+  function move(direction) {
+    if (game.over) return;
+    const deltas = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+    const [dr, dc] = deltas[direction];
+    const nextRow = game.player.row + dr;
+    const nextCol = game.player.col + dc;
+
+    if (!game.map[nextRow] || game.map[nextRow][nextCol] === 'wall') {
+      message('A wall blocks the way.');
+      return;
+    }
+
+    const enemy = game.enemies.find(item => item.row === nextRow && item.col === nextCol);
+    if (enemy) {
+      const damage = WEAPONS[game.player.weapon].power + Math.floor(Math.random() * 4);
+      enemy.hp -= damage;
+      if (enemy.hp <= 0) {
+        game.enemies = game.enemies.filter(item => item !== enemy);
+        message('You slay a goblin. +' + enemy.xp + ' XP.');
+        gainXp(enemy.xp);
+      } else {
+        message('You hit the goblin for ' + damage + '.');
+      }
+      enemiesTurn();
+      render();
+      return;
+    }
+
+    if (game.boss && game.boss.row === nextRow && game.boss.col === nextCol) {
+      const damage = WEAPONS[game.player.weapon].power + Math.floor(Math.random() * 4);
+      game.boss.hp -= damage;
+      if (game.boss.hp <= 0) {
+        game.boss = null;
+        game.over = true;
+        message('The dragon falls! You win the dungeon. +' + 200 + ' XP.', 'victory');
+        gainXp(200);
+        render();
+        return;
+      }
+      message('You strike the dragon for ' + damage + '. It roars.');
+      enemiesTurn();
+      render();
+      return;
+    }
+
+    game.player.row = nextRow;
+    game.player.col = nextCol;
+
+    const item = game.items.find(entry => entry.row === nextRow && entry.col === nextCol);
+    if (item) {
+      game.items = game.items.filter(entry => entry !== item);
+      if (item.type === 'potion') {
+        game.player.potions += 1;
+        message('You found a potion.');
+      } else if (item.weapon > game.player.weapon) {
+        game.player.weapon = item.weapon;
+        message('You pick up a ' + WEAPONS[item.weapon].name + '. Attack ' + WEAPONS[item.weapon].power + '.');
+      } else {
+        message('You find a weapon you already outclass.');
+      }
+    } else if (game.stairs && game.stairs.row === nextRow && game.stairs.col === nextCol) {
+      buildLevel(game.depth + 1);
+      message('You descend to dungeon level ' + game.depth + '.');
+      render();
+      return;
+    } else {
+      message('You step deeper into the dark.');
+    }
+
+    enemiesTurn();
+    render();
+  }
+
+  function drinkPotion() {
+    if (game.over) return;
+    if (game.player.potions <= 0) {
+      message('You have no potions left.');
+      return;
+    }
+    game.player.potions -= 1;
+    game.player.hp = Math.min(game.player.maxHp, game.player.hp + 30);
+    message('You drink a potion. +30 health.');
+    enemiesTurn();
+    render();
+  }
+
+  document.querySelectorAll('[data-move]').forEach(button => {
+    button.addEventListener('click', () => move(button.dataset.move));
+  });
+
+  document.getElementById('potion').addEventListener('click', drinkPotion);
+  document.getElementById('restart').addEventListener('click', () => {
+    newGame();
+    message('A new adventurer enters the dungeon.');
+    render();
+  });
+
+  document.addEventListener('keydown', event => {
+    const keys = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right'
+    };
+    if (keys[event.key]) {
+      event.preventDefault();
+      move(keys[event.key]);
+    } else if (event.key === 'p' || event.key === 'P') {
+      drinkPotion();
+    }
+  });
+
+  newGame();
+  render();
+</script>
+</body>
+</html>
