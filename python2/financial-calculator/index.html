@@ -35,7 +35,7 @@
 <body>
 <div class="wrap">
   <h1>Financial Calculator</h1>
-  <p class="desc">Loan payments, savings growth, annuities, compound interest and simple interest, with the arithmetic shown.</p>
+  <p class="desc">Loan payments, annuity growth, retirement balances, doubling time, log equations and scientific notation.</p>
 
   <div class="card">
     <div id="menu"></div>
@@ -54,27 +54,27 @@
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
 <script>window.APP = {
- "code": "def _money(value):\n    return '${:,.2f}'.format(value)\n\n\ndef loan_payment(principal, annual_rate, years, payments_per_year):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(payments_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        payment = principal / periods\n    else:\n        payment = principal * period_rate * (1 + period_rate) ** periods / ((1 + period_rate) ** periods - 1)\n    total = payment * periods\n    return ('Loan: {0} at {1}% a year for {2} years, {3} payments a year\\n'\n            'Payment each period: {4}\\n'\n            'Total paid: {5}\\n'\n            'Total interest: {6}').format(\n        _money(principal), annual_rate, years, per_year,\n        _money(payment), _money(total), _money(total - principal))\n\n\ndef savings_goal(deposit, annual_rate, years, compounds_per_year):\n    deposit = float(deposit)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        future = deposit * periods\n    else:\n        future = deposit * ((1 + period_rate) ** periods - 1) / period_rate\n    contributed = deposit * periods\n    return ('Saving {0} each period at {1}% for {2} years ({3} periods a year)\\n'\n            'Balance at the end: {4}\\n'\n            'You put in: {5}\\n'\n            'Interest earned: {6}').format(\n        _money(deposit), annual_rate, years, per_year,\n        _money(future), _money(contributed), _money(future - contributed))\n\n\ndef annuity_present_value(payment, annual_rate, years):\n    payment = float(payment)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    if rate == 0:\n        value = payment * years\n    else:\n        value = payment * (1 - (1 + rate) ** (-years)) / rate\n    return ('Annuity paying {0} a year for {1} years at {2}%\\n'\n            'Present value: {3}\\n'\n            'Total paid out: {4}').format(\n        _money(payment), years, annual_rate, _money(value), _money(payment * years))\n\n\ndef compound_interest(principal, annual_rate, years, compounds_per_year):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    amount = principal * (1 + rate / per_year) ** (per_year * years)\n    return ('Principal {0} at {1}% for {2} years, compounded {3} times a year\\n'\n            'Final amount: {4}\\n'\n            'Interest earned: {5}').format(\n        _money(principal), annual_rate, years, per_year,\n        _money(amount), _money(amount - principal))\n\n\ndef simple_interest(principal, annual_rate, years):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    interest = principal * rate * years\n    return ('Principal {0} at {1}% simple interest for {2} years\\n'\n            'Interest: {3}\\n'\n            'Total: {4}').format(\n        _money(principal), annual_rate, years, _money(interest), _money(principal + interest))\n\n\ndef saving_for_goal(goal, annual_rate, years, compounds_per_year):\n    goal = float(goal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        deposit = goal / periods\n    else:\n        deposit = goal * period_rate / ((1 + period_rate) ** periods - 1)\n    return ('To have {0} in {1} years at {2}%\\n'\n            'Deposit each of the {3} periods a year: {4}\\n'\n            'Total you deposit: {5}').format(\n        _money(goal), years, annual_rate, periods, _money(deposit), _money(deposit * periods))\n",
+ "code": "def _money(value):\n    return '${:,.2f}'.format(value)\n\n\ndef loan_payment(principal, annual_rate, years, payments_per_year):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(payments_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        payment = principal / periods\n    else:\n        payment = principal * period_rate * (1 + period_rate) ** periods / ((1 + period_rate) ** periods - 1)\n    total = payment * periods\n    return ('Loan: {0} at {1}% a year for {2} years, {3} payments a year\\n'\n            'Payment each period: {4}\\n'\n            'Total paid: {5}\\n'\n            'Total interest: {6}').format(\n        _money(principal), annual_rate, years, per_year,\n        _money(payment), _money(total), _money(total - principal))\n\n\ndef savings_goal(deposit, annual_rate, years, compounds_per_year):\n    deposit = float(deposit)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        future = deposit * periods\n    else:\n        future = deposit * ((1 + period_rate) ** periods - 1) / period_rate\n    contributed = deposit * periods\n    return ('Saving {0} each period at {1}% for {2} years ({3} periods a year)\\n'\n            'Balance at the end: {4}\\n'\n            'You put in: {5}\\n'\n            'Interest earned: {6}').format(\n        _money(deposit), annual_rate, years, per_year,\n        _money(future), _money(contributed), _money(future - contributed))\n\n\ndef annuity_present_value(payment, annual_rate, years):\n    payment = float(payment)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    if rate == 0:\n        value = payment * years\n    else:\n        value = payment * (1 - (1 + rate) ** (-years)) / rate\n    return ('Annuity paying {0} a year for {1} years at {2}%\\n'\n            'Present value: {3}\\n'\n            'Total paid out: {4}').format(\n        _money(payment), years, annual_rate, _money(value), _money(payment * years))\n\n\ndef compound_interest(principal, annual_rate, years, compounds_per_year):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    amount = principal * (1 + rate / per_year) ** (per_year * years)\n    return ('Principal {0} at {1}% for {2} years, compounded {3} times a year\\n'\n            'Final amount: {4}\\n'\n            'Interest earned: {5}').format(\n        _money(principal), annual_rate, years, per_year,\n        _money(amount), _money(amount - principal))\n\n\ndef simple_interest(principal, annual_rate, years):\n    principal = float(principal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    interest = principal * rate * years\n    return ('Principal {0} at {1}% simple interest for {2} years\\n'\n            'Interest: {3}\\n'\n            'Total: {4}').format(\n        _money(principal), annual_rate, years, _money(interest), _money(principal + interest))\n\n\ndef saving_for_goal(goal, annual_rate, years, compounds_per_year):\n    goal = float(goal)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    per_year = int(float(compounds_per_year))\n    periods = years * per_year\n    period_rate = rate / per_year\n    if period_rate == 0:\n        deposit = goal / periods\n    else:\n        deposit = goal * period_rate / ((1 + period_rate) ** periods - 1)\n    return ('To have {0} in {1} years at {2}%\\n'\n            'Deposit each of the {3} periods a year: {4}\\n'\n            'Total you deposit: {5}').format(\n        _money(goal), years, annual_rate, periods, _money(deposit), _money(deposit * periods))\n\nimport math\nimport sympy\nfrom sympy import symbols, solve, Eq, sympify, log, ln\n\nx = symbols('x')\n\n\ndef annuity_growth(deposit, annual_rate, years, mode):\n    deposit = float(deposit)\n    rate = float(annual_rate) / 100.0\n    years = float(years)\n    mode = str(mode).strip().lower()\n    if mode.startswith('cont'):\n        future = deposit * (math.exp(rate * years) - 1) / (math.exp(rate) - 1)\n        note = 'continuous growth, compounded every moment'\n    else:\n        months = years * 12\n        month_rate = rate / 12\n        future = deposit * (((1 + month_rate) ** months - 1) / month_rate) if month_rate else deposit * months\n        note = 'monthly deposits at a monthly rate'\n    return ('Annuity: {0:,.2f} each month for {1} years at {2}% ({3})\n'\n            'Balance at the end: ${4:,.2f}').format(deposit, years, annual_rate, note, future)\n\n\ndef doubling_time(annual_rate, mode):\n    rate = float(annual_rate) / 100.0\n    if rate <= 0:\n        return 'The rate must be positive for an amount to double.'\n    if str(mode).strip().lower().startswith('cont'):\n        years = math.log(2) / rate\n        note = 'continuous growth'\n    else:\n        years = math.log(2) / math.log(1 + rate)\n        note = 'annual compounding'\n    months = years * 12\n    return ('At {0}% a year ({1}) an amount doubles in {2:.2f} years '\n            '(about {3:.0f} months).').format(annual_rate, note, years, months)\n\n\ndef solve_log(equation):\n    text = str(equation).replace(' ', '').replace('ln(', 'log(')\n    if '=' in text:\n        left, right = text.split('=', 1)\n        expression = Eq(sympify(left), sympify(right))\n    else:\n        expression = Eq(sympify(text), 0)\n    solutions = solve(expression, x)\n    if not solutions:\n        return 'No solution found for ' + str(equation) + '.'\n    return 'x = ' + ', '.join(str(value) for value in solutions)\n\n\ndef to_scientific(number):\n    value = float(number)\n    formatted = '{:.6e}'.format(value)\n    mantissa, exponent = formatted.split('e')\n    return '{0} x 10^{1}   (also written {2})'.format(mantissa, int(exponent), formatted)\n\n\ndef from_scientific(text):\n    clean = str(text).strip().lower().replace(' ', '')\n    value = float(clean)\n    return '{0} = {1:,.10g}'.format(text, value)\n",
  "ops": [
   {
-   "label": "Loan payment",
+   "label": "Monthly mortgage payment",
    "fn": "loan_payment",
-   "help": "Monthly payment for a fixed-rate loan.",
+   "help": "Payment each month for a fixed-rate mortgage.",
    "fields": [
     {
      "key": "principal",
      "label": "Loan amount",
-     "value": "25000"
+     "value": "320000"
     },
     {
      "key": "annual_rate",
      "label": "Annual interest rate (%)",
-     "value": "5.5"
+     "value": "4.2"
     },
     {
      "key": "years",
      "label": "Years",
-     "value": "6"
+     "value": "30"
     },
     {
      "key": "payments_per_year",
@@ -84,24 +84,51 @@
    ]
   },
   {
-   "label": "Savings growth",
+   "label": "Annuity growth",
+   "fn": "annuity_growth",
+   "help": "Monthly or continuous growth of a regular deposit.",
+   "fields": [
+    {
+     "key": "deposit",
+     "label": "Deposit each month",
+     "value": "400"
+    },
+    {
+     "key": "annual_rate",
+     "label": "Annual interest rate (%)",
+     "value": "6"
+    },
+    {
+     "key": "years",
+     "label": "Years",
+     "value": "25"
+    },
+    {
+     "key": "mode",
+     "label": "monthly or continuous",
+     "value": "monthly"
+    }
+   ]
+  },
+  {
+   "label": "Retirement balance",
    "fn": "savings_goal",
    "help": "Balance after saving the same amount every period.",
    "fields": [
     {
      "key": "deposit",
      "label": "Deposit each period",
-     "value": "300"
+     "value": "500"
     },
     {
      "key": "annual_rate",
      "label": "Annual interest rate (%)",
-     "value": "4"
+     "value": "7"
     },
     {
      "key": "years",
      "label": "Years",
-     "value": "10"
+     "value": "30"
     },
     {
      "key": "compounds_per_year",
@@ -111,24 +138,55 @@
    ]
   },
   {
-   "label": "Annuity present value",
-   "fn": "annuity_present_value",
-   "help": "What a stream of yearly payments is worth today.",
+   "label": "Doubling time",
+   "fn": "doubling_time",
+   "help": "How long an investment takes to double.",
    "fields": [
-    {
-     "key": "payment",
-     "label": "Payment each year",
-     "value": "12000"
-    },
     {
      "key": "annual_rate",
      "label": "Annual interest rate (%)",
-     "value": "3.5"
+     "value": "7.2"
     },
     {
-     "key": "years",
-     "label": "Years",
-     "value": "20"
+     "key": "mode",
+     "label": "annual or continuous",
+     "value": "annual"
+    }
+   ]
+  },
+  {
+   "label": "Solve a log equation",
+   "fn": "solve_log",
+   "help": "For example log(x) = 2, ln(x) = 1, or log(x, 10) = 3.",
+   "fields": [
+    {
+     "key": "equation",
+     "label": "Equation",
+     "value": "log(x) = 2"
+    }
+   ]
+  },
+  {
+   "label": "Number to scientific notation",
+   "fn": "to_scientific",
+   "help": "Writes a number as a mantissa times a power of ten.",
+   "fields": [
+    {
+     "key": "number",
+     "label": "Number",
+     "value": "0.0000452"
+    }
+   ]
+  },
+  {
+   "label": "Scientific notation to number",
+   "fn": "from_scientific",
+   "help": "Reads something like 4.52e-05.",
+   "fields": [
+    {
+     "key": "text",
+     "label": "Scientific notation",
+     "value": "4.52e-5"
     }
    ]
   },
@@ -155,55 +213,6 @@
     {
      "key": "compounds_per_year",
      "label": "Compounds per year",
-     "value": "12"
-    }
-   ]
-  },
-  {
-   "label": "Simple interest",
-   "fn": "simple_interest",
-   "help": "Interest on the original amount only.",
-   "fields": [
-    {
-     "key": "principal",
-     "label": "Principal",
-     "value": "5000"
-    },
-    {
-     "key": "annual_rate",
-     "label": "Annual interest rate (%)",
-     "value": "3"
-    },
-    {
-     "key": "years",
-     "label": "Years",
-     "value": "4"
-    }
-   ]
-  },
-  {
-   "label": "Save for a goal",
-   "fn": "saving_for_goal",
-   "help": "How much to deposit each period to reach a target.",
-   "fields": [
-    {
-     "key": "goal",
-     "label": "Goal amount",
-     "value": "10000"
-    },
-    {
-     "key": "annual_rate",
-     "label": "Annual interest rate (%)",
-     "value": "4"
-    },
-    {
-     "key": "years",
-     "label": "Years",
-     "value": "3"
-    },
-    {
-     "key": "compounds_per_year",
-     "label": "Deposits per year",
      "value": "12"
     }
    ]
