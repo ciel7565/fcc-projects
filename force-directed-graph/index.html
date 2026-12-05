@@ -122,6 +122,14 @@
       node.append('circle')
         .attr('r', d => radius(d.borders));
 
+      node.append('image')
+        .attr('href', d => 'https://flagcdn.com/w40/' + d.code.toLowerCase() + '.png')
+        .attr('x', -7)
+        .attr('y', d => -radius(d.borders) - 11)
+        .attr('width', 14)
+        .attr('height', 10)
+        .attr('preserveAspectRatio', 'xMidYMid meet');
+
       node.append('text')
         .attr('dy', d => radius(d.borders) + 8)
         .text(d => d.code.toUpperCase());
