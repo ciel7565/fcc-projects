@@ -369,7 +369,7 @@
   function enemiesTurn() {
     game.enemies.forEach(enemy => {
       if (distance(enemy, game.player) === 1) {
-        hurtPlayer(enemy.attack, 'goblin');
+        hurtPlayer(enemy.attack + Math.floor(Math.random() * 3), 'goblin');
         return;
       }
       const dr = Math.sign(game.player.row - enemy.row);
@@ -387,7 +387,7 @@
 
     if (game.boss && !game.over) {
       if (distance(game.boss, game.player) === 1) {
-        hurtPlayer(game.boss.attack, 'dungeon dragon');
+        hurtPlayer(game.boss.attack + Math.floor(Math.random() * 4), 'dungeon dragon');
       } else {
         const dr = Math.sign(game.player.row - game.boss.row);
         const dc = Math.sign(game.player.col - game.boss.col);
@@ -417,7 +417,7 @@
 
     const enemy = game.enemies.find(item => item.row === nextRow && item.col === nextCol);
     if (enemy) {
-      const damage = WEAPONS[game.player.weapon].power + Math.floor(Math.random() * 4);
+      const damage = WEAPONS[game.player.weapon].power + game.player.level * 2 + Math.floor(Math.random() * 4);
       enemy.hp -= damage;
       if (enemy.hp <= 0) {
         game.enemies = game.enemies.filter(item => item !== enemy);
@@ -432,7 +432,7 @@
     }
 
     if (game.boss && game.boss.row === nextRow && game.boss.col === nextCol) {
-      const damage = WEAPONS[game.player.weapon].power + Math.floor(Math.random() * 4);
+      const damage = WEAPONS[game.player.weapon].power + game.player.level * 2 + Math.floor(Math.random() * 4);
       game.boss.hp -= damage;
       if (game.boss.hp <= 0) {
         game.boss = null;
