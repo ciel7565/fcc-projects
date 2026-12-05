@@ -32,7 +32,7 @@
     cursor: pointer;
   }
   .controls button.active { background: #fff; color: #6441a5; font-weight: 600; }
-  ul { list-style: none; margin: 0; padding: 1.5rem; max-width: 640px; margin: 0 auto; }
+  ul { list-style: none; margin: 0 auto; padding: 1.5rem; max-width: 660px; }
   li {
     display: flex;
     align-items: center;
@@ -50,6 +50,8 @@
   img { width: 48px; height: 48px; border-radius: 50%; background: #eee; object-fit: cover; }
   .info { flex: 1; min-width: 0; }
   .status { font-size: 0.85rem; color: #6b6b7b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.status { display: block; text-decoration: none; }
+  a.status:hover { text-decoration: underline; }
   li.online .status { color: #1d8a4e; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #b9b9c4; }
   li.online .dot { background: #2ecc71; }
@@ -59,7 +61,7 @@
 <body>
 <header>
   <h1>TwitchTV Streamers</h1>
-  <p>Live status for a few freeCodeCamp-friendly channels</p>
+  <p>Live status for freeCodeCamp and other coding-friendly channels</p>
   <div class="controls">
     <button type="button" data-filter="all" class="active">All</button>
     <button type="button" data-filter="online">Online</button>
@@ -67,11 +69,11 @@
   </div>
 </header>
 <ul id="streamers"></ul>
-<footer>Status data via decapi.me (Twitch public data).</footer>
+<footer>Data from the freeCodeCamp Twitch proxy (Twitch Helix API).</footer>
 
 <script>
-  const CHANNELS = ['freecodecamp', 'ESL_SC2', 'noop_pro', 'OgamingSC2', 'cretetion', 'storbeck', 'habathcx', 'RobotCaleb', 'comster404'];
-  const API = 'https://decapi.me/twitch/';
+  const CHANNELS = ['freecodecamp', 'ESL_SC2', 'OgamingSC2', 'cretetion', 'storbeck', 'habathcx', 'RobotCaleb', 'noobs2ninjas'];
+  const API = 'https://twitch-proxy.freecodecamp.rocks/helix/';
   const list = document.getElementById('streamers');
   const cards = [];
   let filter = 'all';
@@ -93,45 +95,66 @@
       '<img alt="" src="https://static-cdn.jtvnw.net/ttv-static/404_preview-300x300.jpg">' +
       '<div class="info">' +
       '  <a class="name" href="https://www.twitch.tv/' + channel + '" target="_blank" rel="noopener noreferrer">' + channel + '</a>' +
-      '  <div class="status"><span class="dot"></span><span class="text">Checking…</span></div>' +
+      '  <a class="status" href="https://www.twitch.tv/' + channel + '" target="_blank" rel="noopener noreferrer">' +
+      '    <span class="dot"></span><span class="text">Checking…</span>' +
+      '  </a>' +
       '</div>';
     list.appendChild(li);
     cards.push(li);
     return li;
   }
 
-  function getJSON(url) {
-    return fetch(url).then(res => res.text());
-  }
+  fetch(API + 'users?' + CHANNELS.map(name => 'login=' + name).join('&'))
+    .then(res => res.json())
+    .then(userData => {
+      const users = {};
+      (userData.data || []).forEach(user => { users[user.login.toLowerCase()] = user; });
 
-  CHANNELS.forEach(channel => {
-    const card = makeCard(channel);
-    const text = card.querySelector('.text');
-    const img = card.querySelector('img');
+      return fetch(API + 'streams?' + CHANNELS.map(name => 'user_login=' + name).join('&'))
+        .then(res => res.json())
+        .then(streamData => {
+          const streams = {};
+          (streamData.data || []).forEach(stream => {
+            streams[stream.user_login.toLowerCase()] = stream;
+          });
+          return CHANNELS.map(name => ({ name, user: users[name.toLowerCase()], stream: streams[name.toLowerCase()] }));
+        });
+    })
+    .then(channels => {
+      channels.forEach(item => {
+        const card = makeCard(item.name);
+        const img = card.querySelector('img');
+        const text = card.querySelector('.text');
+        const nameLink = card.querySelector('.name');
 
-    getJSON(API + 'avatar/' + channel)
-      .then(src => { if (src && src.startsWith('http')) img.src = src; })
-      .catch(() => {});
-
-    getJSON(API + 'uptime/' + channel)
-      .then(answer => {
-        const online = !/is offline|not found|error|no such/i.test(answer) && answer.trim() !== '';
-        card.dataset.online = online ? 'true' : 'false';
-        card.classList.toggle('online', online);
-        text.textContent = online ? 'Online — ' + answer.trim() : 'Offline';
-      })
-      .catch(() => { text.textContent = 'Status unavailable'; });
-
-    getJSON(API + 'status/' + channel)
-      .then(status => {
-        if (!status || !status.trim() || /error|no such/i.test(status)) return;
-        if (card.dataset.online === 'true') {
-          text.textContent = 'Online — ' + status.trim();
-          text.title = status.trim();
+        if (item.user) {
+          nameLink.textContent = item.user.display_name;
+          img.src = item.user.profile_image_url;
+        } else {
+          nameLink.textContent = item.name;
+          text.textContent = 'Channel not found';
+          return;
         }
-      })
-      .catch(() => {});
-  });
+
+        if (item.stream) {
+          card.dataset.online = 'true';
+          card.classList.add('online');
+          text.textContent = 'Streaming ' + (item.stream.game_name || 'live') +
+            ' — ' + item.stream.title;
+          text.parentElement.title = item.stream.title;
+        } else {
+          text.textContent = 'Offline';
+        }
+      });
+      applyFilter();
+    })
+    .catch(() => {
+      CHANNELS.forEach(name => {
+        const card = makeCard(name);
+        card.querySelector('.text').textContent = 'Status unavailable';
+      });
+      applyFilter();
+    });
 
   document.querySelectorAll('.controls button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -141,8 +164,6 @@
       applyFilter();
     });
   });
-
-  setTimeout(applyFilter, 4000);
 </script>
 </body>
 </html>
