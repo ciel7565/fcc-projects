@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Data Visualizer — Data Analysis with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 18px 60px; background: #f5f7fa; color: #22313f;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 22px; line-height: 1.55; }
+  .panel {
+    background: #fff; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(20, 40, 60, .08); margin-bottom: 18px;
+  }
+  button {
+    font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+    background: #0a0a23; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .badge {
+    display: inline-block; margin-left: 12px; padding: 4px 10px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+  }
+  .badge.pass { background: #d8f5e3; color: #146c3c; }
+  .badge.fail { background: #fde0e0; color: #9b1c1c; }
+  #status { margin: 12px 0 0; font-size: .88rem; color: #5b6b7b; }
+  pre {
+    background: #0f1724; color: #dfe7f1; padding: 16px; border-radius: 8px;
+    font-size: .8rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;
+  }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; margin-bottom: 10px; }
+  .note { font-size: .82rem; color: #6b7b8b; margin-top: 18px; line-height: 1.6; }
+  a { color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Medical Data Visualizer</h1>
+  <p class="desc">Cleans the medical examination data and draws a categorical plot and a correlation heat map.</p>
+
+  <div class="panel">
+    <button type="button" id="run">Run the official freeCodeCamp tests</button>
+    <span id="badge" class="badge" hidden></span>
+    <p id="status">The tests run in your browser with Pyodide (WebAssembly Python). The first run downloads about 30&nbsp;MB, so give it a moment.</p>
+  </div>
+
+  <pre id="output" hidden></pre>
+
+  <details>
+    <summary>The project code</summary>
+    <pre id="code"></pre>
+  </details>
+
+  <p class="note">This page runs the freeCodeCamp boilerplate <code>test_module.py</code> unchanged against the
+  project module, so the result here is the same suite the certification asks for.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+window.FCC_PROJECT = {
+  "title": "Medical Data Visualizer",
+  "module": "medical_data_visualizer.py",
+  "solution": "import pandas as pd\nimport seaborn as sns\nimport matplotlib.pyplot as plt\nimport numpy as np\n\n\ndf = pd.read_csv('medical_examination.csv')\n\ndf['overweight'] = (df['weight'] / ((df['height'] / 100) ** 2) > 25).astype(int)\n\ndf['cholesterol'] = (df['cholesterol'] > 1).astype(int)\ndf['gluc'] = (df['gluc'] > 1).astype(int)\n\n\ndef draw_cat_plot():\n    df_cat = pd.melt(\n        df,\n        id_vars=['cardio'],\n        value_vars=['cholesterol', 'gluc', 'smoke', 'alco', 'active', 'overweight']\n    )\n\n    df_cat = (\n        df_cat\n        .groupby(['cardio', 'variable', 'value'], as_index=False)\n        .size()\n        .rename(columns={'size': 'total'})\n    )\n\n    chart = sns.catplot(\n        x='variable',\n        y='total',\n        hue='value',\n        col='cardio',\n        data=df_cat,\n        kind='bar'\n    )\n    fig = chart.figure\n\n    return fig\n\n\ndef draw_heat_map():\n    df_heat = df[\n        (df['ap_lo'] <= df['ap_hi']) &\n        (df['height'] >= df['height'].quantile(0.025)) &\n        (df['height'] <= df['height'].quantile(0.975)) &\n        (df['weight'] >= df['weight'].quantile(0.025)) &\n        (df['weight'] <= df['weight'].quantile(0.975))\n    ]\n\n    corr = df_heat.corr(numeric_only=True)\n\n    mask = np.triu(np.ones_like(corr, dtype=bool))\n\n    fig, ax = plt.subplots(figsize=(16, 9))\n\n    sns.heatmap(\n        corr,\n        mask=mask,\n        annot=True,\n        fmt='.1f',\n        square=True,\n        linewidths=0.5,\n        ax=ax\n    )\n\n    return fig\n",
+  "data": [
+    "medical_examination.csv"
+  ],
+  "packages": [],
+  "pip": [
+    "seaborn"
+  ],
+  "testFile": "test_module.py"
+};
+</script>
+<script src="../runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea Level Predictor — Data Analysis with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 18px 60px; background: #f5f7fa; color: #22313f;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 22px; line-height: 1.55; }
+  .panel {
+    background: #fff; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(20, 40, 60, .08); margin-bottom: 18px;
+  }
+  button {
+    font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+    background: #0a0a23; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .badge {
+    display: inline-block; margin-left: 12px; padding: 4px 10px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+  }
+  .badge.pass { background: #d8f5e3; color: #146c3c; }
+  .badge.fail { background: #fde0e0; color: #9b1c1c; }
+  #status { margin: 12px 0 0; font-size: .88rem; color: #5b6b7b; }
+  pre {
+    background: #0f1724; color: #dfe7f1; padding: 16px; border-radius: 8px;
+    font-size: .8rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;
+  }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; margin-bottom: 10px; }
+  .note { font-size: .82rem; color: #6b7b8b; margin-top: 18px; line-height: 1.6; }
+  a { color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sea Level Predictor</h1>
+  <p class="desc">Plots the CSIRO sea level record and two linear regressions that project the level to 2050.</p>
+
+  <div class="panel">
+    <button type="button" id="run">Run the official freeCodeCamp tests</button>
+    <span id="badge" class="badge" hidden></span>
+    <p id="status">The tests run in your browser with Pyodide (WebAssembly Python). The first run downloads about 30&nbsp;MB, so give it a moment.</p>
+  </div>
+
+  <pre id="output" hidden></pre>
+
+  <details>
+    <summary>The project code</summary>
+    <pre id="code"></pre>
+  </details>
+
+  <p class="note">This page runs the freeCodeCamp boilerplate <code>test_module.py</code> unchanged against the
+  project module, so the result here is the same suite the certification asks for.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+window.FCC_PROJECT = {
+  "title": "Sea Level Predictor",
+  "module": "sea_level_predictor.py",
+  "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom scipy.stats import linregress\n\n\ndf = pd.read_csv('epa-sea-level.csv')\n\n\ndef draw_plot():\n    fig, ax = plt.subplots(figsize=(12, 6))\n\n    ax.scatter(df['Year'], df['CSIRO Adjusted Sea Level'], s=10, color='tab:blue')\n\n    all_years = np.arange(df['Year'].min(), 2051)\n    all_fit = linregress(df['Year'], df['CSIRO Adjusted Sea Level'])\n    ax.plot(all_years, all_fit.intercept + all_fit.slope * all_years, 'r')\n\n    recent = df[df['Year'] >= 2000]\n    recent_years = np.arange(2000, 2051)\n    recent_fit = linregress(recent['Year'], recent['CSIRO Adjusted Sea Level'])\n    ax.plot(recent_years, recent_fit.intercept + recent_fit.slope * recent_years, 'g')\n\n    ax.set_title('Rise in Sea Level')\n    ax.set_xlabel('Year')\n    ax.set_ylabel('Sea Level (inches)')\n    ax.set_xticks(np.arange(1850, 2100, 25))\n\n    return ax\n",
+  "data": [
+    "epa-sea-level.csv"
+  ],
+  "packages": [
+    "scipy"
+  ],
+  "pip": [],
+  "testFile": "test_module.py"
+};
+</script>
+<script src="../runner.js"></script>
+</body>
+</html>

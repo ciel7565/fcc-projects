@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demographic Data Analyzer — Data Analysis with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 18px 60px; background: #f5f7fa; color: #22313f;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 22px; line-height: 1.55; }
+  .panel {
+    background: #fff; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(20, 40, 60, .08); margin-bottom: 18px;
+  }
+  button {
+    font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+    background: #0a0a23; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .badge {
+    display: inline-block; margin-left: 12px; padding: 4px 10px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+  }
+  .badge.pass { background: #d8f5e3; color: #146c3c; }
+  .badge.fail { background: #fde0e0; color: #9b1c1c; }
+  #status { margin: 12px 0 0; font-size: .88rem; color: #5b6b7b; }
+  pre {
+    background: #0f1724; color: #dfe7f1; padding: 16px; border-radius: 8px;
+    font-size: .8rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;
+  }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; margin-bottom: 10px; }
+  .note { font-size: .82rem; color: #6b7b8b; margin-top: 18px; line-height: 1.6; }
+  a { color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Demographic Data Analyzer</h1>
+  <p class="desc">Reads the 1994 Census adult income data with pandas and answers ten demographic questions.</p>
+
+  <div class="panel">
+    <button type="button" id="run">Run the official freeCodeCamp tests</button>
+    <span id="badge" class="badge" hidden></span>
+    <p id="status">The tests run in your browser with Pyodide (WebAssembly Python). The first run downloads about 30&nbsp;MB, so give it a moment.</p>
+  </div>
+
+  <pre id="output" hidden></pre>
+
+  <details>
+    <summary>The project code</summary>
+    <pre id="code"></pre>
+  </details>
+
+  <p class="note">This page runs the freeCodeCamp boilerplate <code>test_module.py</code> unchanged against the
+  project module, so the result here is the same suite the certification asks for.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+window.FCC_PROJECT = {
+  "title": "Demographic Data Analyzer",
+  "module": "demographic_data_analyzer.py",
+  "solution": "import pandas as pd\n\n\ndef calculate_demographic_data(print_data=True):\n    df = pd.read_csv('adult.data.csv')\n\n    race_count = df['race'].value_counts()\n\n    average_age_men = round(float(df[df['sex'] == 'Male']['age'].mean()), 1)\n\n    higher_education = df[df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])]\n    lower_education = df[~df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])]\n\n    bachelors = df[df['education'] == 'Bachelors']\n    percentage_bachelors = round(len(bachelors) / len(df) * 100, 1)\n\n    high_income = df['salary'] == '>50K'\n    higher_education_rich = round(\n        len(higher_education[higher_education['salary'] == '>50K']) / len(higher_education) * 100, 1\n    )\n    lower_education_rich = round(\n        len(lower_education[lower_education['salary'] == '>50K']) / len(lower_education) * 100, 1\n    )\n\n    min_work_hours = int(df['hours-per-week'].min())\n    num_min_workers = df[df['hours-per-week'] == min_work_hours]\n    rich_percentage = round(\n        len(num_min_workers[num_min_workers['salary'] == '>50K']) / len(num_min_workers) * 100, 1\n    )\n\n    country_stats = df[high_income]['native-country'].value_counts()\n    country_totals = df['native-country'].value_counts()\n    country_percentages = (country_stats / country_totals * 100).dropna()\n    highest_earning_country = country_percentages.idxmax()\n    highest_earning_country_percentage = round(float(country_percentages.max()), 1)\n\n    top_in_occupation = (\n        df[(df['native-country'] == 'India') & (df['salary'] == '>50K')]['occupation']\n        .value_counts()\n        .idxmax()\n    )\n\n    if print_data:\n        print('Number of each race:\\n', race_count)\n        print('Average age of men:', average_age_men)\n        print('Percentage with Bachelors degrees:', percentage_bachelors, '%')\n        print('Percentage with higher education that earn >50K:', higher_education_rich, '%')\n        print('Percentage without higher education that earn >50K:', lower_education_rich, '%')\n        print('Min work time:', min_work_hours, 'hours per week')\n        print('Percentage of rich among those who work fewest hours:', rich_percentage, '%')\n        print('Country with highest percentage of rich:', highest_earning_country)\n        print('Highest percentage of rich people in country:', highest_earning_country_percentage, '%')\n        print('Top occupations in India:', top_in_occupation)\n\n    return {\n        'race_count': race_count,\n        'average_age_men': average_age_men,\n        'percentage_bachelors': percentage_bachelors,\n        'higher_education_rich': higher_education_rich,\n        'lower_education_rich': lower_education_rich,\n        'min_work_hours': min_work_hours,\n        'rich_percentage': rich_percentage,\n        'highest_earning_country': highest_earning_country,\n        'highest_earning_country_percentage': highest_earning_country_percentage,\n        'top_IN_occupation': top_in_occupation\n    }\n",
+  "data": [
+    "adult.data.csv"
+  ],
+  "packages": [],
+  "pip": [],
+  "testFile": "test_module.py"
+};
+</script>
+<script src="../runner.js"></script>
+</body>
+</html>

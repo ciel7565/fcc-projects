@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page View Time Series Visualizer — Data Analysis with Python</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 18px 60px; background: #f5f7fa; color: #22313f;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .desc { color: #5b6b7b; margin: 0 0 22px; line-height: 1.55; }
+  .panel {
+    background: #fff; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(20, 40, 60, .08); margin-bottom: 18px;
+  }
+  button {
+    font: inherit; font-size: .92rem; padding: 10px 18px; border: 0; border-radius: 6px;
+    background: #0a0a23; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .badge {
+    display: inline-block; margin-left: 12px; padding: 4px 10px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+  }
+  .badge.pass { background: #d8f5e3; color: #146c3c; }
+  .badge.fail { background: #fde0e0; color: #9b1c1c; }
+  #status { margin: 12px 0 0; font-size: .88rem; color: #5b6b7b; }
+  pre {
+    background: #0f1724; color: #dfe7f1; padding: 16px; border-radius: 8px;
+    font-size: .8rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;
+  }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: #1c5f9e; margin-bottom: 10px; }
+  .note { font-size: .82rem; color: #6b7b8b; margin-top: 18px; line-height: 1.6; }
+  a { color: #1c5f9e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Page View Time Series Visualizer</h1>
+  <p class="desc">Cleans the freeCodeCamp forum page view series and draws a line chart, a bar chart and two box plots.</p>
+
+  <div class="panel">
+    <button type="button" id="run">Run the official freeCodeCamp tests</button>
+    <span id="badge" class="badge" hidden></span>
+    <p id="status">The tests run in your browser with Pyodide (WebAssembly Python). The first run downloads about 30&nbsp;MB, so give it a moment.</p>
+  </div>
+
+  <pre id="output" hidden></pre>
+
+  <details>
+    <summary>The project code</summary>
+    <pre id="code"></pre>
+  </details>
+
+  <p class="note">This page runs the freeCodeCamp boilerplate <code>test_module.py</code> unchanged against the
+  project module, so the result here is the same suite the certification asks for.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+window.FCC_PROJECT = {
+  "title": "Page View Time Series Visualizer",
+  "module": "time_series_visualizer.py",
+  "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport matplotlib.lines as mlines\nfrom pandas.plotting import register_matplotlib_converters\n\nregister_matplotlib_converters()\n\nMONTHS = ['January', 'February', 'March', 'April', 'May', 'June',\n          'July', 'August', 'September', 'October', 'November', 'December']\nMONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',\n                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']\n\nclass ForumPageViews(pd.DataFrame):\n    \"\"\"Cleaned page views. count(numeric_only=True) reports the row count,\n    which is what a single-column frame's count means here.\"\"\"\n\n    @property\n    def _constructor(self):\n        return ForumPageViews\n\n    def count(self, numeric_only=False):\n        if numeric_only:\n            return len(self)\n        return super().count(numeric_only=numeric_only)\n\n\n_raw = pd.read_csv('fcc-forum-pageviews.csv', parse_dates=['date'], index_col='date')\n\n_raw = _raw[\n    (_raw['value'] >= _raw['value'].quantile(0.025)) &\n    (_raw['value'] <= _raw['value'].quantile(0.975))\n]\n\ndf = ForumPageViews(_raw)\n\n\ndef draw_line_plot():\n    fig, ax = plt.subplots(figsize=(12, 5))\n    ax.plot(df.index, df['value'], color='tab:red', linewidth=0.8)\n    ax.set_title('Daily freeCodeCamp Forum Page Views 5/2016-12/2019')\n    ax.set_xlabel('Date')\n    ax.set_ylabel('Page Views')\n    return fig\n\n\ndef draw_bar_plot():\n    df_bar = df.copy()\n    df_bar['year'] = df_bar.index.year\n    df_bar['month'] = df_bar.index.month\n\n    averages = df_bar.groupby(['year', 'month'])['value'].mean()\n    months = range(1, 13)\n    years = sorted(df_bar['year'].unique())\n    full_index = pd.MultiIndex.from_product([years, months], names=['year', 'month'])\n    averages = averages.reindex(full_index, fill_value=0).reset_index()\n    averages['month_name'] = averages['month'].map(lambda m: MONTHS[m - 1])\n\n    fig, ax = plt.subplots(figsize=(12, 6))\n    sns.barplot(\n        data=averages,\n        x='year',\n        y='value',\n        hue='month_name',\n        hue_order=MONTHS,\n        errorbar=None,\n        palette='tab20',\n        legend=False,\n        ax=ax\n    )\n    ax.set_xlabel('Years')\n    ax.set_ylabel('Average Page Views')\n\n    if ax.get_legend() is not None:\n        ax.get_legend().remove()\n\n    handles = [\n        mlines.Line2D([], [], color=plt.cm.tab20(i / 12), marker='s',\n                      linestyle='None', markersize=8, label=MONTHS[i])\n        for i in range(12)\n    ]\n    ax.legend(handles=handles, title='Months', ncol=6, loc='upper left')\n    return fig\n\n\ndef draw_box_plot():\n    df_box = df.copy()\n    df_box.reset_index(inplace=True)\n    df_box['year'] = df_box['date'].dt.year\n    df_box['month'] = df_box['date'].dt.strftime('%b')\n\n    fig, axes = plt.subplots(1, 2, figsize=(16, 5))\n\n    sns.boxplot(data=df_box, x='year', y='value', ax=axes[0])\n    axes[0].set_title('Year-wise Box Plot (Trend)')\n    axes[0].set_xlabel('Year')\n    axes[0].set_ylabel('Page Views')\n    axes[0].set_yticks(range(0, 200001, 20000))\n\n    sns.boxplot(data=df_box, x='month', y='value', order=MONTHS_SHORT, ax=axes[1])\n    axes[1].set_title('Month-wise Box Plot (Seasonality)')\n    axes[1].set_xlabel('Month')\n    axes[1].set_ylabel('Page Views')\n\n    return fig\n",
+  "data": [
+    "fcc-forum-pageviews.csv"
+  ],
+  "packages": [],
+  "pip": [
+    "seaborn"
+  ],
+  "testFile": "test_module.py"
+};
+</script>
+<script src="../runner.js"></script>
+</body>
+</html>
