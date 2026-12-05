@@ -161,12 +161,19 @@
 
   function lose() {
     accepting = false;
-    playing = false;
     messageEl.textContent = strict
-      ? 'Wrong light. Strict mode — back to the start.'
-      : 'Wrong light. Press Start to try again.';
-    lights.forEach(light => { light.disabled = true; });
-    startBtn.textContent = 'Start';
+      ? 'Wrong light. Strict mode — here is a new series from one step.'
+      : 'Wrong light. Watch the series again.';
+    setTimeout(() => {
+      if (strict) {
+        sequence = [];
+        step = 0;
+        setTimeout(nextRound, 600);
+      } else {
+        step = 0;
+        playSequence();
+      }
+    }, 1000);
   }
 
   lights.forEach(light => {
@@ -179,9 +186,13 @@
         if (step === sequence.length) {
           accepting = false;
           if (sequence.length === 20) {
-            playing = false;
-            messageEl.textContent = 'You won! All 20 lights matched.';
-            startBtn.textContent = 'Play again';
+            messageEl.textContent = 'You won! All 20 lights matched. Starting again…';
+            setTimeout(() => {
+              sequence = [];
+              step = 0;
+              countEl.textContent = '--';
+              nextRound();
+            }, 2200);
             return;
           }
           messageEl.textContent = 'Nice! Next round…';
