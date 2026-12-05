@@ -151,13 +151,13 @@
 
       window.__fccReady = true;
     })
-    .catch(() => {
+    .catch(error => {
       svg.append('text')
         .attr('x', width / 2)
         .attr('y', height / 2)
         .attr('text-anchor', 'middle')
         .attr('fill', '#8d99b1')
-        .text('Could not load the country border data.');
+        .text('Could not load the country border data: ' + error.message);
     });
 })();
 </script>
