@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Light</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #15171d;
+    color: #e9edf5;
+  }
+  h1 { font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase; font-size: 1rem; margin: 0 0 1.5rem; }
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(2, 130px);
+    gap: 10px;
+    padding: 12px;
+    background: #23262f;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .light {
+    height: 130px;
+    border-radius: 12px;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.08s ease, transform 0.08s ease, box-shadow 0.08s ease;
+    border: 0;
+  }
+  .light:disabled { cursor: default; }
+  .light.bright { opacity: 1; transform: scale(1.03); }
+  .green { background: #29b46b; }
+  .red { background: #d94a4a; }
+  .yellow { background: #e0b52c; }
+  .blue { background: #3d7fd6; }
+  .green.bright { box-shadow: 0 0 26px #29b46b88; }
+  .red.bright { box-shadow: 0 0 26px #d94a4a88; }
+  .yellow.bright { box-shadow: 0 0 26px #e0b52c88; }
+  .blue.bright { box-shadow: 0 0 26px #3d7fd688; }
+  .panel {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+    background: #23262f;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+  }
+  .readout { text-align: center; }
+  .readout span { display: block; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8d94a6; }
+  .readout strong { font-size: 1.6rem; font-weight: 400; }
+  .controls { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
+  button.action {
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #3d4252;
+    background: #2e3342;
+    color: #e9edf5;
+    cursor: pointer;
+  }
+  button.action.on { background: #29b46b; border-color: #29b46b; color: #0d2318; font-weight: 600; }
+  .message { margin-top: 1.25rem; min-height: 1.4em; font-size: 0.95rem; color: #b9c0d0; text-align: center; max-width: 300px; }
+</style>
+</head>
+<body>
+  <h1>Memory Light</h1>
+  <div class="pad" role="group" aria-label="Four memory lights">
+    <button type="button" class="light green" data-index="0" aria-label="green light"></button>
+    <button type="button" class="light red" data-index="1" aria-label="red light"></button>
+    <button type="button" class="light yellow" data-index="2" aria-label="yellow light"></button>
+    <button type="button" class="light blue" data-index="3" aria-label="blue light"></button>
+  </div>
+  <div class="panel">
+    <div class="readout">
+      <span>Count</span>
+      <strong id="count">--</strong>
+    </div>
+    <div class="controls">
+      <button type="button" class="action" id="start">Start</button>
+      <button type="button" class="action" id="strict" aria-pressed="false">Strict</button>
+    </div>
+  </div>
+  <p class="message" id="message">Press Start to play. Repeat the lights up to 20 to win.</p>
+
+<script>
+  const TONES = [329.63, 261.63, 220.0, 164.81];
+  const lights = Array.from(document.querySelectorAll('.light'));
+  const countEl = document.getElementById('count');
+  const messageEl = document.getElementById('message');
+  const startBtn = document.getElementById('start');
+  const strictBtn = document.getElementById('strict');
+
+  let sequence = [];
+  let step = 0;
+  let accepting = false;
+  let strict = false;
+  let playing = false;
+  let audioContext = null;
+
+  function beep(index, duration) {
+    try {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = TONES[index];
+      gain.gain.value = 0.15;
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+      osc.stop(audioContext.currentTime + duration);
+    } catch (error) {
+      /* audio is optional */
+    }
+  }
+
+  function flash(index, duration) {
+    const light = lights[index];
+    light.classList.add('bright');
+    beep(index, duration / 1000);
+    setTimeout(() => light.classList.remove('bright'), duration);
+  }
+
+  function playSequence() {
+    accepting = false;
+    let delay = 550;
+    sequence.forEach((index, i) => {
+      setTimeout(() => flash(index, 420), delay + i * 650);
+    });
+    setTimeout(() => {
+      accepting = true;
+      messageEl.textContent = 'Your turn.';
+    }, delay + sequence.length * 650);
+  }
+
+  function nextRound() {
+    sequence.push(Math.floor(Math.random() * 4));
+    countEl.textContent = sequence.length;
+    step = 0;
+    playSequence();
+  }
+
+  function begin() {
+    sequence = [];
+    step = 0;
+    playing = true;
+    messageEl.textContent = 'Watch the lights…';
+    setTimeout(nextRound, 500);
+  }
+
+  function lose() {
+    accepting = false;
+    playing = false;
+    messageEl.textContent = strict
+      ? 'Wrong light. Strict mode — back to the start.'
+      : 'Wrong light. Press Start to try again.';
+    lights.forEach(light => { light.disabled = true; });
+    startBtn.textContent = 'Start';
+  }
+
+  lights.forEach(light => {
+    light.addEventListener('click', () => {
+      if (!accepting) return;
+      const index = Number(light.dataset.index);
+      flash(index, 320);
+      if (sequence[step] === index) {
+        step += 1;
+        if (step === sequence.length) {
+          accepting = false;
+          if (sequence.length === 20) {
+            playing = false;
+            messageEl.textContent = 'You won! All 20 lights matched.';
+            startBtn.textContent = 'Play again';
+            return;
+          }
+          messageEl.textContent = 'Nice! Next round…';
+          setTimeout(nextRound, 900);
+        }
+      } else {
+        lose();
+      }
+    });
+  });
+
+  startBtn.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      accepting = false;
+      lights.forEach(light => { light.disabled = true; });
+      startBtn.textContent = 'Start';
+      messageEl.textContent = 'Stopped. Press Start to play again.';
+      return;
+    }
+    lights.forEach(light => { light.disabled = false; });
+    countEl.textContent = '--';
+    startBtn.textContent = 'Stop';
+    begin();
+  });
+
+  strictBtn.addEventListener('click', () => {
+    strict = !strict;
+    strictBtn.classList.toggle('on', strict);
+    strictBtn.setAttribute('aria-pressed', String(strict));
+  });
+</script>
+</body>
+</html>

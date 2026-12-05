@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wikipedia Viewer</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #f6f6f6;
+    color: #202122;
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e2e2e2;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+  h1 { margin: 0 0 1rem; font-size: 1.5rem; font-family: Georgia, 'Times New Roman', serif; }
+  .search {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  input[type="search"] {
+    font: inherit;
+    padding: 0.55rem 0.85rem;
+    width: min(420px, 80vw);
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+  }
+  button {
+    font: inherit;
+    padding: 0.55rem 1rem;
+    border: 1px solid #3366cc;
+    border-radius: 4px;
+    background: #3366cc;
+    color: #fff;
+    cursor: pointer;
+  }
+  button.secondary { background: #fff; color: #3366cc; }
+  main { max-width: 720px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+  .result {
+    display: block;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 4px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.75rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .result:hover { border-color: #3366cc; }
+  .result h2 { margin: 0 0 0.35rem; font-size: 1.1rem; color: #3366cc; font-weight: 600; }
+  .result p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #444; }
+  .result p .searchmatch { font-weight: bold; }
+  .message { color: #666; text-align: center; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wikipedia Viewer</h1>
+  <form class="search" id="form">
+    <input type="search" id="query" placeholder="Search Wikipedia" aria-label="Search Wikipedia">
+    <button type="submit">Search</button>
+    <button type="button" class="secondary" id="random">Random article</button>
+  </form>
+</header>
+<main id="results">
+  <p class="message">Type a topic and press Search, or open a random article.</p>
+</main>
+
+<script>
+  const API = 'https://en.wikipedia.org/w/api.php';
+  const results = document.getElementById('results');
+
+  function message(text) {
+    results.innerHTML = '';
+    const p = document.createElement('p');
+    p.className = 'message';
+    p.textContent = text;
+    results.appendChild(p);
+  }
+
+  function render(items, term) {
+    results.innerHTML = '';
+    if (!items.length) {
+      message('No articles found for "' + term + '".');
+      return;
+    }
+    items.forEach(item => {
+      const a = document.createElement('a');
+      a.className = 'result';
+      a.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(item.title);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      const h2 = document.createElement('h2');
+      h2.textContent = item.title;
+      const p = document.createElement('p');
+      p.innerHTML = item.snippet + '…';
+      a.appendChild(h2);
+      a.appendChild(p);
+      results.appendChild(a);
+    });
+  }
+
+  function search(term) {
+    if (!term.trim()) return;
+    message('Searching…');
+    const url = API + '?action=query&list=search&format=json&origin=*&srlimit=10&srsearch=' + encodeURIComponent(term);
+    fetch(url)
+      .then(res => res.json())
+      .then(data => render(data.query.search, term))
+      .catch(() => message('Could not reach Wikipedia. Please try again.'));
+  }
+
+  document.getElementById('form').addEventListener('submit', event => {
+    event.preventDefault();
+    search(document.getElementById('query').value);
+  });
+
+  document.getElementById('random').addEventListener('click', () => {
+    window.open('https://en.wikipedia.org/wiki/Special:Random', '_blank', 'noopener');
+  });
+</script>
+</body>
+</html>

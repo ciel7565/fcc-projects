@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwitchTV JSON API — Streamer Status</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #f4f4f8;
+    color: #23212f;
+  }
+  header {
+    background: #6441a5;
+    color: #fff;
+    padding: 2rem 1rem 1.5rem;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 0.35rem; font-size: 1.6rem; }
+  header p { margin: 0; opacity: 0.85; font-size: 0.9rem; }
+  .controls { margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .controls button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.6);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  .controls button.active { background: #fff; color: #6441a5; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 1.5rem; max-width: 640px; margin: 0 auto; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border-left: 5px solid #d0d0d8;
+  }
+  li.online { border-left-color: #2ecc71; }
+  a.name { color: #6441a5; font-weight: 600; text-decoration: none; }
+  a.name:hover { text-decoration: underline; }
+  img { width: 48px; height: 48px; border-radius: 50%; background: #eee; object-fit: cover; }
+  .info { flex: 1; min-width: 0; }
+  .status { font-size: 0.85rem; color: #6b6b7b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li.online .status { color: #1d8a4e; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #b9b9c4; }
+  li.online .dot { background: #2ecc71; }
+  footer { text-align: center; font-size: 0.8rem; color: #8a8a99; padding: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TwitchTV Streamers</h1>
+  <p>Live status for a few freeCodeCamp-friendly channels</p>
+  <div class="controls">
+    <button type="button" data-filter="all" class="active">All</button>
+    <button type="button" data-filter="online">Online</button>
+    <button type="button" data-filter="offline">Offline</button>
+  </div>
+</header>
+<ul id="streamers"></ul>
+<footer>Status data via decapi.me (Twitch public data).</footer>
+
+<script>
+  const CHANNELS = ['freecodecamp', 'ESL_SC2', 'noop_pro', 'OgamingSC2', 'cretetion', 'storbeck', 'habathcx', 'RobotCaleb', 'comster404'];
+  const API = 'https://decapi.me/twitch/';
+  const list = document.getElementById('streamers');
+  const cards = [];
+  let filter = 'all';
+
+  function applyFilter() {
+    cards.forEach(card => {
+      const show =
+        filter === 'all' ||
+        (filter === 'online' && card.dataset.online === 'true') ||
+        (filter === 'offline' && card.dataset.online === 'false');
+      card.style.display = show ? 'flex' : 'none';
+    });
+  }
+
+  function makeCard(channel) {
+    const li = document.createElement('li');
+    li.dataset.online = 'false';
+    li.innerHTML =
+      '<img alt="" src="https://static-cdn.jtvnw.net/ttv-static/404_preview-300x300.jpg">' +
+      '<div class="info">' +
+      '  <a class="name" href="https://www.twitch.tv/' + channel + '" target="_blank" rel="noopener noreferrer">' + channel + '</a>' +
+      '  <div class="status"><span class="dot"></span><span class="text">Checking…</span></div>' +
+      '</div>';
+    list.appendChild(li);
+    cards.push(li);
+    return li;
+  }
+
+  function getJSON(url) {
+    return fetch(url).then(res => res.text());
+  }
+
+  CHANNELS.forEach(channel => {
+    const card = makeCard(channel);
+    const text = card.querySelector('.text');
+    const img = card.querySelector('img');
+
+    getJSON(API + 'avatar/' + channel)
+      .then(src => { if (src && src.startsWith('http')) img.src = src; })
+      .catch(() => {});
+
+    getJSON(API + 'uptime/' + channel)
+      .then(answer => {
+        const online = !/is offline|not found|error|no such/i.test(answer) && answer.trim() !== '';
+        card.dataset.online = online ? 'true' : 'false';
+        card.classList.toggle('online', online);
+        text.textContent = online ? 'Online — ' + answer.trim() : 'Offline';
+      })
+      .catch(() => { text.textContent = 'Status unavailable'; });
+
+    getJSON(API + 'status/' + channel)
+      .then(status => {
+        if (!status || !status.trim() || /error|no such/i.test(status)) return;
+        if (card.dataset.online === 'true') {
+          text.textContent = 'Online — ' + status.trim();
+          text.title = status.trim();
+        }
+      })
+      .catch(() => {});
+  });
+
+  document.querySelectorAll('.controls button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  setTimeout(applyFilter, 4000);
+</script>
+</body>
+</html>

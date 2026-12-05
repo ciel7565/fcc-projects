@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Weather</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #fff;
+    background: #2b5876 linear-gradient(135deg, #2b5876, #4e4376);
+    transition: background 0.6s ease;
+  }
+  body.sunny { background: linear-gradient(135deg, #f7971e, #ffd200); color: #2b2b2b; }
+  body.clear-night { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
+  body.rainy { background: linear-gradient(135deg, #1c92d2, #2f80ed); }
+  body.snowy { background: linear-gradient(135deg, #e0eafc, #cfdef3); color: #20344a; }
+  body.cloudy { background: linear-gradient(135deg, #606c88, #3f4c6b); }
+  body.thunder { background: linear-gradient(135deg, #232526, #414345); }
+  .card { text-align: center; padding: 2rem 2.5rem; }
+  h1 { margin: 0 0 0.25rem; font-size: 1.4rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .place { font-size: 2rem; font-weight: 300; margin-bottom: 0.5rem; }
+  .icon { font-size: 4.5rem; line-height: 1; margin: 0.5rem 0; }
+  .temp { font-size: 4rem; font-weight: 200; margin: 0.25rem 0; }
+  .desc { font-size: 1.2rem; text-transform: capitalize; margin-bottom: 1.25rem; }
+  button {
+    font: inherit;
+    font-size: 0.95rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.12);
+    color: inherit;
+    cursor: pointer;
+  }
+  body.sunny button, body.snowy button { border-color: rgba(0,0,0,0.3); background: rgba(255,255,255,0.5); }
+  button:hover { background: rgba(255,255,255,0.3); }
+  .status { font-size: 0.9rem; opacity: 0.8; margin-top: 1rem; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="title">Weather</h1>
+    <div class="place" id="place">Loading…</div>
+    <div class="icon" id="icon">⛅</div>
+    <div class="temp"><span id="temp">--</span><span id="unit">°F</span></div>
+    <div class="desc" id="desc"></div>
+    <button id="toggle" type="button" aria-label="Toggle temperature unit">Switch to °C</button>
+    <div class="status" id="status"></div>
+  </main>
+
+<script>
+  const ICONS = {
+    Clear: ['☀️', 'clear-night'],
+    Clouds: ['☁️', 'cloudy'],
+    Rain: ['🌧️', 'rainy'],
+    Drizzle: ['🌦️', 'rainy'],
+    Thunderstorm: ['⛈️', 'thunder'],
+    Snow: ['❄️', 'snowy'],
+    Mist: ['🌫️', 'cloudy'],
+    Fog: ['🌫️', 'cloudy'],
+    Haze: ['🌫️', 'cloudy']
+  };
+
+  const state = { celsius: null, fahrenheit: null, unit: 'F' };
+
+  function render() {
+    const showC = state.unit === 'C';
+    const value = showC ? state.celsius : state.fahrenheit;
+    document.getElementById('temp').textContent = value === null ? '--' : Math.round(value);
+    document.getElementById('unit').textContent = showC ? '°C' : '°F';
+    document.getElementById('toggle').textContent = showC ? 'Switch to °F' : 'Switch to °C';
+  }
+
+  function setWeather(main, description, iconCode) {
+    const key = main || '';
+    const entry = ICONS[key] || ['🌡️', 'cloudy'];
+    let icon = entry[0];
+    let theme = entry[1];
+    if (key === 'Clear' && /n$/.test(iconCode || '')) {
+      icon = '🌙';
+      theme = 'clear-night';
+    }
+    document.getElementById('icon').textContent = icon;
+    document.getElementById('desc').textContent = description || key;
+    document.body.className = theme;
+  }
+
+  document.getElementById('toggle').addEventListener('click', () => {
+    state.unit = state.unit === 'F' ? 'C' : 'F';
+    render();
+  });
+
+  function fail(message) {
+    document.getElementById('place').textContent = 'Weather unavailable';
+    document.getElementById('status').textContent = message;
+  }
+
+  function load(lat, lon) {
+    const url = 'https://weather-proxy.freecodecamp.rocks/api/current?lat=' + lat + '&lon=' + lon;
+    fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error('Request failed: ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        document.getElementById('place').textContent =
+          data.name || data.sys && data.sys.country || 'Your location';
+        const weather = (data.weather && data.weather[0]) || {};
+        setWeather(weather.main, weather.description, weather.icon);
+        state.fahrenheit = data.main.temp;
+        state.celsius = (data.main.temp - 32) * 5 / 9;
+        render();
+        if (data.main.humidity !== undefined) {
+          document.getElementById('status').textContent = 'Humidity ' + data.main.humidity + '%';
+        }
+      })
+      .catch(err => fail('Could not load weather: ' + err.message));
+  }
+
+  document.getElementById('status').textContent = 'Getting your location…';
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => load(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4)),
+      () => {
+        document.getElementById('place').textContent = 'Location blocked';
+        document.getElementById('status').textContent = 'Using a default location (Seoul) instead.';
+        load(37.5665, 126.9780);
+      },
+      { timeout: 8000 }
+    );
+  } else {
+    load(37.5665, 126.9780);
+  }
+</script>
+</body>
+</html>

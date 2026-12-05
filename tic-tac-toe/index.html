@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic Tac Toe</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #1f2430;
+    color: #eef1f7;
+  }
+  h1 { font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase; font-size: 1.1rem; margin: 0 0 1.25rem; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 92px);
+    grid-template-rows: repeat(3, 92px);
+    gap: 6px;
+  }
+  .cell {
+    font: inherit;
+    font-size: 2.6rem;
+    font-weight: 600;
+    border: 0;
+    border-radius: 8px;
+    background: #2c3242;
+    color: #eef1f7;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .cell:hover:not(:disabled) { background: #39415a; }
+  .cell:disabled { cursor: default; }
+  .cell.x { color: #6ec1ff; }
+  .cell.o { color: #ffb36e; }
+  .cell.win { background: #2f6f4f; }
+  .status { margin: 1.25rem 0 0.75rem; font-size: 1rem; min-height: 1.4em; }
+  .choices { display: flex; gap: 0.5rem; }
+  .choices button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #4a5570;
+    background: transparent;
+    color: #cdd4e4;
+    cursor: pointer;
+  }
+  .choices button.active { background: #4a5570; color: #fff; }
+  .reset {
+    margin-top: 1rem;
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 0;
+    background: #6ec1ff;
+    color: #10202e;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="board" id="board" role="grid" aria-label="Tic tac toe board"></div>
+  <p class="status" id="status">Choose your side</p>
+  <div class="choices" aria-label="Choose your side">
+    <button type="button" data-side="X" class="active">Play as X</button>
+    <button type="button" data-side="O">Play as O</button>
+  </div>
+  <button type="button" class="reset" id="reset">Restart round</button>
+
+<script>
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  let board = Array(9).fill('');
+  let human = 'X';
+  let ai = 'O';
+  let busy = false;
+
+  function winner(state) {
+    for (const line of LINES) {
+      const [a, b, c] = line;
+      if (state[a] && state[a] === state[b] && state[a] === state[c]) {
+        return { mark: state[a], line };
+      }
+    }
+    return null;
+  }
+
+  function minimax(state, player) {
+    const result = winner(state);
+    if (result) return result.mark === ai ? 10 : -10;
+		if (state.every(Boolean)) return 0;
+
+    let best = player === ai ? -Infinity : Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (state[i]) continue;
+      state[i] = player;
+      const score = minimax(state, player === ai ? human : ai);
+      state[i] = '';
+      best = player === ai ? Math.max(best, score) : Math.min(best, score);
+    }
+    return best;
+  }
+
+  function bestMove() {
+    let bestScore = -Infinity;
+    let move = -1;
+    for (let i = 0; i < 9; i++) {
+      if (board[i]) continue;
+      board[i] = ai;
+      const score = minimax(board, human);
+      board[i] = '';
+      if (score > bestScore) {
+        bestScore = score;
+        move = i;
+      }
+    }
+    return move;
+  }
+
+  function draw(highlight) {
+    boardEl.innerHTML = '';
+    board.forEach((mark, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell ' + mark.toLowerCase();
+      btn.textContent = mark;
+      btn.disabled = Boolean(mark) || Boolean(winner(board)) || busy;
+      if (highlight && highlight.includes(i)) btn.classList.add('win');
+      btn.setAttribute('aria-label', 'cell ' + (i + 1) + (mark ? ': ' + mark : ''));
+      btn.addEventListener('click', () => play(i));
+      boardEl.appendChild(btn);
+    });
+  }
+
+  function finish(text) {
+    statusEl.textContent = text;
+    busy = false;
+  }
+
+  function play(index) {
+    if (busy || board[index] || winner(board)) return;
+    board[index] = human;
+    const afterHuman = winner(board);
+    if (afterHuman) {
+      draw(afterHuman.line);
+      finish(afterHuman.mark === human ? 'You win!' : 'The computer wins.');
+      return;
+    }
+    if (board.every(Boolean)) {
+      draw();
+      finish('Draw game.');
+      return;
+    }
+    draw();
+    busy = true;
+    statusEl.textContent = 'Computer is thinking…';
+    setTimeout(() => {
+      const move = bestMove();
+      if (move >= 0) board[move] = ai;
+      const afterAi = winner(board);
+      if (afterAi) {
+        draw(afterAi.line);
+        finish(afterAi.mark === ai ? 'The computer wins.' : 'You win!');
+        return;
+      }
+      if (board.every(Boolean)) {
+        draw();
+        finish('Draw game.');
+        return;
+      }
+      busy = false;
+      statusEl.textContent = 'Your turn (' + human + ').';
+      draw();
+    }, 320);
+  }
+
+  function reset() {
+    board = Array(9).fill('');
+    busy = false;
+    statusEl.textContent = 'Your turn (' + human + ').';
+    draw();
+    if (ai === 'X') {
+      busy = true;
+      setTimeout(() => {
+        board[4] = ai;
+        busy = false;
+        statusEl.textContent = 'Your turn (' + human + ').';
+        draw();
+      }, 320);
+    }
+  }
+
+  document.querySelectorAll('.choices button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.choices button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      human = btn.dataset.side;
+      ai = human === 'X' ? 'O' : 'X';
+      reset();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', reset);
+  reset();
+</script>
+</body>
+</html>
