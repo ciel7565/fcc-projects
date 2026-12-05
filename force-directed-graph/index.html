@@ -72,7 +72,10 @@
     .then(response => response.json())
     .then(data => {
       const nodes = data.nodes.map(d => ({ ...d }));
-      const links = data.links.map(d => ({ ...d }));
+      const links = data.links.map(link => ({
+        source: typeof link.source === 'number' ? nodes[link.source].code : link.source,
+        target: typeof link.target === 'number' ? nodes[link.target].code : link.target
+      }));
       const neighbours = new Map(nodes.map(node => [node.code, 0]));
       links.forEach(link => {
         neighbours.set(link.source, (neighbours.get(link.source) || 0) + 1);
