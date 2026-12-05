@@ -209,11 +209,10 @@
     paint();
   });
 
-  // A classic glider starts the board, paused, so the page is never empty.
-  [[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]].forEach(([dr, dc]) => {
-    grid[1 + dr][1 + dc] = 1;
-  });
+  // Arrive at a random, already-running board.
+  grid = grid.map(row => row.map(() => (Math.random() < 0.28 ? 1 : 0)));
   paint();
+  start();
 </script>
 </body>
 </html>
