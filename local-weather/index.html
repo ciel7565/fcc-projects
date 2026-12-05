@@ -114,8 +114,8 @@
           data.name || data.sys && data.sys.country || 'Your location';
         const weather = (data.weather && data.weather[0]) || {};
         setWeather(weather.main, weather.description, weather.icon);
-        state.fahrenheit = data.main.temp;
-        state.celsius = (data.main.temp - 32) * 5 / 9;
+        state.celsius = data.main.temp;
+        state.fahrenheit = data.main.temp * 9 / 5 + 32;
         render();
         if (data.main.humidity !== undefined) {
           document.getElementById('status').textContent = 'Humidity ' + data.main.humidity + '%';
