@@ -663,31 +663,224 @@ function cryptoPanel(body,enc){
  body.querySelector('#copy').onclick=e=>copyText(body.querySelector('#out').textContent,e.target);
 }
 
+
+/* ---------- 추가 도구 (v2) ---------- */
+const NEW_TOOLS=[
+['이미지','🎛️','사진 편집기','밝기·대비·채도·흐림·회전 조절','photoEditor'],
+['이미지','🧹','단색 배경 제거','모서리 색상을 투명하게','bgRemove'],
+['이미지','🧩','이미지 콜라주','여러 이미지를 격자로 합치기','collage'],
+['이미지','🕵️','이미지 메타데이터 제거','EXIF 등 정보 지우고 재저장','img','stripMeta'],
+['PDF','💧','PDF 워터마크','모든 페이지에 텍스트 워터마크','pdfWatermark'],
+['PDF','✍️','PDF 서명 넣기','손글씨 서명을 마지막 페이지에','pdfSign'],
+['PDF','🖼️','PDF → 이미지','첫 페이지를 PNG로 저장','pdfToImg'],
+['텍스트','📝','마크다운 편집기','실시간 미리보기','mdEditor'],
+['개발자','🧾','JSON → YAML','JSON을 YAML로 변환','jsonYaml'],
+['개발자','🧾','YAML → JSON','간단한 YAML을 JSON으로','yamlJson'],
+['개발자','⏰','Cron 표현식 해석','cron 일정을 한국어로 설명','cronExplain'],
+['개발자','🌐','서브넷 계산기','IP/CIDR 네트워크 정보','subnet'],
+['데이터','📈','CSV 차트','숫자 열을 막대 차트로','csvChart'],
+['미디어','✂️','오디오 자르기','구간을 WAV로 저장','audioTrim'],
+['유틸리티','🔗','URL 파서','URL 구성 요소 분해','urlParse'],
+['유틸리티','🎨','색상 이름 찾기','HEX 색상의 가까운 이름','colorName'],
+['보안','🔑','비밀번호 유출 점검 형식','SHA-1 접두사 확인용 해시','hashPrefix'],
+['소셜','📐','소셜 이미지 크기표','플랫폼별 권장 크기','socialSizes'],
+];
+NEW_TOOLS.forEach(([c,i,n,d,k,a])=>T(c,i,n,d,k,a));
+function jsonToYaml(v,ind=0){const p='  '.repeat(ind);
+ if(Array.isArray(v))return v.map(x=>typeof x==='object'&&x!==null?p+'-\n'+jsonToYaml(x,ind+1):p+'- '+JSON.stringify(x)).join('\n');
+ if(v&&typeof v==='object')return Object.entries(v).map(([k,x])=>typeof x==='object'&&x!==null?p+k+':\n'+jsonToYaml(x,ind+1):p+k+': '+JSON.stringify(x)).join('\n');
+ return p+JSON.stringify(v)}
+function yamlToJson(s){const root={};const stack=[[-1,root]];
+ for(const line of s.split('\n')){if(!line.trim()||line.trim().startsWith('#'))continue;
+  const ind=line.match(/^\s*/)[0].length;const m=line.trim().match(/^([^:]+):\s*(.*)$/);if(!m)continue;
+  while(stack.length>1&&ind<=stack[stack.length-1][0])stack.pop();
+  const parent=stack[stack.length-1][1];let val=m[2];
+  if(val===''){const o={};parent[m[1].trim()]=o;stack.push([ind,o])}
+  else{try{val=JSON.parse(val)}catch{val=val.replace(/^['"]|['"]$/g,'')}parent[m[1].trim()]=val}}
+ return root}
+function cronExplain(s){const p=s.trim().split(/\s+/);if(p.length!==5)throw new Error('cron은 5개 필드(분 시 일 월 요일)여야 합니다');
+ const names=['분','시','일','월','요일'];return p.map((x,i)=>`${names[i]}: ${x==='*'?'매번':x}`).join('\n')+'\n예: 0 9 * * 1-5 = 평일 오전 9시'}
+function subnetCalc(cidr){const m=cidr.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);if(!m)throw new Error('예: 192.168.0.1/24');
+ const ip=m.slice(1,5).map(Number),bits=+m[5];if(ip.some(x=>x>255)||bits>32)throw new Error('잘못된 주소');
+ const num=((ip[0]<<24)>>>0)+(ip[1]<<16)+(ip[2]<<8)+ip[3];const mask=bits===0?0:(0xffffffff<<(32-bits))>>>0;
+ const net=(num&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;const fmtIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+ return `네트워크: ${fmtIp(net)}\n브로드캐스트: ${fmtIp(bcast)}\n서브넷 마스크: ${fmtIp(mask)}\n사용 가능 호스트: ${bits>=31?Math.max(0,2**(32-bits)-2):2**(32-bits)-2}개`}
+Object.assign(RENDER,{
+ photoEditor(body){let img=null,rot=0,flip=1;
+  body.innerHTML=`<div class="drop" id="drop">사진을 끌어다 놓거나 클릭해서 선택하세요</div><input type="file" id="file" accept="image/*" hidden>
+  <div class="row"><div><label>밝기</label><input type="range" id="br" min="50" max="150" value="100"><label>대비</label><input type="range" id="ct" min="50" max="150" value="100"></div>
+  <div><label>채도</label><input type="range" id="st" min="0" max="200" value="100"><label>흐림</label><input type="range" id="bl" min="0" max="10" value="0"></div></div>
+  <div class="actions"><button class="btn sub" id="rot">↻ 90° 회전</button><button class="btn sub" id="flip">↔ 좌우 반전</button><button class="btn" id="dl">PNG 다운로드</button></div>
+  <canvas class="preview" id="cv"></canvas><div class="out" id="out">사진을 선택하세요.</div>`;
+  const cv=body.querySelector('#cv'),ctx=cv.getContext('2d');
+  const draw=()=>{if(!img)return;const swap=rot%180!==0;cv.width=swap?img.height:img.width;cv.height=swap?img.width:img.height;
+   ctx.save();ctx.filter=`brightness(${body.querySelector('#br').value}%) contrast(${body.querySelector('#ct').value}%) saturate(${body.querySelector('#st').value}%) blur(${body.querySelector('#bl').value}px)`;
+   ctx.translate(cv.width/2,cv.height/2);ctx.rotate(rot*Math.PI/180);ctx.scale(flip,1);ctx.drawImage(img,-img.width/2,-img.height/2);ctx.restore();
+   body.querySelector('#out').textContent=`${cv.width}×${cv.height} 편집 중`};
+  const file=body.querySelector('#file');body.querySelector('#drop').onclick=()=>file.click();
+  file.onchange=async()=>{img=await loadImage(file.files[0]);draw()};
+  body.querySelector('#drop').ondrop=async e=>{e.preventDefault();img=await loadImage(e.dataTransfer.files[0]);draw()};
+  body.querySelector('#drop').ondragover=e=>e.preventDefault();
+  body.oninput=draw;body.querySelector('#rot').onclick=()=>{rot=(rot+90)%360;draw()};
+  body.querySelector('#flip').onclick=()=>{flip*=-1;draw()};
+  body.querySelector('#dl').onclick=()=>cv.toBlob(b=>download('edited.png',b),'image/png')},
+ bgRemove(body){fileDrop(body,'image/*',false,async([f],out,extra)=>{
+   const img=await loadImage(f),cv=el('canvas','preview');cv.width=img.width;cv.height=img.height;
+   const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,cv.width,cv.height);
+   const r=d.data[0],g=d.data[1],b=d.data[2];
+   for(let i=0;i<d.data.length;i+=4){const dist=Math.hypot(d.data[i]-r,d.data[i+1]-g,d.data[i+2]-b);if(dist<60)d.data[i+3]=0;else if(dist<110)d.data[i+3]=Math.round((dist-60)/50*255)}
+   ctx.putImageData(d,0,0);extra.replaceChildren(cv);
+   const btn=el('button','btn','투명 PNG 다운로드');btn.onclick=()=>cv.toBlob(x=>download('transparent.png',x),'image/png');extra.append(btn);
+   out.textContent='모서리 색상과 비슷한 배경을 투명하게 만들었습니다. 단색 배경에서 가장 잘 됩니다.'})},
+ collage(body){fileDrop(body,'image/*',true,async(fs,out,extra)=>{
+   const imgs=await Promise.all(fs.map(loadImage));const cols=Math.ceil(Math.sqrt(imgs.length)),rows=Math.ceil(imgs.length/cols),cell=600;
+   const cv=el('canvas','preview');cv.width=cols*cell;cv.height=rows*cell;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+   imgs.forEach((im,i)=>{const x=(i%cols)*cell,y=Math.floor(i/cols)*cell,s=Math.max(cell/im.width,cell/im.height);
+     ctx.save();ctx.beginPath();ctx.rect(x,y,cell,cell);ctx.clip();ctx.drawImage(im,x+(cell-im.width*s)/2,y+(cell-im.height*s)/2,im.width*s,im.height*s);ctx.restore()});
+   extra.replaceChildren(cv);const btn=el('button','btn','콜라주 PNG 다운로드');btn.onclick=()=>cv.toBlob(x=>download('collage.png',x),'image/png');extra.append(btn);
+   out.textContent=`${imgs.length}장 · ${cols}×${rows} 격자`},'이미지 여러 장을 선택하세요')},
+ pdfWatermark(body){let file=null;const{out,extra}=fileDrop(body,'application/pdf',false,async([f])=>{file=f;out.textContent=f.name+' 선택됨. 워터마크 문구를 입력하고 적용하세요.'});
+   extra.innerHTML=`<label>워터마크 문구</label><input type="text" id="wm" value="CONFIDENTIAL"><div class="actions"><button class="btn" id="go">워터마크 적용·다운로드</button></div>`;
+   extra.querySelector('#go').onclick=async()=>{if(!file){out.textContent='먼저 PDF를 선택하세요.';return}
+    const{PDFDocument,StandardFonts,rgb,degrees}=PDFLib;const doc=await PDFDocument.load(await file.arrayBuffer());
+    const font=await doc.embedFont(StandardFonts.HelveticaBold);const text=extra.querySelector('#wm').value||'CONFIDENTIAL';
+    doc.getPages().forEach(pg=>{const{width,height}=pg.getSize();pg.drawText(text,{x:width/4,y:height/2,size:48,font,color:rgb(.6,.6,.6),opacity:.28,rotate:degrees(35)})});
+    download('watermarked.pdf',new Blob([await doc.save()],{type:'application/pdf'}));out.textContent='완료: watermarked.pdf'}},
+ pdfSign(body){let file=null;const{out,extra}=fileDrop(body,'application/pdf',false,async([f])=>{file=f;out.textContent=f.name+' 선택됨. 아래에 서명하세요.'});
+   extra.innerHTML=`<label>서명 그리기</label><canvas class="sigpad" id="sig" width="800" height="220"></canvas>
+   <div class="actions"><button class="btn sub" id="clear">지우기</button><button class="btn" id="go">마지막 페이지에 서명·다운로드</button></div>`;
+   const cv=extra.querySelector('#sig'),ctx=cv.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';let drawing=false;
+   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+   cv.onpointerdown=e=>{drawing=true;ctx.beginPath();ctx.moveTo(...pos(e));cv.setPointerCapture(e.pointerId)};
+   cv.onpointermove=e=>{if(drawing){ctx.lineTo(...pos(e));ctx.stroke()}};cv.onpointerup=()=>drawing=false;
+   extra.querySelector('#clear').onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);
+   extra.querySelector('#go').onclick=async()=>{if(!file){out.textContent='먼저 PDF를 선택하세요.';return}
+    const{PDFDocument}=PDFLib;const doc=await PDFDocument.load(await file.arrayBuffer());
+    const png=await new Promise(r=>cv.toBlob(async b=>r(new Uint8Array(await b.arrayBuffer())),'image/png'));
+    const sig=await doc.embedPng(png);const pg=doc.getPages().at(-1);const{width}=pg.getSize();
+    pg.drawImage(sig,{x:width-260,y:40,width:220,height:60});
+    download('signed.pdf',new Blob([await doc.save()],{type:'application/pdf'}));out.textContent='완료: signed.pdf'}},
+ pdfToImg(body){fileDrop(body,'application/pdf',false,async([f],out,extra)=>{
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const page=await pdf.getPage(1);
+   const vp=page.getViewport({scale:2});const cv=el('canvas','preview');cv.width=vp.width;cv.height=vp.height;
+   await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;extra.replaceChildren(cv);
+   const btn=el('button','btn','PNG 다운로드');btn.onclick=()=>cv.toBlob(x=>download('pdf-page1.png',x),'image/png');extra.append(btn);
+   out.textContent=`총 ${pdf.numPages}페이지 중 첫 페이지`})},
+ mdEditor(body){body.innerHTML=`<div class="row"><div><label>마크다운</label><textarea id="in"># 제목\n\n**굵게**, *기울임*, \`코드\`\n\n- 항목 1\n- 항목 2</textarea></div>
+   <div><label>미리보기</label><div class="mdprev" id="prev"></div></div></div>`;
+   const run=()=>body.querySelector('#prev').innerHTML=TRANS.mdToHtml(body.querySelector('#in').value);
+   body.oninput=run;run()},
+ jsonYaml(body){ioPanel(body,'YAML로 변환',v=>jsonToYaml(JSON.parse(v)))},
+ yamlJson(body){ioPanel(body,'JSON으로 변환',v=>JSON.stringify(yamlToJson(v),null,2))},
+ cronExplain(body){ioPanel(body,'해석하기',v=>cronExplain(v),'예: 0 9 * * 1-5')},
+ subnet(body){ioPanel(body,'계산하기',v=>subnetCalc(v),'예: 192.168.0.1/24')},
+ csvChart(body){ioPanel(body,'차트 그리기',v=>{const lines=v.trim().split('\n');const rows=lines.slice(1).map(l=>l.split(','));
+   return rows.map(r=>`${r[0]} ${'█'.repeat(Math.max(0,Math.round(+r[1]/10)))} ${r[1]}`).join('\n')},'이름,값\n사과,80\n배,50')},
+ audioTrim(body){let file=null;const{out,extra}=fileDrop(body,'audio/*',false,async([f])=>{file=f;out.textContent=f.name+' 선택됨'});
+   extra.innerHTML=`<div class="row"><div><label>시작 (초)</label><input type="number" id="s" value="0"></div><div><label>끝 (초)</label><input type="number" id="e" value="5"></div></div>
+   <div class="actions"><button class="btn" id="go">잘라서 WAV 다운로드</button></div>`;
+   extra.querySelector('#go').onclick=async()=>{if(!file){out.textContent='먼저 오디오를 선택하세요.';return}
+    const ac=new AudioContext();const buf=await ac.decodeAudioData(await file.arrayBuffer());
+    const s=Math.max(0,+extra.querySelector('#s').value),e=Math.min(buf.duration,+extra.querySelector('#e').value);
+    const len=Math.floor((e-s)*buf.sampleRate);const off=new OfflineAudioContext(buf.numberOfChannels,len,buf.sampleRate);
+    const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0,s,e-s);
+    const rendered=await off.startRendering();
+    const wav=encodeWav(rendered);download('trimmed.wav',new Blob([wav],{type:'audio/wav'}));out.textContent=`${s}초~${e}초 구간 저장 완료`}},
+ urlParse(body){ioPanel(body,'분해하기',v=>{const u=new URL(v.trim());return `프로토콜: ${u.protocol}\n호스트: ${u.host}\n경로: ${u.pathname}\n쿼리: ${u.search}\n해시: ${u.hash}\n파라미터:\n`+[...u.searchParams].map(([k,x])=>`  ${k} = ${x}`).join('\n')},'https://example.com/path?a=1')},
+ colorName(body){ioPanel(body,'찾기',v=>{const m=v.trim().match(/^#?([0-9a-f]{6})$/i);if(!m)throw new Error('예: #ff0000');
+   const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;
+   const names={빨강:[255,0,0],주황:[255,128,0],노랑:[255,255,0],초록:[0,180,0],파랑:[0,0,255],보라:[128,0,255],분홍:[255,150,180],갈색:[140,90,40],검정:[0,0,0],흰색:[255,255,255],회색:[128,128,128]};
+   const best=Object.entries(names).sort((a,c)=>Math.hypot(r-a[1][0],g-a[1][1],b-a[1][2])-Math.hypot(r-c[1][0],g-c[1][1],b-c[1][2]))[0];
+   return `가장 가까운 색: ${best[0]}\nRGB(${r}, ${g}, ${b})`},'#ff6600')},
+ hashPrefix(body){ioPanel(body,'해시 계산',async v=>'SHA-1: '+(await sha('SHA-1',v))+'\n앞 5자리(유출 점검용 접두사): '+(await sha('SHA-1',v)).slice(0,5).toUpperCase())},
+ socialSizes(body){body.innerHTML=`<div class="out">인스타그램 게시물: 1080×1080 / 1080×1350
+인스타그램 릴스·스토리: 1080×1920
+유튜브 썸네일: 1280×720
+유튜브 쇼츠: 1080×1920
+X(트위터) 이미지: 1600×900
+페이스북 게시물: 1200×630
+네이버 블로그 대표이미지: 1200×900 권장
+카카오톡 공유 이미지: 800×400</div>`},
+});
+function encodeWav(buf){const ch=buf.numberOfChannels,sr=buf.sampleRate,len=buf.length*ch*2+44;
+ const ab=new ArrayBuffer(len),v=new DataView(ab);const ws=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ ws(0,'RIFF');v.setUint32(4,len-8,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+ v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+ ws(36,'data');v.setUint32(40,len-44,true);let off=44;
+ const chans=[...Array(ch)].map((_,i)=>buf.getChannelData(i));
+ for(let i=0;i<buf.length;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,chans[c][i]));v.setInt16(off,s<0?s*0x8000:s*0x7fff,true);off+=2}
+ return ab}
+
+/* ---------- 다국어 (UI) ---------- */
+const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文'],['es','Español'],['fr','Français'],['de','Deutsch'],['pt','Português'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['vi','Tiếng Việt'],['th','ไทย'],['id','Bahasa Indonesia'],['it','Italiano'],['nl','Nederlands'],['tr','Türkçe'],['pl','Polski'],['uk','Українська'],['fa','فارسی'],['ur','اردو'],['bn','বাংলা'],['ta','தமிழ்'],['te','తెలుగు'],['mr','मराठी'],['sw','Kiswahili']];
+const I18N={
+ko:{hero:'필요한 도구, 브라우저에서 바로.',sub:'이미지·PDF·데이터·코드·텍스트·계산까지. 가입 없이, 설치 없이, 파일 업로드 없이 이 기기 안에서 처리합니다.',search:'도구 검색 (예: PDF 병합, 비밀번호, JSON)',all:'전체',fav:'⭐ 즐겨찾기',recent:'최근 사용',back:'← 전체 도구',local:'파일은 기기 안에서만 처리',tools:'개 도구',privacy:'개인정보 처리 방식',compact:'☰ 컴팩트 보기',comfy:'▦ 크게 보기',favOnly:'⭐ 즐겨찾기만'},
+en:{hero:'Every tool you need, right in your browser.',sub:'Images, PDF, data, code, text and calculators. No sign-up, no install, no uploads — processed on this device.',search:'Search tools (e.g. merge PDF, password, JSON)',all:'All',fav:'⭐ Favorites',recent:'Recently used',back:'← All tools',local:'Files stay on this device',tools:' tools',privacy:'Privacy',compact:'☰ Compact view',comfy:'▦ Comfortable view',favOnly:'⭐ Favorites only'},
+ja:{hero:'必要なツール、ブラウザですぐ。',sub:'画像・PDF・データ・コード・テキスト・計算まで。登録・インストール・アップロードなしで端末内処理。',search:'ツールを検索（例: PDF結合、パスワード、JSON）',all:'すべて',fav:'⭐ お気に入り',recent:'最近使用',back:'← すべてのツール',local:'ファイルは端末内のみで処理',tools:' ツール',privacy:'プライバシー',compact:'☰ コンパクト表示',comfy:'▦ 大きく表示',favOnly:'⭐ お気に入りのみ'},
+zh:{hero:'所需工具，浏览器里直接用。',sub:'图片、PDF、数据、代码、文本与计算。无需注册、安装或上传，全部在本机处理。',search:'搜索工具（例如：合并PDF、密码、JSON）',all:'全部',fav:'⭐ 收藏',recent:'最近使用',back:'← 全部工具',local:'文件仅在本机处理',tools:' 个工具',privacy:'隐私',compact:'☰ 紧凑视图',comfy:'▦ 舒适视图',favOnly:'⭐ 仅收藏'},
+es:{hero:'Todas las herramientas, en tu navegador.',sub:'Imágenes, PDF, datos, código, texto y calculadoras. Sin registro ni subidas: todo en este dispositivo.',search:'Buscar herramientas (PDF, contraseña, JSON)',all:'Todo',fav:'⭐ Favoritos',recent:'Recientes',back:'← Todas las herramientas',local:'Los archivos quedan en tu dispositivo',tools:' herramientas',privacy:'Privacidad',compact:'☰ Vista compacta',comfy:'▦ Vista amplia',favOnly:'⭐ Solo favoritos'},
+fr:{hero:'Tous vos outils, dans le navigateur.',sub:'Images, PDF, données, code, texte et calculs. Sans inscription ni envoi : tout reste sur cet appareil.',search:'Rechercher un outil (PDF, mot de passe, JSON)',all:'Tout',fav:'⭐ Favoris',recent:'Récents',back:'← Tous les outils',local:'Fichiers traités sur cet appareil',tools:' outils',privacy:'Confidentialité',compact:'☰ Vue compacte',comfy:'▦ Vue large',favOnly:'⭐ Favoris uniquement'},
+de:{hero:'Alle Werkzeuge direkt im Browser.',sub:'Bilder, PDF, Daten, Code, Text und Rechner. Ohne Anmeldung und Upload – alles auf diesem Gerät.',search:'Werkzeuge suchen (PDF, Passwort, JSON)',all:'Alle',fav:'⭐ Favoriten',recent:'Zuletzt verwendet',back:'← Alle Werkzeuge',local:'Dateien bleiben auf diesem Gerät',tools:' Werkzeuge',privacy:'Datenschutz',compact:'☰ Kompaktansicht',comfy:'▦ Große Ansicht',favOnly:'⭐ Nur Favoriten'},
+pt:{hero:'Todas as ferramentas, no navegador.',sub:'Imagens, PDF, dados, código, texto e calculadoras. Sem cadastro nem upload: tudo neste dispositivo.',search:'Buscar ferramentas (PDF, senha, JSON)',all:'Tudo',fav:'⭐ Favoritos',recent:'Recentes',back:'← Todas as ferramentas',local:'Arquivos ficam neste dispositivo',tools:' ferramentas',privacy:'Privacidade',compact:'☰ Vista compacta',comfy:'▦ Vista ampla',favOnly:'⭐ Só favoritos'},
+ru:{hero:'Все инструменты прямо в браузере.',sub:'Изображения, PDF, данные, код, текст и калькуляторы. Без регистрации и загрузок — всё на этом устройстве.',search:'Поиск инструментов (PDF, пароль, JSON)',all:'Все',fav:'⭐ Избранное',recent:'Недавние',back:'← Все инструменты',local:'Файлы остаются на устройстве',tools:' инструментов',privacy:'Конфиденциальность',compact:'☰ Компактно',comfy:'▦ Крупно',favOnly:'⭐ Только избранное'},
+ar:{hero:'كل الأدوات التي تحتاجها في متصفحك.',sub:'صور وPDF وبيانات وكود ونصوص وحاسبات. بدون تسجيل أو رفع — كل شيء على هذا الجهاز.',search:'ابحث عن أداة (PDF، كلمة مرور، JSON)',all:'الكل',fav:'⭐ المفضلة',recent:'المستخدمة مؤخرًا',back:'← كل الأدوات',local:'الملفات تبقى على هذا الجهاز',tools:' أداة',privacy:'الخصوصية',compact:'☰ عرض مضغوط',comfy:'▦ عرض واسع',favOnly:'⭐ المفضلة فقط'},
+hi:{hero:'हर ज़रूरी टूल, सीधे ब्राउज़र में।',sub:'इमेज, PDF, डेटा, कोड, टेक्स्ट और कैलकुलेटर। बिना साइन-अप और अपलोड — सब इसी डिवाइस पर।',search:'टूल खोजें (PDF, पासवर्ड, JSON)',all:'सभी',fav:'⭐ पसंदीदा',recent:'हाल में उपयोग',back:'← सभी टूल',local:'फ़ाइलें इसी डिवाइस पर रहती हैं',tools:' टूल',privacy:'गोपनीयता',compact:'☰ कॉम्पैक्ट दृश्य',comfy:'▦ बड़ा दृश्य',favOnly:'⭐ केवल पसंदीदा'},
+vi:{hero:'Mọi công cụ bạn cần, ngay trong trình duyệt.',sub:'Ảnh, PDF, dữ liệu, mã, văn bản và máy tính. Không đăng ký, không tải lên — xử lý trên thiết bị này.',search:'Tìm công cụ (PDF, mật khẩu, JSON)',all:'Tất cả',fav:'⭐ Yêu thích',recent:'Đã dùng gần đây',back:'← Tất cả công cụ',local:'Tệp chỉ xử lý trên thiết bị',tools:' công cụ',privacy:'Quyền riêng tư',compact:'☰ Xem gọn',comfy:'▦ Xem lớn',favOnly:'⭐ Chỉ yêu thích'},
+th:{hero:'ทุกเครื่องมือที่ต้องการ ในเบราว์เซอร์ของคุณ',sub:'รูปภาพ PDF ข้อมูล โค้ด ข้อความ และเครื่องคิดเลข ไม่ต้องสมัครหรืออัปโหลด ประมวลผลบนอุปกรณ์นี้',search:'ค้นหาเครื่องมือ (PDF, รหัสผ่าน, JSON)',all:'ทั้งหมด',fav:'⭐ รายการโปรด',recent:'ใช้ล่าสุด',back:'← เครื่องมือทั้งหมด',local:'ไฟล์อยู่บนอุปกรณ์นี้เท่านั้น',tools:' เครื่องมือ',privacy:'ความเป็นส่วนตัว',compact:'☰ มุมมองกะทัดรัด',comfy:'▦ มุมมองใหญ่',favOnly:'⭐ เฉพาะรายการโปรด'},
+id:{hero:'Semua alat yang Anda butuhkan, di browser.',sub:'Gambar, PDF, data, kode, teks, dan kalkulator. Tanpa daftar atau unggah — semua di perangkat ini.',search:'Cari alat (PDF, kata sandi, JSON)',all:'Semua',fav:'⭐ Favorit',recent:'Terakhir dipakai',back:'← Semua alat',local:'File tetap di perangkat ini',tools:' alat',privacy:'Privasi',compact:'☰ Tampilan ringkas',comfy:'▦ Tampilan besar',favOnly:'⭐ Hanya favorit'},
+it:{hero:'Tutti gli strumenti, nel browser.',sub:'Immagini, PDF, dati, codice, testo e calcolatrici. Senza registrazione né caricamenti: tutto su questo dispositivo.',search:'Cerca strumenti (PDF, password, JSON)',all:'Tutti',fav:'⭐ Preferiti',recent:'Recenti',back:'← Tutti gli strumenti',local:'I file restano su questo dispositivo',tools:' strumenti',privacy:'Privacy',compact:'☰ Vista compatta',comfy:'▦ Vista ampia',favOnly:'⭐ Solo preferiti'},
+nl:{hero:'Alle tools die je nodig hebt, in je browser.',sub:'Afbeeldingen, PDF, data, code, tekst en rekenmachines. Zonder account of uploads — alles op dit apparaat.',search:'Zoek tools (PDF, wachtwoord, JSON)',all:'Alles',fav:'⭐ Favorieten',recent:'Recent gebruikt',back:'← Alle tools',local:'Bestanden blijven op dit apparaat',tools:' tools',privacy:'Privacy',compact:'☰ Compacte weergave',comfy:'▦ Grote weergave',favOnly:'⭐ Alleen favorieten'},
+tr:{hero:'İhtiyacınız olan her araç, tarayıcınızda.',sub:'Görsel, PDF, veri, kod, metin ve hesaplayıcılar. Kayıt ve yükleme yok — her şey bu cihazda.',search:'Araç ara (PDF, parola, JSON)',all:'Tümü',fav:'⭐ Favoriler',recent:'Son kullanılanlar',back:'← Tüm araçlar',local:'Dosyalar bu cihazda kalır',tools:' araç',privacy:'Gizlilik',compact:'☰ Kompakt görünüm',comfy:'▦ Geniş görünüm',favOnly:'⭐ Yalnızca favoriler'},
+pl:{hero:'Wszystkie narzędzia w przeglądarce.',sub:'Obrazy, PDF, dane, kod, tekst i kalkulatory. Bez rejestracji i wysyłania — wszystko na tym urządzeniu.',search:'Szukaj narzędzi (PDF, hasło, JSON)',all:'Wszystkie',fav:'⭐ Ulubione',recent:'Ostatnio używane',back:'← Wszystkie narzędzia',local:'Pliki zostają na tym urządzeniu',tools:' narzędzi',privacy:'Prywatność',compact:'☰ Widok kompaktowy',comfy:'▦ Widok duży',favOnly:'⭐ Tylko ulubione'},
+uk:{hero:'Усі потрібні інструменти у браузері.',sub:'Зображення, PDF, дані, код, текст і калькулятори. Без реєстрації та завантажень — усе на цьому пристрої.',search:'Пошук інструментів (PDF, пароль, JSON)',all:'Усі',fav:'⭐ Обране',recent:'Нещодавні',back:'← Усі інструменти',local:'Файли залишаються на пристрої',tools:' інструментів',privacy:'Конфіденційність',compact:'☰ Компактно',comfy:'▦ Крупно',favOnly:'⭐ Лише обране'},
+fa:{hero:'همه ابزارهای موردنیاز، در مرورگر شما.',sub:'تصویر، PDF، داده، کد، متن و ماشین‌حساب. بدون ثبت‌نام و بارگذاری — همه روی همین دستگاه.',search:'جستجوی ابزار (PDF، رمز عبور، JSON)',all:'همه',fav:'⭐ علاقه‌مندی‌ها',recent:'اخیراً استفاده‌شده',back:'← همه ابزارها',local:'فایل‌ها روی همین دستگاه می‌مانند',tools:' ابزار',privacy:'حریم خصوصی',compact:'☰ نمای فشرده',comfy:'▦ نمای بزرگ',favOnly:'⭐ فقط علاقه‌مندی‌ها'},
+ur:{hero:'تمام ضروری ٹولز، آپ کے براؤزر میں۔',sub:'تصاویر، PDF، ڈیٹا، کوڈ، متن اور کیلکولیٹر۔ بغیر رجسٹریشن اور اپ لوڈ — سب اسی ڈیوائس پر۔',search:'ٹول تلاش کریں (PDF، پاس ورڈ، JSON)',all:'تمام',fav:'⭐ پسندیدہ',recent:'حال ہی میں استعمال',back:'← تمام ٹولز',local:'فائلیں اسی ڈیوائس پر رہتی ہیں',tools:' ٹولز',privacy:'رازداری',compact:'☰ مختصر منظر',comfy:'▦ بڑا منظر',favOnly:'⭐ صرف پسندیدہ'},
+bn:{hero:'প্রয়োজনীয় সব টুল, আপনার ব্রাউজারেই।',sub:'ছবি, PDF, ডেটা, কোড, টেক্সট ও ক্যালকুলেটর। সাইন-আপ বা আপলোড ছাড়াই — সব এই ডিভাইসে।',search:'টুল খুঁজুন (PDF, পাসওয়ার্ড, JSON)',all:'সব',fav:'⭐ প্রিয়',recent:'সাম্প্রতিক',back:'← সব টুল',local:'ফাইল এই ডিভাইসেই থাকে',tools:' টুল',privacy:'গোপনীয়তা',compact:'☰ সংক্ষিপ্ত দৃশ্য',comfy:'▦ বড় দৃশ্য',favOnly:'⭐ শুধু প্রিয়'},
+ta:{hero:'தேவையான அனைத்து கருவிகளும் உலாவியிலேயே.',sub:'படங்கள், PDF, தரவு, குறியீடு, உரை, கணக்கீடுகள். பதிவு/பதிவேற்றம் இல்லை — எல்லாம் இந்த சாதனத்தில்.',search:'கருவி தேடு (PDF, கடவுச்சொல், JSON)',all:'அனைத்தும்',fav:'⭐ பிடித்தவை',recent:'சமீபத்தியவை',back:'← அனைத்து கருவிகள்',local:'கோப்புகள் இந்த சாதனத்திலேயே',tools:' கருவிகள்',privacy:'தனியுரிமை',compact:'☰ சுருக்கக் காட்சி',comfy:'▦ பெரிய காட்சி',favOnly:'⭐ பிடித்தவை மட்டும்'},
+te:{hero:'అవసరమైన అన్ని టూల్స్, మీ బ్రౌజర్‌లోనే.',sub:'చిత్రాలు, PDF, డేటా, కోడ్, టెక్స్ట్, కాలిక్యులేటర్లు. సైన్-అప్/అప్‌లోడ్ లేదు — అంతా ఈ పరికరంలోనే.',search:'టూల్ వెతకండి (PDF, పాస్‌వర్డ్, JSON)',all:'అన్నీ',fav:'⭐ ఇష్టమైనవి',recent:'ఇటీవల వాడినవి',back:'← అన్ని టూల్స్',local:'ఫైళ్లు ఈ పరికరంలోనే ఉంటాయి',tools:' టూల్స్',privacy:'గోప్యత',compact:'☰ కాంపాక్ట్ వీక్షణ',comfy:'▦ పెద్ద వీక్షణ',favOnly:'⭐ ఇష్టమైనవి మాత్రమే'},
+mr:{hero:'आवश्यक सर्व टूल्स, तुमच्या ब्राउझरमध्येच.',sub:'प्रतिमा, PDF, डेटा, कोड, मजकूर आणि कॅल्क्युलेटर. साइन-अप/अपलोड नाही — सर्व याच डिव्हाइसवर.',search:'टूल शोधा (PDF, पासवर्ड, JSON)',all:'सर्व',fav:'⭐ आवडते',recent:'अलीकडील',back:'← सर्व टूल्स',local:'फाइल्स याच डिव्हाइसवर राहतात',tools:' टूल्स',privacy:'गोपनीयता',compact:'☰ कॉम्पॅक्ट दृश्य',comfy:'▦ मोठे दृश्य',favOnly:'⭐ फक्त आवडते'},
+sw:{hero:'Zana zote unazohitaji, kwenye kivinjari chako.',sub:'Picha, PDF, data, msimbo, maandishi na vikokotoo. Bila kujisajili au kupakia — vyote kwenye kifaa hiki.',search:'Tafuta zana (PDF, nenosiri, JSON)',all:'Zote',fav:'⭐ Vipendwa',recent:'Vilivyotumika hivi karibuni',back:'← Zana zote',local:'Faili hubaki kwenye kifaa hiki',tools:' zana',privacy:'Faragha',compact:'☰ Mwonekano mfupi',comfy:'▦ Mwonekano mkubwa',favOnly:'⭐ Vipendwa tu'},
+};
+const CAT_I18N={en:{이미지:'Images',PDF:'PDF',데이터:'Data',개발자:'Developer',텍스트:'Text',디자인:'Design',파일:'Files',유틸리티:'Utilities',비즈니스:'Business',소셜:'Social',보안:'Security',미디어:'Media'},
+ja:{이미지:'画像',데이터:'データ',개발자:'開発者',텍스트:'テキスト',디자인:'デザイン',파일:'ファイル',유틸리티:'ユーティリティ',비즈니스:'ビジネス',소셜:'ソーシャル',보안:'セキュリティ',미디어:'メディア'},
+zh:{이미지:'图片',데이터:'数据',개발자:'开发者',텍스트:'文本',디자인:'设计',파일:'文件',유틸리티:'实用工具',비즈니스:'商务',소셜:'社交',보안:'安全',미디어:'媒体'}};
+let curLang=localStorage.getItem('moatool-lang')||(navigator.language||'ko').slice(0,2);
+if(!I18N[curLang])curLang='ko';
+const tr=k=>(I18N[curLang]||I18N.ko)[k]||I18N.ko[k];
+const catName=c=>c==='전체'?tr('all'):((CAT_I18N[curLang]||{})[c]||c);
+
 /* ---------- 메인 UI ---------- */
 const CATS=['전체',...new Set(TOOLS.map(t=>t.cat))];
 let curCat='전체',curTool=null;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
  set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+let favOnly=false;
 function card(t){const b=el('button','card',
- `<span class="cat">${t.cat}</span><div class="ic">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>`);
+ `<span class="cat">${catName(t.cat)}</span><div class="ic">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>`);
  b.onclick=()=>openTool(t);return b}
 function renderGrid(){
  const q=$('#search').value.trim().toLowerCase();
- const list=TOOLS.filter(t=>(curCat==='전체'||t.cat===curCat)&&
-  (!q||(t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q)));
- $('#grid').replaceChildren(...list.map(card));
- $('#gridTitle').textContent=q?`검색 결과 ${list.length}개`:curCat==='전체'?`전체 도구 ${list.length}개`:`${curCat} 도구 ${list.length}개`;
  const favs=store.get('favs',[]),recent=store.get('recent',[]);
+ let list=TOOLS.filter(t=>(curCat==='전체'||t.cat===curCat)&&(!favOnly||favs.includes(t.id))&&
+  (!q||(t.name+' '+t.desc+' '+t.cat+' '+catName(t.cat)).toLowerCase().includes(q)));
+ const grid=$('#grid');grid.className='';grid.replaceChildren();
+ if(curCat==='전체'&&!q&&!favOnly){
+   for(const c of CATS.slice(1)){const items=list.filter(t=>t.cat===c);if(!items.length)continue;
+     const sec=el('section','cat-section');sec.innerHTML=`<div class="cat-head"><h2>${catName(c)}</h2><span class="cnt">${items.length}</span></div>`;
+     const g=el('div','grid');g.replaceChildren(...items.map(card));sec.append(g);grid.append(sec)}
+ }else{grid.className='grid';grid.replaceChildren(...list.map(card))}
+ $('#gridTitle').textContent=q?`🔍 ${list.length}`:curCat==='전체'?`${tr('all')} · ${list.length}`:`${catName(curCat)} · ${list.length}`;
  const favTools=favs.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
- $('#favSection').hidden=!favTools.length||!!q;
+ $('#favSection').hidden=!favTools.length||!!q||favOnly;
  $('#favGrid').replaceChildren(...favTools.map(card));
  const recTools=recent.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
- $('#recentSection').hidden=!recTools.length||!!q;
+ $('#recentSection').hidden=!recTools.length||!!q||favOnly;
  $('#recentGrid').replaceChildren(...recTools.map(card));
 }
 function openTool(t){
  curTool=t;$('#homeView').hidden=true;$('#toolView').hidden=false;scrollTo(0,0);
- $('#toolCat').textContent=t.cat;$('#toolTitle').textContent=t.icon+' '+t.name;$('#toolDesc').textContent=t.desc;
+ $('#toolCat').textContent=catName(t.cat);$('#toolTitle').textContent=t.icon+' '+t.name;$('#toolDesc').textContent=t.desc;
  updateFavBtn();
  const recent=[t.id,...store.get('recent',[]).filter(x=>x!==t.id)].slice(0,8);store.set('recent',recent);
  const body=$('#toolBody');body.innerHTML='';body.oninput=null;
@@ -702,8 +895,27 @@ $('#favBtn').onclick=()=>{if(!curTool)return;let favs=store.get('favs',[]);
 function goHome(){$('#toolView').hidden=true;$('#homeView').hidden=false;location.hash='';renderGrid()}
 $('#backBtn').onclick=goHome;$('#homeBtn').onclick=e=>{e.preventDefault();goHome()};
 $('#search').addEventListener('input',renderGrid);
-$('#cats').replaceChildren(...CATS.map(c=>{const b=el('button','chip'+(c==='전체'?' on':''),c);
- b.onclick=()=>{curCat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderGrid()};return b}));
-$('#toolCount').textContent=`도구 ${TOOLS.length}개`;
-renderGrid();
+function renderCats(){$('#cats').replaceChildren(...CATS.map(c=>{
+ const n=c==='전체'?TOOLS.length:TOOLS.filter(t=>t.cat===c).length;
+ const b=el('button','chip'+(c===curCat?' on':''),`${catName(c)} <small>${n}</small>`);
+ b.onclick=()=>{curCat=c;renderCats();renderGrid()};return b}))}
+function applyLang(){
+ document.documentElement.lang=curLang;
+ document.documentElement.dir=['ar','fa','ur'].includes(curLang)?'rtl':'ltr';
+ $('#heroTitle').textContent=tr('hero');$('#heroSub').textContent=tr('sub');
+ $('#search').placeholder=tr('search');$('#favTitle').textContent=tr('fav');
+ $('#recentTitle').textContent=tr('recent');$('#privacyTitle').textContent=tr('privacy');
+ $('#backBtn').textContent=tr('back');$('#localBadge').textContent=tr('local');
+ $('#toolCount').textContent=TOOLS.length+tr('tools');
+ $('#viewToggle').textContent=document.body.classList.contains('compact')?tr('comfy'):tr('compact');
+ $('#favOnlyBtn').textContent=tr('favOnly');
+ renderCats();renderGrid();
+}
+const langSel=$('#langSel');
+langSel.replaceChildren(...LANGS.map(([code,name])=>{const o=el('option','',name);o.value=code;return o}));
+langSel.value=curLang;
+langSel.onchange=()=>{curLang=langSel.value;localStorage.setItem('moatool-lang',curLang);applyLang()};
+$('#viewToggle').onclick=()=>{document.body.classList.toggle('compact');applyLang()};
+$('#favOnlyBtn').onclick=()=>{favOnly=!favOnly;$('#favOnlyBtn').classList.toggle('on',favOnly);renderGrid()};
+applyLang();
 if(location.hash){const t=TOOLS.find(x=>x.id===location.hash.slice(1));if(t)openTool(t)}
