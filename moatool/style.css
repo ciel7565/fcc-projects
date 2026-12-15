@@ -1,0 +1,42 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:#f6f7fb;color:#17203a}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e3e7f2;z-index:10}
+.top-in{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.logo{font-size:24px;font-weight:900;color:#17203a;text-decoration:none}
+.top-nav{display:flex;gap:10px;align-items:center;color:#5a6480;font-size:14px}
+.badge{background:#e8edff;color:#3348c5;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.hero{text-align:center;padding:56px 0 28px}
+.hero h1{font-size:clamp(32px,6vw,56px);margin:0 0 14px;letter-spacing:-.03em}
+.hero p{color:#5a6480;font-size:18px}
+#search{width:min(680px,100%);padding:16px 20px;border:2px solid #d8def2;border-radius:16px;font-size:17px;margin-top:18px}
+#search:focus{outline:none;border-color:#4f63e8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 6px}
+.chip{border:1px solid #d8def2;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}
+.chip.on{background:#3348c5;color:#fff;border-color:#3348c5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0 36px}
+.card{background:#fff;border:1px solid #e3e7f2;border-radius:18px;padding:18px;cursor:pointer;transition:.15s;position:relative;text-align:left;width:100%}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(30,45,110,.12);border-color:#b9c4f5}
+.card .ic{font-size:30px}.card h3{margin:10px 0 6px;font-size:17px}.card p{margin:0;color:#68738f;font-size:14px;line-height:1.5}
+.card .cat{position:absolute;top:14px;right:14px;font-size:11px;color:#8490ad;font-weight:700}
+.panel{background:#fff;border:1px solid #e3e7f2;border-radius:20px;padding:24px;margin:18px 0 48px}
+.tool-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-top:18px}
+.tool-head h1{margin:8px 0 6px}.tool-head p{color:#5a6480;margin:0}
+.btn{background:#3348c5;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;font-size:15px}
+.btn:hover{background:#2739a8}.btn.ghost{background:#fff;color:#3348c5;border:1px solid #c9d2f7}.btn.sub{background:#e8edff;color:#3348c5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+textarea,input[type=text],input[type=number],input[type=password],input[type=date],input[type=time],select{width:100%;padding:12px 14px;border:1.5px solid #d8def2;border-radius:12px;font-size:15px;background:#fff}
+textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace}
+label{display:block;font-weight:800;margin:14px 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.row{grid-template-columns:1fr}.top-nav .badge{display:none}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.out{background:#0f1730;color:#dbe6ff;border-radius:14px;padding:16px;white-space:pre-wrap;word-break:break-word;min-height:60px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.6}
+.drop{border:2px dashed #b9c4f5;border-radius:16px;padding:30px;text-align:center;color:#5a6480;background:#f8faff;cursor:pointer}
+.drop.over{background:#e8edff}
+canvas.preview,img.preview{max-width:100%;border-radius:14px;border:1px solid #e3e7f2;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #edf0f8;padding:9px;text-align:left}
+input[type=color]{width:80px;height:48px;border:0;background:none;cursor:pointer}
+input[type=range]{width:100%}
+.swatch{height:120px;border-radius:16px;border:1px solid #e3e7f2}
+.privacy{background:#fff;border:1px solid #e3e7f2;border-radius:20px;padding:24px;margin-bottom:48px}
+.foot{color:#8490ad;padding-bottom:36px;font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat div{background:#f4f6ff;border-radius:14px;padding:16px;text-align:center}.stat b{font-size:24px;display:block}

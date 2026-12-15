@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모아툴 — 브라우저에서 바로 쓰는 한국어 도구 모음</title>
+<meta name="description" content="이미지·PDF·데이터·개발자·텍스트·디자인·파일·계산기 도구를 브라우저 안에서 로컬 처리하는 무료 한국어 도구 모음. 파일은 서버로 전송되지 않습니다.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#" id="homeBtn">🧰 모아툴</a>
+    <nav class="top-nav"><span id="toolCount"></span><span class="badge">파일은 기기 안에서만 처리</span></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="homeView">
+    <div class="hero">
+      <h1>필요한 도구, 브라우저에서 바로.</h1>
+      <p>이미지·PDF·데이터·코드·텍스트·계산까지. 가입 없이, 설치 없이, 파일 업로드 없이 이 기기 안에서 처리합니다.</p>
+      <input id="search" type="search" placeholder="도구 검색 (예: PDF 병합, 비밀번호, JSON)" autocomplete="off">
+      <div id="cats" class="chips"></div>
+    </div>
+    <div id="favSection" hidden><h2>⭐ 즐겨찾기</h2><div id="favGrid" class="grid"></div></div>
+    <div id="recentSection" hidden><h2>최근 사용</h2><div id="recentGrid" class="grid"></div></div>
+    <h2 id="gridTitle">전체 도구</h2>
+    <div id="grid" class="grid"></div>
+    <section class="privacy">
+      <h2>개인정보 처리 방식</h2>
+      <ul>
+        <li><b>업로드 없음</b> — 파일은 이 브라우저 탭에서 읽어 처리합니다.</li>
+        <li><b>계정 없음</b> — 로그인이나 가입이 필요 없습니다.</li>
+        <li><b>로컬 저장</b> — 즐겨찾기와 최근 사용 목록만 이 브라우저에 저장됩니다.</li>
+        <li>PDF·ZIP·QR 등 일부 도구는 공개 라이브러리를 CDN에서 불러오지만, 입력한 파일과 텍스트는 전송되지 않습니다.</li>
+      </ul>
+    </section>
+  </section>
+  <section id="toolView" hidden>
+    <button class="btn ghost" id="backBtn">← 전체 도구</button>
+    <div class="tool-head"><div><span id="toolCat" class="badge"></span><h1 id="toolTitle"></h1><p id="toolDesc"></p></div>
+    <button class="btn" id="favBtn">☆ 즐겨찾기</button></div>
+    <div id="toolBody" class="panel"></div>
+  </section>
+</main>
+<footer class="wrap foot">모아툴 · 브라우저 로컬 처리 도구 모음 · 결과는 중요한 작업 전에 한 번 더 확인하세요.</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
