@@ -12,40 +12,40 @@ var CATS = {
 /* 사진은 Wikimedia Commons 실사 이미지 (출처·라이선스: CREDITS.md) */
 var ITEMS = [
   {id:"1001", cat:"dried", name:"정선 건곤드레 100g", desc:"말려서 보관하기 좋은 곤드레. 물에 불려 곤드레밥·나물무침으로 드세요.", price:12000, strike:15000, icon:"hit", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://upload.wikimedia.org/wikipedia/commons/c/cf/Dried_gondre.jpg", credit:"사진: 산삼이, CC BY 2.0 kr (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1001"], credit:"사진: 산삼이, CC BY 2.0 kr (Wikimedia Commons)",
    detail:"건곤드레는 충분히 불린 뒤 삶아서 사용합니다.\n\n- 보관: 직사광선을 피해 서늘하고 건조한 곳\n- 먹는 법: 곤드레밥, 들기름 나물무침, 된장국\n- 중량·가격은 예시이며 실제 상품 정보는 문의 후 확정합니다."},
   {id:"1002", cat:"dried", name:"정선 건취나물 100g", desc:"향이 진한 참취를 말린 건취나물. 불려서 무치면 밥반찬으로 좋습니다.", price:11000, strike:0, icon:"hit", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://upload.wikimedia.org/wikipedia/commons/6/62/Dried_chamchwi.jpg", credit:"사진: 산삼이, CC BY 2.0 kr (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1002"], credit:"사진: 산삼이, CC BY 2.0 kr (Wikimedia Commons)",
    detail:"건취나물은 물에 불려 삶은 뒤 양념에 무쳐 드세요.\n\n- 보관: 밀봉하여 건조한 곳\n- 먹는 법: 취나물무침, 취나물밥, 국거리\n- 중량·가격은 예시입니다."},
   {id:"1003", cat:"fresh", name:"곰취 (생잎, 계절상품)", desc:"넓은 잎에 향이 좋은 곰취. 쌈과 장아찌로 즐기는 봄 산나물입니다.", price:9000, strike:0, icon:"new", ship:"계절·재고 문의 필요",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ligularia_fischeri_in_Mount_Senjo_1999-07-24.jpg/960px-Ligularia_fischeri_in_Mount_Senjo_1999-07-24.jpg", credit:"사진: Alpsdake, CC0 (Wikimedia Commons) · 생육 참고 사진",
+   img:window.NAMUL_IMGS["1003"], credit:"사진: Alpsdake, CC0 (Wikimedia Commons) · 생육 참고 사진",
    detail:"곰취는 계절에 따라 출하 시기가 달라집니다. 주문 전 재고를 문의해 주세요.\n\n- 먹는 법: 쌈, 곰취장아찌, 데쳐서 무침\n- 사진은 생육 참고 사진입니다."},
   {id:"1004", cat:"fresh", name:"참나물 (생, 계절상품)", desc:"은은한 향의 참나물. 살짝 데쳐 무치거나 샐러드로 드세요.", price:8000, strike:0, icon:"", ship:"계절·재고 문의 필요",
-   img:"https://upload.wikimedia.org/wikipedia/commons/5/5b/Chamnamul_muchim_%28Pimpinella_brachycarpa%29.jpg", credit:"사진: parkyang1021, CC BY 2.5 (Wikimedia Commons) · 조리 예시 사진",
+   img:window.NAMUL_IMGS["1004"], credit:"사진: parkyang1021, CC BY 2.5 (Wikimedia Commons) · 조리 예시 사진",
    detail:"참나물은 향이 연해 오래 익히지 않는 것이 좋습니다.\n\n- 먹는 법: 참나물무침, 겉절이, 파스타\n- 사진은 조리 예시입니다."},
   {id:"1005", cat:"fresh", name:"더덕 (생더덕)", desc:"향이 진한 더덕. 껍질을 벗겨 구이·무침으로 드세요.", price:18000, strike:22000, icon:"best", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Codonopsis_lanceolata_%28bud_s2%29.jpg/960px-Codonopsis_lanceolata_%28bud_s2%29.jpg", credit:"사진: Alpsdake, CC BY-SA 4.0 (Wikimedia Commons) · 생육 참고 사진",
+   img:window.NAMUL_IMGS["1005"], credit:"사진: Alpsdake, CC BY-SA 4.0 (Wikimedia Commons) · 생육 참고 사진",
    detail:"더덕은 껍질을 벗기고 방망이로 두드려 양념구이로 드시면 향이 좋습니다.\n\n- 보관: 냉장 보관, 빠른 섭취 권장\n- 사진은 생육 참고 사진입니다."},
   {id:"1006", cat:"fresh", name:"도라지 뿌리", desc:"쓴맛을 빼고 무치거나 볶아 먹는 도라지 뿌리입니다.", price:10000, strike:0, icon:"", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Root_of_platycodon_grandiflorus.jpg/960px-Root_of_platycodon_grandiflorus.jpg", credit:"사진: Asfreeas, CC BY 3.0 (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1006"], credit:"사진: Asfreeas, CC BY 3.0 (Wikimedia Commons)",
    detail:"도라지는 소금물에 주물러 쓴맛을 뺀 뒤 사용하세요.\n\n- 먹는 법: 도라지무침, 도라지볶음, 정과"},
   {id:"1007", cat:"mushroom", name:"표고버섯", desc:"향과 식감이 좋은 표고버섯. 볶음·국·전골에 두루 쓰입니다.", price:15000, strike:0, icon:"hit", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://upload.wikimedia.org/wikipedia/commons/6/61/Shiitake_%28Lentinula_edodes%29.jpg", credit:"사진: Edruska, CC BY-SA 3.0 (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1007"], credit:"사진: Edruska, CC BY-SA 3.0 (Wikimedia Commons)",
    detail:"표고버섯은 기둥을 떼고 결대로 찢어 사용하세요.\n\n- 보관: 냉장 보관 또는 말려서 보관\n- 먹는 법: 버섯볶음, 전골, 장조림"},
   {id:"1008", cat:"mushroom", name:"능이버섯 (계절상품)", desc:"향이 강한 가을 버섯 능이. 재고는 문의 후 확인해 주세요.", price:45000, strike:0, icon:"best", ship:"계절·재고 문의 필요",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Habichtspilz-Sarcodon-imbricatus.jpg/960px-Habichtspilz-Sarcodon-imbricatus.jpg", credit:"사진: Holger Krisp, CC BY 3.0 (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1008"], credit:"사진: Holger Krisp, CC BY 3.0 (Wikimedia Commons)",
    detail:"능이버섯은 채취 시기에 따라 재고가 크게 달라집니다. 주문 전 반드시 문의해 주세요.\n\n- 먹는 법: 능이백숙, 능이볶음, 능이전골"},
   {id:"1009", cat:"dried", name:"건고사리 100g", desc:"불려서 볶아 먹는 건고사리. 비빔밥 재료로도 좋습니다.", price:13000, strike:0, icon:"", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Korean_sesame-infused_fern_dish.jpg/960px-Korean_sesame-infused_fern_dish.jpg", credit:"사진: Joe Mabel, CC BY-SA 3.0 (Wikimedia Commons) · 조리 예시 사진",
+   img:window.NAMUL_IMGS["1009"], credit:"사진: Joe Mabel, CC BY-SA 3.0 (Wikimedia Commons) · 조리 예시 사진",
    detail:"건고사리는 충분히 불리고 삶은 뒤 볶아 드세요.\n\n- 먹는 법: 고사리볶음, 비빔밥, 육개장\n- 사진은 조리 예시입니다."},
   {id:"1010", cat:"gift", name:"정선 산채 모둠 선물세트", desc:"건나물을 골고루 담은 선물용 모둠 구성입니다. 구성은 문의 후 확정합니다.", price:39000, strike:49000, icon:"best", ship:"선물 포장 문의 가능",
-   img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Korean_mountain_vegetable.jpg/960px-Korean_mountain_vegetable.jpg", credit:"사진: Downtowngal, CC BY-SA 4.0 (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1010"], credit:"사진: Downtowngal, CC BY-SA 4.0 (Wikimedia Commons)",
    detail:"선물세트 구성품과 포장 방식은 문의 후 확정합니다.\n\n- 명절·감사 선물용\n- 대량 주문은 별도 문의"},
   {id:"1011", cat:"pickle", name:"깻잎장아찌", desc:"간장 양념에 절인 깻잎장아찌. 밥반찬으로 바로 드실 수 있습니다.", price:9000, strike:0, icon:"new", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Kkaennip-jangajji_2.jpg", credit:"사진: 굿바이 조미료, CC BY 2.0 kr (Wikimedia Commons)",
+   img:window.NAMUL_IMGS["1011"], credit:"사진: 굿바이 조미료, CC BY 2.0 kr (Wikimedia Commons)",
    detail:"개봉 후에는 냉장 보관해 주세요.\n\n- 먹는 법: 밥반찬, 쌈 곁들임"},
   {id:"1012", cat:"pickle", name:"곤드레밥 재료 세트", desc:"집에서 곤드레밥을 지을 수 있는 재료 구성입니다.", price:16000, strike:0, icon:"", ship:"배송비 별도 · 문의 후 확정",
-   img:"https://upload.wikimedia.org/wikipedia/commons/b/bd/Gondrebap_%28gondre_rice%29_%28Cirsium_setidens%29_Korean_thistle.jpg", credit:"사진: 방신애, CC BY 4.0 (Wikimedia Commons) · 조리 예시 사진",
+   img:window.NAMUL_IMGS["1012"], credit:"사진: 방신애, CC BY 4.0 (Wikimedia Commons) · 조리 예시 사진",
    detail:"불린 곤드레를 쌀과 함께 지으면 곤드레밥이 됩니다. 양념장은 취향껏 준비해 주세요.\n\n- 사진은 조리 예시입니다."}
 ];
 
@@ -63,8 +63,22 @@ var BOARDS = {
   ]}
 };
 
-var HERO = "https://upload.wikimedia.org/wikipedia/commons/3/35/Korea-Jeongseon-Dried_wild_mountain_vegetable_called_namul_at_a_market-01.jpg";
-var STORY = "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Panoramic_view_of_Jeongseon-eup.jpg/1280px-Panoramic_view_of_Jeongseon-eup.jpg";
+
+ITEMS.forEach(function(it,i){ it.stock=[30,25,10,12,15,20,18,5,22,8,20,15][i]||10; });
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+(function applyLocalData(){
+  var ov=lsGet("namulland_item_overrides",{}), del=lsGet("namulland_item_deleted",[]), custom=lsGet("namulland_custom_items",[]);
+  ITEMS=ITEMS.filter(function(it){return del.indexOf(it.id)<0});
+  ITEMS.forEach(function(it){if(ov[it.id])Object.assign(it,ov[it.id])});
+  custom.forEach(function(it){if(del.indexOf(it.id)<0)ITEMS.push(it)});
+  var bp=lsGet("namulland_board_posts",null); if(bp)BOARDS=bp;
+})();
+function saveBoards(){lsSet("namulland_board_posts",BOARDS)}
+function wishlist(){return lsGet("namulland_wishlist",[])}
+window.toggleWish=function(id){var w=wishlist(),i=w.indexOf(id);if(i>=0)w.splice(i,1);else w.push(id);lsSet("namulland_wishlist",w);render();};
+var HERO = window.NAMUL_IMGS["hero"];
+var STORY = window.NAMUL_IMGS["story"];
 
 function won(n){ return n.toLocaleString("ko-KR") + "원"; }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -97,7 +111,7 @@ function itemCard(it){
     '<p class="desc">' + esc(it.desc) + '</p>' +
     '<div class="price">' + (it.strike ? '<span class="strike">' + won(it.strike) + '</span>' : '') +
     '<span class="won">' + won(it.price) + '</span> <span class="unit">(예시가격)</span></div>' +
-    '<div class="ship">' + esc(it.ship) + '</div></div></li>';
+    '<div class="ship">' + esc(it.ship) + ' · 재고 ' + (it.stock==null?'-':it.stock) + '개</div>' + '<button type="button" class="wish-btn" onclick="toggleWish(\''+it.id+'\')">' + (wishlist().indexOf(it.id)>=0?'♥ 찜함':'♡ 찜하기') + '</button></div></li>';
 }
 function section(title, sub, items, more){
   return '<section class="sec"><div class="sec-head"><h2>' + title + '</h2><p>' + sub + '</p>' +
@@ -227,7 +241,7 @@ function viewCart(){
   '<div class="total-box"><dl><dt>총 상품금액 (예시)</dt><dd>' + won(cartTotal()) + '</dd></dl>' +
   '<dl><dt>배송비</dt><dd>문의 후 확정</dd></dl>' +
   '<dl class="grand"><dt>예상 결제금액</dt><dd>' + won(cartTotal()) + '</dd></dl></div>' +
-  '<div class="cart-btns"><a class="btn line big" href="#/list/all">쇼핑 계속하기</a>' +
+  '<div class="cart-btns"><button class="btn line big" type="button" onclick="clearCart()">장바구니 비우기</button><a class="btn line big" href="#/list/all">쇼핑 계속하기</a>' +
   '<a class="btn big" href="#/order">주문서 작성하기</a></div>';
 }
 window.setQty = function(id, v){
@@ -277,7 +291,7 @@ function bindOrder(){
       "--- 주문 상품 (예시가격) ---"];
     cartRows().forEach(function(r){ lines.push(r.it.name + " × " + r.qty + " = " + won(r.it.price * r.qty)); });
     lines.push("합계(예시): " + won(cartTotal()) + " / 배송비 문의 후 확정");
-    var text = lines.filter(Boolean).join("\n");
+    var text = lines.filter(Boolean).join("\n"); var orders=lsGet("namulland_orders",[]); orders.unshift({no:"ORD"+Date.now(),date:new Date().toLocaleString("ko-KR"),name:v("od-name"),tel:v("od-tel"),addr:v("od-addr"),items:cartRows().map(function(r){return {id:r.it.id,name:r.it.name,qty:r.qty,price:r.it.price}}),total:cartTotal(),status:"문의접수",text:text}); lsSet("namulland_orders",orders);
     var done = function(){ document.getElementById("order-msg").textContent = "복사했습니다. 상품문의 게시판이나 전화로 보내 주세요."; };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function(){ prompt("아래 내용을 복사해 주세요", text); });
@@ -300,7 +314,7 @@ function viewBoard(key, no){
       '<div class="content">' + esc(p.body) + '</div></article>' +
       '<p style="margin-top:18px"><a class="btn line" href="#/board/' + key + '">목록</a></p>';
   }
-  return '<h1 class="page-title">' + b.title + '</h1>' + tabs +
+  return '<h1 class="page-title">' + b.title + '</h1>' + tabs + (key!=='notice'?'<form class="form-sec" onsubmit="return addBoardPost(event,\''+key+'\')"><div class="body"><div class="frow"><label>제목</label><input id="bp-title" required></div><div class="frow"><label>내용</label><textarea id="bp-body" rows="3" required></textarea></div><button class="btn" type="submit">글 등록 (로컬 저장)</button></div></form>':'') +
     '<table class="tbl"><thead><tr><th style="width:70px">번호</th><th>제목</th><th class="hide-m" style="width:120px">작성자</th><th style="width:110px">작성일</th></tr></thead><tbody>' +
     b.posts.map(function(p){
       return '<tr><td>' + p.no + '</td><td><a href="#/board/' + key + '/' + p.no + '">' + esc(p.title) + '</a></td>' +
@@ -331,6 +345,8 @@ function render(){
   else if (parts[0] === "order") { app.innerHTML = viewOrder(); bindOrder(); }
   else if (parts[0] === "board") app.innerHTML = viewBoard(parts[1] || "notice", parts[2]);
   else if (parts[0] === "login") app.innerHTML = viewLogin();
+  else if (parts[0] === "mypage") app.innerHTML = viewMypage();
+  else if (parts[0] === "admin") app.innerHTML = viewAdmin();
   else app.innerHTML = viewHome();
   updateCartCount();
   window.scrollTo(0, 0);
@@ -342,3 +358,79 @@ document.getElementById("search-form").addEventListener("submit", function(e){
   location.hash = q ? "#/search/" + encodeURIComponent(q) : "#/list/all";
 });
 render();
+
+/* ===== 마이페이지 / 관리자 (브라우저 로컬 저장, 실제 서버 인증 아님) ===== */
+function profile(){return lsGet("namulland_profile",{name:"",tel:"",email:"",addr:""})}
+function viewLogin(){
+  var p=profile();
+  return '<div class="login-box"><h1>로그인</h1><p>미리보기용 로컬 로그인입니다. 실제 회원 인증은 그누보드 서버 설치 후 동작합니다. 입력 정보는 이 브라우저에만 저장됩니다.</p>'+
+  '<form onsubmit="return doLogin(event)"><input id="li-name" placeholder="이름" value="'+esc(p.name)+'" required><input id="li-tel" placeholder="휴대폰" value="'+esc(p.tel)+'">'+
+  '<button class="btn big" type="submit">로그인하고 마이페이지로</button></form>'+
+  '<p style="font-size:12.5px">관리자: 상단 [관리자] 메뉴 · 비밀번호 admin1234 (로컬 미리보기용, 실제 서버 인증 아님)</p></div>';
+}
+window.doLogin=function(e){e.preventDefault();var p=profile();p.name=document.getElementById("li-name").value.trim();p.tel=document.getElementById("li-tel").value.trim();lsSet("namulland_profile",p);sessionStorage.setItem("namulland_login","1");location.hash="#/mypage";return false;};
+function viewMypage(){
+  var p=profile(),orders=lsGet("namulland_orders",[]),wish=wishlist().map(byId).filter(Boolean),rows=cartRows();
+  return '<h1 class="page-title">마이페이지</h1><div class="notice-box">주문/문의·찜·배송지·회원정보는 이 브라우저 로컬 저장으로 동작합니다.</div>'+
+  '<section class="form-sec"><h3>회원정보 / 배송지 수정</h3><div class="body"><form onsubmit="return saveProfile(event)">'+
+  '<div class="frow"><label>이름</label><input id="pf-name" value="'+esc(p.name)+'"></div>'+
+  '<div class="frow"><label>휴대폰</label><input id="pf-tel" value="'+esc(p.tel)+'"></div>'+
+  '<div class="frow"><label>이메일</label><input id="pf-email" type="email" value="'+esc(p.email)+'"></div>'+
+  '<div class="frow"><label>배송지 주소</label><input id="pf-addr" value="'+esc(p.addr)+'"></div>'+
+  '<button class="btn" type="submit">저장</button> <span id="pf-msg"></span></form></div></section>'+
+  '<section class="sec"><div class="sec-head"><h2>주문/문의 내역 ('+orders.length+')</h2></div>'+
+  (orders.length?'<table class="tbl"><thead><tr><th>주문번호</th><th>상품</th><th>합계</th><th>상태</th></tr></thead><tbody>'+orders.map(function(o){return '<tr><td>'+esc(o.no)+'<br><small>'+esc(o.date)+'</small></td><td>'+o.items.map(function(i){return esc(i.name)+" × "+i.qty}).join("<br>")+'</td><td>'+won(o.total)+'</td><td>'+esc(o.status)+'</td></tr>'}).join("")+'</tbody></table>':'<div class="empty">주문/문의 내역이 없습니다.</div>')+'</section>'+
+  '<section class="sec"><div class="sec-head"><h2>찜한 상품 ('+wish.length+')</h2></div>'+(wish.length?'<ul class="sct">'+wish.map(itemCard).join("")+'</ul>':'<div class="empty">찜한 상품이 없습니다.</div>')+'</section>'+
+  '<section class="sec"><div class="sec-head"><h2>장바구니 ('+rows.length+'종)</h2><a href="#/cart">장바구니 가기 +</a></div><p>합계 '+won(cartTotal())+'</p></section>';
+}
+window.saveProfile=function(e){e.preventDefault();lsSet("namulland_profile",{name:document.getElementById("pf-name").value,tel:document.getElementById("pf-tel").value,email:document.getElementById("pf-email").value,addr:document.getElementById("pf-addr").value});document.getElementById("pf-msg").textContent="저장했습니다.";return false;};
+
+var adminEditId=null;
+function viewAdmin(){
+  if(sessionStorage.getItem("namulland_admin")!=="1"){
+    return '<div class="login-box"><h1>관리자 로그인</h1><p>접근 방법: 상단 [관리자] 메뉴<br>비밀번호: <b>admin1234</b><br>브라우저 로컬 미리보기용이며 실제 서버 인증이 아닙니다. 실제 운영 시 그누보드 관리자 계정을 사용하세요.</p>'+
+    '<form onsubmit="return doAdminLogin(event)"><input id="ad-pw" type="password" placeholder="관리자 비밀번호" required><button class="btn big" type="submit">관리자 페이지 열기</button></form></div>';
+  }
+  var orders=lsGet("namulland_orders",[]),edit=adminEditId?byId(adminEditId):null;
+  return '<h1 class="page-title">관리자 페이지</h1><div class="notice-box">상품·주문·공지 변경은 이 브라우저 로컬 저장(localStorage)에 실제 반영됩니다. 다른 기기/방문자에게는 보이지 않으며, 실제 운영은 그누보드 서버 관리자에서 합니다. <button class="del-btn" onclick="adminLogout()">로그아웃</button></div>'+
+  '<section class="form-sec"><h3>'+(edit?'상품 수정: '+esc(edit.name):'상품 등록')+'</h3><div class="body"><form onsubmit="return saveItem(event)">'+
+  '<div class="frow"><label>상품명</label><input id="ai-name" required value="'+(edit?esc(edit.name):'')+'"></div>'+
+  '<div class="frow"><label>분류</label><select id="ai-cat">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(edit&&edit.cat===k?' selected':'')+'>'+CATS[k]+'</option>'}).join("")+'</select></div>'+
+  '<div class="frow"><label>가격</label><input id="ai-price" type="number" min="0" required value="'+(edit?edit.price:'')+'"></div>'+
+  '<div class="frow"><label>시중가격</label><input id="ai-strike" type="number" min="0" value="'+(edit?edit.strike||0:0)+'"></div>'+
+  '<div class="frow"><label>재고</label><input id="ai-stock" type="number" min="0" required value="'+(edit?edit.stock:10)+'"></div>'+
+  '<div class="frow"><label>설명</label><input id="ai-desc" value="'+(edit?esc(edit.desc):'')+'"></div>'+
+  '<div class="frow"><label>사진</label><select id="ai-img">'+Object.keys(window.NAMUL_IMGS).map(function(k){return '<option value="'+k+'">실사 사진 '+k+'</option>'}).join("")+'</select></div>'+
+  '<button class="btn" type="submit">'+(edit?'수정 저장':'상품 등록')+'</button> '+(edit?'<button class="btn line" type="button" onclick="adminEditId=null;render()">취소</button>':'')+
+  '</form></div></section>'+
+  '<section class="sec"><div class="sec-head"><h2>상품 관리 ('+ITEMS.length+')</h2></div><table class="tbl"><thead><tr><th>상품</th><th>가격</th><th>재고</th><th>관리</th></tr></thead><tbody>'+
+  ITEMS.map(function(it){return '<tr><td><div class="prod"><img src="'+it.img+'" alt=""><b>'+esc(it.name)+'</b></div></td><td>'+won(it.price)+'</td><td><button onclick="chgStock(\''+it.id+'\',-1)">-</button> '+it.stock+' <button onclick="chgStock(\''+it.id+'\',1)">+</button></td><td><button onclick="adminEditId=\''+it.id+'\';render()">수정</button> <button class="del-btn" onclick="delAdminItem(\''+it.id+'\')">삭제</button></td></tr>'}).join("")+'</tbody></table></section>'+
+  '<section class="sec"><div class="sec-head"><h2>주문/문의 목록 ('+orders.length+')</h2></div>'+
+  (orders.length?'<table class="tbl"><thead><tr><th>주문</th><th>주문자</th><th>합계</th><th>상태</th><th>삭제</th></tr></thead><tbody>'+orders.map(function(o,i){return '<tr><td>'+esc(o.no)+'<br><small>'+o.items.map(function(x){return esc(x.name)+"×"+x.qty}).join(", ")+'</small></td><td>'+esc(o.name)+'<br>'+esc(o.tel)+'</td><td>'+won(o.total)+'</td><td><select onchange="setOrderStatus('+i+',this.value)">'+["문의접수","확인중","입금대기","배송준비","배송완료","취소"].map(function(s){return '<option'+(o.status===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></td><td><button class="del-btn" onclick="delOrder('+i+')">삭제</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">주문/문의가 없습니다.</div>')+'</section>'+
+  '<section class="form-sec"><h3>공지 등록</h3><div class="body"><form onsubmit="return addNotice(event)"><div class="frow"><label>제목</label><input id="an-title" required></div><div class="frow"><label>내용</label><textarea id="an-body" rows="3" required></textarea></div><button class="btn" type="submit">공지 등록</button></form>'+
+  '<table class="tbl"><tbody>'+BOARDS.notice.posts.map(function(p){return '<tr><td>'+esc(p.title)+'</td><td>'+p.date+'</td><td><button class="del-btn" onclick="delNotice('+p.no+')">삭제</button></td></tr>'}).join("")+'</tbody></table></div></section>'+
+  '<p><button class="btn line" onclick="resetLocalData()">로컬 변경 전체 초기화</button></p>';
+}
+window.doAdminLogin=function(e){e.preventDefault();if(document.getElementById("ad-pw").value==="admin1234"){sessionStorage.setItem("namulland_admin","1");render();}else alert("비밀번호가 다릅니다. (미리보기용 admin1234)");return false;};
+window.adminLogout=function(){sessionStorage.removeItem("namulland_admin");render();};
+window.saveItem=function(e){e.preventDefault();var v=function(id){return document.getElementById(id).value};
+ var data={name:v("ai-name"),cat:v("ai-cat"),price:+v("ai-price"),strike:+v("ai-strike"),stock:+v("ai-stock"),desc:v("ai-desc"),img:window.NAMUL_IMGS[v("ai-img")]};
+ if(adminEditId){var ov=lsGet("namulland_item_overrides",{});ov[adminEditId]=Object.assign({},ov[adminEditId],data);lsSet("namulland_item_overrides",ov);
+   var custom=lsGet("namulland_custom_items",[]);custom=custom.map(function(it){return it.id===adminEditId?Object.assign(it,data):it});lsSet("namulland_custom_items",custom);
+   Object.assign(byId(adminEditId),data);adminEditId=null;}
+ else{var it=Object.assign({id:String(Date.now()),icon:"new",ship:"배송비 별도 · 문의 후 확정",credit:"관리자 등록 상품",detail:data.desc},data);
+   var c=lsGet("namulland_custom_items",[]);c.push(it);lsSet("namulland_custom_items",c);ITEMS.push(it);}
+ render();return false;};
+window.delAdminItem=function(id){if(!confirm("삭제할까요?"))return;var d=lsGet("namulland_item_deleted",[]);if(d.indexOf(id)<0)d.push(id);lsSet("namulland_item_deleted",d);ITEMS=ITEMS.filter(function(i){return i.id!==id});render();};
+window.chgStock=function(id,d){var it=byId(id);it.stock=Math.max(0,(it.stock||0)+d);var ov=lsGet("namulland_item_overrides",{});ov[id]=Object.assign({},ov[id],{stock:it.stock});lsSet("namulland_item_overrides",ov);
+ var c=lsGet("namulland_custom_items",[]).map(function(x){if(x.id===id)x.stock=it.stock;return x});lsSet("namulland_custom_items",c);render();};
+window.setOrderStatus=function(i,s){var o=lsGet("namulland_orders",[]);o[i].status=s;lsSet("namulland_orders",o);render();};
+window.delOrder=function(i){var o=lsGet("namulland_orders",[]);o.splice(i,1);lsSet("namulland_orders",o);render();};
+window.addNotice=function(e){e.preventDefault();var no=Math.max.apply(null,BOARDS.notice.posts.map(function(p){return p.no}).concat([0]))+1;
+ BOARDS.notice.posts.unshift({no:no,title:document.getElementById("an-title").value,date:new Date().toISOString().slice(0,10),body:document.getElementById("an-body").value});saveBoards();render();return false;};
+window.delNotice=function(no){BOARDS.notice.posts=BOARDS.notice.posts.filter(function(p){return p.no!==no});saveBoards();render();};
+window.resetLocalData=function(){if(!confirm("로컬 변경을 초기화할까요?"))return;["namulland_item_overrides","namulland_item_deleted","namulland_custom_items","namulland_board_posts"].forEach(function(k){localStorage.removeItem(k)});location.reload();};
+
+window.addBoardPost=function(e,key){e.preventDefault();var b=BOARDS[key];var no=Math.max.apply(null,b.posts.map(function(p){return p.no}).concat([0]))+1;
+b.posts.unshift({no:no,title:document.getElementById("bp-title").value,date:new Date().toISOString().slice(0,10),body:document.getElementById("bp-body").value});saveBoards();render();return false;};
+window.clearCart=function(){saveCart({});render();};
