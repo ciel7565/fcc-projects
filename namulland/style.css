@@ -259,3 +259,87 @@ button,input,select,textarea{font:inherit}
 .ft-photo{width:100%;max-width:340px;height:120px;object-fit:cover;border:1px solid #ddd;margin-bottom:12px}
 .quick-photo{width:100%;height:58px;object-fit:cover}
 @media(max-width:768px){.page-photo img{height:140px}.cat-shortcut img{height:72px}.login-photo{width:calc(100% + 72px)}}
+
+/* ===== 버튼 위치·크기 PC/모바일 정렬 (2026-12-16) ===== */
+html,body{overflow-x:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;line-height:1.3;vertical-align:middle}
+button,select,input[type=number]{min-height:44px}
+.util a{display:inline-flex;align-items:center;min-height:36px}
+.search button{min-width:76px;min-height:48px}
+.search input{min-height:48px}
+.gnb-in a{display:flex;align-items:center;min-height:48px}
+.wish-btn{min-height:44px;padding:10px 16px;width:100%}
+.sct .info{display:flex;flex-direction:column}
+.sct .wish-btn{margin-top:auto}
+.list-tools .sort button{min-height:44px;padding:10px 14px}
+.qty-box button{width:44px;height:44px;flex:none}
+.qty-box input{height:44px}
+.del-btn{min-height:44px;min-width:56px;padding:10px 14px}
+.tbl button:not(.btn):not(.del-btn){min-width:44px;min-height:44px;padding:8px 12px;cursor:pointer}
+.tbl select{min-height:44px;max-width:100%}
+.tbl input[type=number]{min-height:44px;width:72px}
+.board-tabs{flex-wrap:wrap}
+.board-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.item-tabs button{min-height:48px;flex:1}
+.cart-btns .btn{flex:1 1 200px;max-width:320px}
+.ft-menu a{display:inline-flex;align-items:center;min-height:44px}
+.sec-head a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.board-preview h2 a{display:inline-flex;align-items:center;min-height:44px}
+.frow input,.frow textarea,.frow select{min-height:44px}
+.login-box input{min-height:48px}
+#quick a{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+@media(max-width:768px){
+  .wrap{padding:0 12px}
+  .topbar .wrap{padding:0 4px;min-height:0}
+  .util{width:100%;margin:0;white-space:normal}
+  .util a{flex:1 1 0;justify-content:center;padding:8px 2px;font-size:12px;border-left:0;min-height:44px;text-align:center}
+  .hd-in{padding:14px 12px 12px;gap:12px}
+  .logo-photo{width:46px;height:46px}
+  .logo-text{font-size:23px}
+  .search button{min-width:68px;padding:0 16px}
+  .gnb-in{margin:0 -12px;padding:0 4px}
+  .gnb-in a{padding:12px 14px}
+  .banner-txt{padding:22px 18px;height:auto;min-height:62%}
+  .banner-txt .btn{width:100%;align-self:stretch}
+  .cat-shortcut{grid-template-columns:repeat(3,1fr)}
+  .cat-shortcut span{padding:12px 4px;min-height:44px;display:flex;align-items:center;justify-content:center}
+  .sec-head{flex-wrap:wrap;gap:6px}
+  .sec-head a{margin-left:auto}
+  .sct .info{padding:12px 10px 14px}
+  .list-tools{gap:8px}
+  .list-tools .sort{margin-left:0;width:100%}
+  .list-tools .sort button{flex:1;padding:10px 4px}
+  .item-btns{flex-direction:column}
+  .item-btns .btn{width:100%;padding:15px 10px}
+  .item-tabs button{padding:12px 6px;font-size:13px}
+  .tab-body{padding:20px 14px}
+  .tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl th,.tbl td{white-space:nowrap;padding:10px 8px}
+  .tbl .prod{min-width:170px;white-space:normal}
+  .total-box{padding:18px 16px;gap:16px}
+  .total-box .grand{margin-left:0;text-align:left;width:100%}
+  .cart-btns{flex-direction:column}
+  .cart-btns .btn{width:100%;max-width:none;flex:none}
+  .order-side{padding:18px 14px}
+  .board-tabs a{flex:1;padding:10px 6px}
+  .login-box{margin:28px auto;padding:28px 18px}
+  .login-photo{width:calc(100% + 36px);margin:-28px -18px 20px}
+  .form-sec .body{padding:14px}
+  .form-sec .btn{width:100%}
+  .form-sec .btn + .btn{margin-top:8px}
+  .empty{padding:36px 14px}
+  .empty .btn{width:100%;max-width:320px}
+  .story-txt{padding:26px 18px}
+  .story-txt .btn{width:100%}
+  .ft-menu a{padding:10px 14px 10px 0}
+  .page-photo figcaption{left:0;right:0}
+  #app{padding-bottom:44px}
+}
+@media(max-width:420px){
+  .util a{font-size:11.5px;letter-spacing:-.5px}
+  .sct{gap:14px 8px}
+  .sct .price .won{font-size:16px}
+  .banner-txt h1{font-size:24px}
+  .page-title{font-size:23px}
+}
