@@ -6,7 +6,7 @@ define('_INDEX_', true);
 include_once(G5_THEME_SHOP_PATH.'/shop.head.php');
 ?>
 <div class="main-banner">
-  <!-- 메인 배너 이미지는 실제 상품/가게 사진으로 교체하세요 -->
+  <!-- 메인 배너: 정선 시장 말린 산나물 실사 사진 (출처 CREDITS.md) -->
   <img src="<?php echo G5_THEME_SHOP_IMG_URL ?>/main_banner.jpg" alt="정선 산나물">
   <div class="banner-txt">
     <span class="kicker">강원도 정선 산나물</span>

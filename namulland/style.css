@@ -21,7 +21,7 @@ button,input,select,textarea{font:inherit}
 .hd-in{display:flex;align-items:center;gap:36px;padding:22px 16px 18px}
 .logo{display:flex;align-items:center;gap:10px}
 .logo:hover{text-decoration:none}
-.logo-mark{background:#2f6b35;color:#fff;font-weight:800;font-size:20px;padding:9px 10px;border-radius:4px;letter-spacing:2px}
+.logo-photo{width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid #ddd}
 .logo-text{font-size:30px;font-weight:800;color:#234d28;letter-spacing:-1px;line-height:1}
 .logo-text small{display:block;font-size:10px;letter-spacing:3px;color:#999;font-weight:600;margin-top:4px}
 .search{flex:1;max-width:480px;display:flex;border:2px solid #2f6b35;border-radius:3px;overflow:hidden}
@@ -60,7 +60,9 @@ button,input,select,textarea{font:inherit}
 
 /* 카테고리 바로가기 */
 .cat-shortcut{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #e3e3e3;border-top:0}
-.cat-shortcut a{padding:18px 10px;text-align:center;border-left:1px solid #eee;font-weight:700;color:#444}
+.cat-shortcut a{padding:0;text-align:center;border-left:1px solid #eee;font-weight:700;color:#444;overflow:hidden}
+.cat-shortcut img{width:100%;height:96px;object-fit:cover}
+.cat-shortcut span{display:block;padding:10px 6px 12px}
 .cat-shortcut a:first-child{border-left:0}
 .cat-shortcut a:hover{background:#f4f8f4;color:#2f6b35;text-decoration:none}
 .cat-shortcut small{display:block;font-weight:400;color:#999;margin-top:3px}
@@ -76,8 +78,6 @@ button,input,select,textarea{font:inherit}
 .sct .thumb{position:relative;overflow:hidden;background:#f2f2f2}
 .sct .thumb img{width:100%;height:210px;object-fit:cover;transition:transform .25s}
 .sct li:hover .thumb img{transform:scale(1.04)}
-.icon-hit,.icon-new,.icon-best{position:absolute;top:10px;left:10px;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
-.icon-hit{background:#c0392b}.icon-new{background:#2f6b35}.icon-best{background:#8a5a1d}
 .sct .info{padding:14px 14px 16px}
 .sct .cate{font-size:12px;color:#999}
 .sct .name{display:block;font-weight:700;font-size:15px;margin:3px 0 4px;color:#222}
@@ -240,3 +240,22 @@ button,input,select,textarea{font:inherit}
   .gnb-in a{padding:12px 13px;font-size:14px}
 }
 .wish-btn{margin-top:8px;border:1px solid #d8d8d8;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+
+/* 실사 사진 전용 영역 (아이콘/그라데이션/플레이스홀더 없음) */
+.page-photo{position:relative;margin:18px 0 4px;border:1px solid #ddd;overflow:hidden}
+.page-photo img{width:100%;height:190px;object-fit:cover}
+.page-photo figcaption{position:absolute;left:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;padding:10px 16px}
+.page-photo figcaption strong{font-size:19px;margin-right:10px}
+.page-photo figcaption span{font-size:12.5px;color:#e8e8e8}
+.board-preview-photo{width:100%;height:150px;object-fit:cover;border:1px solid #e3e3e3;margin-bottom:12px}
+.board-row{display:flex;align-items:center;gap:12px}
+.board-row img{width:64px;height:44px;object-fit:cover;border:1px solid #e3e3e3;flex:none}
+.login-photo{width:calc(100% + 72px);max-width:none;height:170px;object-fit:cover;margin:-38px -36px 22px}
+.empty img{width:min(420px,100%);height:210px;object-fit:cover;margin:0 auto 18px;border:1px solid #e3e3e3}
+.empty p{margin:0}
+.order-prod{display:inline-flex;align-items:center;gap:9px}
+.order-prod img{width:52px;height:40px;object-fit:cover;border:1px solid #e3e3e3;flex:none}
+.admin-photo-preview{width:220px;height:140px;object-fit:cover;border:1px solid #ddd;margin-top:10px}
+.ft-photo{width:100%;max-width:340px;height:120px;object-fit:cover;border:1px solid #ddd;margin-bottom:12px}
+.quick-photo{width:100%;height:58px;object-fit:cover}
+@media(max-width:768px){.page-photo img{height:140px}.cat-shortcut img{height:72px}.login-photo{width:calc(100% + 72px)}}

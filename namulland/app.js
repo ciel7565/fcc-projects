@@ -79,6 +79,23 @@ function wishlist(){return lsGet("namulland_wishlist",[])}
 window.toggleWish=function(id){var w=wishlist(),i=w.indexOf(id);if(i>=0)w.splice(i,1);else w.push(id);lsSet("namulland_wishlist",w);render();};
 var HERO = window.NAMUL_IMGS["hero"];
 var STORY = window.NAMUL_IMGS["story"];
+/* 모든 화면 이미지는 아래 실사 사진만 사용합니다 (출처·라이선스: CREDITS.md) */
+var CAT_PHOTOS = {dried:"1001", fresh:"1004", mushroom:"1007", pickle:"1011", gift:"1010", all:"hero"};
+var BOARD_PHOTOS = {notice:"story", review:"1012", qna:"1009"};
+function photoOf(key){ return window.NAMUL_IMGS[key] || HERO; }
+function pagePhoto(key, title, sub){
+  return '<figure class="page-photo"><img src="' + photoOf(key) + '" alt="' + esc(title) + ' 실사 사진">' +
+    '<figcaption><strong>' + esc(title) + '</strong>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</figcaption></figure>';
+}
+function emptyPhoto(key, msg){
+  return '<div class="empty"><img src="' + photoOf(key) + '" alt="실사 사진"><p>' + msg + '</p></div>';
+}
+(function setChromePhotos(){
+  var logo=document.getElementById("logo-photo"); if(logo) logo.src=HERO;
+  var ft=document.getElementById("ft-photo"); if(ft) ft.src=STORY;
+  var q=document.getElementById("quick-photo"); if(q) q.src=photoOf("1001");
+  var fav=document.createElement("link"); fav.rel="icon"; fav.type="image/jpeg"; fav.href=HERO; document.head.appendChild(fav);
+})();
 
 function won(n){ return n.toLocaleString("ko-KR") + "원"; }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -97,12 +114,7 @@ function addCart(id, qty){
   var c = loadCart(); c[id] = (c[id] || 0) + qty; saveCart(c);
 }
 
-function iconHtml(it){
-  if (it.icon === "hit") return '<span class="icon-hit">HIT</span>';
-  if (it.icon === "new") return '<span class="icon-new">NEW</span>';
-  if (it.icon === "best") return '<span class="icon-best">추천</span>';
-  return "";
-}
+function iconHtml(it){ return ""; } /* 색상 배지 아이콘 제거: 상품 실사 사진만 표시 */
 function itemCard(it){
   return '<li><div class="thumb">' + iconHtml(it) +
     '<a href="#/item/' + it.id + '"><img src="' + it.img + '" alt="' + esc(it.name) + '" loading="lazy"></a></div>' +
@@ -111,7 +123,7 @@ function itemCard(it){
     '<p class="desc">' + esc(it.desc) + '</p>' +
     '<div class="price">' + (it.strike ? '<span class="strike">' + won(it.strike) + '</span>' : '') +
     '<span class="won">' + won(it.price) + '</span> <span class="unit">(예시가격)</span></div>' +
-    '<div class="ship">' + esc(it.ship) + ' · 재고 ' + (it.stock==null?'-':it.stock) + '개</div>' + '<button type="button" class="wish-btn" onclick="toggleWish(\''+it.id+'\')">' + (wishlist().indexOf(it.id)>=0?'♥ 찜함':'♡ 찜하기') + '</button></div></li>';
+    '<div class="ship">' + esc(it.ship) + ' · 재고 ' + (it.stock==null?'-':it.stock) + '개</div>' + '<button type="button" class="wish-btn" onclick="toggleWish(\''+it.id+'\')">' + (wishlist().indexOf(it.id)>=0?'찜한 상품':'찜하기') + '</button></div></li>';
 }
 function section(title, sub, items, more){
   return '<section class="sec"><div class="sec-head"><h2>' + title + '</h2><p>' + sub + '</p>' +
@@ -120,7 +132,7 @@ function section(title, sub, items, more){
 }
 function boardPreview(key){
   var b = BOARDS[key];
-  return '<div><h2>' + b.title + '<a href="#/board/' + key + '">더보기 +</a></h2><ul>' +
+  return '<div><img class="board-preview-photo" src="' + photoOf(BOARD_PHOTOS[key]) + '" alt="' + b.title + ' 실사 사진" loading="lazy"><h2>' + b.title + '<a href="#/board/' + key + '">더보기 +</a></h2><ul>' +
     b.posts.map(function(p){
       return '<li><span><a href="#/board/' + key + '/' + p.no + '">' + esc(p.title) + '</a></span><time>' + p.date + '</time></li>';
     }).join("") + '</ul></div>';
@@ -139,7 +151,7 @@ function viewHome(){
   '<nav class="cat-shortcut">' +
     Object.keys(CATS).map(function(k){
       var n = ITEMS.filter(function(i){ return i.cat === k; }).length;
-      return '<a href="#/list/' + k + '">' + CATS[k] + '<small>상품 ' + n + '개</small></a>';
+      return '<a href="#/list/' + k + '"><img src="' + photoOf(CAT_PHOTOS[k]) + '" alt="' + CATS[k] + ' 실사 사진" loading="lazy"><span>' + CATS[k] + '<small>상품 ' + n + '개</small></span></a>';
     }).join("") + '</nav>' +
   section("인기상품", "많이 찾는 산나물", hit, "#/list/all") +
   '<div class="story"><img src="' + STORY + '" alt="정선읍 전경">' +
@@ -164,13 +176,14 @@ function viewList(cat, keyword){
   var title = keyword ? '"' + keyword + '" 검색결과' : (cat === "all" ? "전체상품" : CATS[cat]);
   var sorts = [["basic","기본순"],["low","낮은가격"],["high","높은가격"],["name","상품명"]];
   return '<p class="breadcrumb">홈 &gt; ' + esc(title) + '</p>' +
+    pagePhoto(keyword ? "hero" : (CAT_PHOTOS[cat] || "hero"), title, "정선 산나물 실사 사진") +
     '<h1 class="page-title">' + esc(title) + '</h1>' +
     '<div class="list-tools"><span class="total">총 <b>' + items.length + '</b>개 상품</span>' +
     '<span class="sort">' + sorts.map(function(s){
       return '<button type="button" class="' + (sortMode === s[0] ? "on" : "") + '" onclick="setSort(\'' + s[0] + '\')">' + s[1] + '</button>';
     }).join("") + '</span></div>' +
     (items.length ? '<ul class="sct">' + items.map(itemCard).join("") + '</ul>'
-                  : '<div class="empty">등록된 상품이 없습니다.<br><a href="#/list/all">전체상품 보기</a></div>');
+                  : emptyPhoto("hero", '등록된 상품이 없습니다.<br><a href="#/list/all">전체상품 보기</a>'));
 }
 window.setSort = function(m){ sortMode = m; render(); };
 
@@ -178,7 +191,7 @@ window.setSort = function(m){ sortMode = m; render(); };
 var itemTab = "detail";
 function viewItem(id){
   var it = byId(id);
-  if (!it) return '<div class="empty">상품을 찾을 수 없습니다.</div>';
+  if (!it) return emptyPhoto("hero", '상품을 찾을 수 없습니다.');
   var tabs = [["detail","상품상세정보"],["ship","배송/교환"],["review","구매후기"],["qna","상품문의"]];
   var body = "";
   if (itemTab === "detail") body = '<img src="' + it.img + '" alt="' + esc(it.name) + '"><p>' + esc(it.detail).replace(/\n/g,"<br>") + '</p><p style="color:#999;font-size:12.5px">' + esc(it.credit) + '</p>';
@@ -228,8 +241,8 @@ function cartRows(){
 function cartTotal(){ return cartRows().reduce(function(s,r){ return s + r.it.price * r.qty; }, 0); }
 function viewCart(){
   var rows = cartRows();
-  if (!rows.length) return '<h1 class="page-title">장바구니</h1><div class="empty">장바구니에 담긴 상품이 없습니다.<br><br><a class="btn" href="#/list/all">쇼핑 계속하기</a></div>';
-  return '<p class="breadcrumb">홈 &gt; 장바구니</p><h1 class="page-title">장바구니</h1>' +
+  if (!rows.length) return '<h1 class="page-title">장바구니</h1>' + emptyPhoto("1001", '장바구니에 담긴 상품이 없습니다.<br><br><a class="btn" href="#/list/all">쇼핑 계속하기</a>');
+  return '<p class="breadcrumb">홈 &gt; 장바구니</p>' + pagePhoto("1001","장바구니","담은 상품의 실사 사진을 확인하세요") + '<h1 class="page-title">장바구니</h1>' +
   '<table class="tbl"><thead><tr><th>상품명</th><th class="hide-m">판매가</th><th>수량</th><th>합계</th><th>삭제</th></tr></thead><tbody>' +
   rows.map(function(r){
     return '<tr><td><div class="prod"><img src="' + r.it.img + '" alt=""><div><b><a href="#/item/' + r.it.id + '">' + esc(r.it.name) + '</a></b><small>' + CATS[r.it.cat] + ' · 예시가격</small></div></div></td>' +
@@ -252,8 +265,8 @@ window.delItem = function(id){ var c = loadCart(); delete c[id]; saveCart(c); re
 /* 주문서 (shop/orderform.php) */
 function viewOrder(){
   var rows = cartRows();
-  if (!rows.length) return '<h1 class="page-title">주문서 작성</h1><div class="empty">주문할 상품이 없습니다. 장바구니에 상품을 먼저 담아 주세요.<br><br><a class="btn" href="#/list/all">상품 보러가기</a></div>';
-  return '<p class="breadcrumb">홈 &gt; 장바구니 &gt; 주문서 작성</p><h1 class="page-title">주문서 작성</h1>' +
+  if (!rows.length) return '<h1 class="page-title">주문서 작성</h1>' + emptyPhoto("1012", '주문할 상품이 없습니다. 장바구니에 상품을 먼저 담아 주세요.<br><br><a class="btn" href="#/list/all">상품 보러가기</a>');
+  return '<p class="breadcrumb">홈 &gt; 장바구니 &gt; 주문서 작성</p>' + pagePhoto("1012","주문서 작성","곤드레밥 조리 실사 사진") + '<h1 class="page-title">주문서 작성</h1>' +
   '<div class="notice-box">미리보기 페이지라 실제 결제·주문 접수는 되지 않습니다. 아래 내용을 입력하고 [주문 문의 내용 복사]를 누르면 문의 문구가 복사됩니다.</div>' +
   '<form class="order-form" id="order-form"><div>' +
     '<section class="form-sec"><h3>주문하시는 분</h3><div class="body">' +
@@ -270,7 +283,7 @@ function viewOrder(){
     '<p style="margin:0;color:#666">실제 판매 개시 후 그누보드(영카트)에서 무통장입금·카드결제 등을 설정합니다. 지금은 문의 후 안내합니다.</p>' +
     '</div></section></div>' +
     '<aside class="order-side"><h3>주문 상품</h3><table>' +
-    rows.map(function(r){ return '<tr><td>' + esc(r.it.name) + ' × ' + r.qty + '</td><td>' + won(r.it.price * r.qty) + '</td></tr>'; }).join("") +
+    rows.map(function(r){ return '<tr><td><span class="order-prod"><img src="' + r.it.img + '" alt="' + esc(r.it.name) + ' 실사 사진">' + esc(r.it.name) + ' × ' + r.qty + '</span></td><td>' + won(r.it.price * r.qty) + '</td></tr>'; }).join("") +
     '<tr><td>배송비</td><td>문의 후 확정</td></tr>' +
     '<tr><td><b>합계 (예시)</b></td><td style="color:#c0392b;font-size:18px">' + won(cartTotal()) + '</td></tr></table>' +
     '<button class="btn big" type="submit">주문 문의 내용 복사</button>' +
@@ -307,24 +320,24 @@ function viewBoard(key, no){
   }).join("") + '</div>';
   if (no) {
     var p = b.posts.filter(function(x){ return String(x.no) === String(no); })[0];
-    if (!p) return '<div class="empty">게시글을 찾을 수 없습니다.</div>';
-    return '<h1 class="page-title">' + b.title + '</h1>' + tabs +
+    if (!p) return emptyPhoto(BOARD_PHOTOS[key], '게시글을 찾을 수 없습니다.');
+    return pagePhoto(BOARD_PHOTOS[key], b.title, "실사 사진") + '<h1 class="page-title">' + b.title + '</h1>' + tabs +
       '<article class="board-view"><h2>' + esc(p.title) + '</h2>' +
       '<div class="meta">작성자 관리자 · ' + p.date + '</div>' +
       '<div class="content">' + esc(p.body) + '</div></article>' +
       '<p style="margin-top:18px"><a class="btn line" href="#/board/' + key + '">목록</a></p>';
   }
-  return '<h1 class="page-title">' + b.title + '</h1>' + tabs + (key!=='notice'?'<form class="form-sec" onsubmit="return addBoardPost(event,\''+key+'\')"><div class="body"><div class="frow"><label>제목</label><input id="bp-title" required></div><div class="frow"><label>내용</label><textarea id="bp-body" rows="3" required></textarea></div><button class="btn" type="submit">글 등록 (로컬 저장)</button></div></form>':'') +
+  return pagePhoto(BOARD_PHOTOS[key], b.title, "실사 사진") + '<h1 class="page-title">' + b.title + '</h1>' + tabs + (key!=='notice'?'<form class="form-sec" onsubmit="return addBoardPost(event,\''+key+'\')"><div class="body"><div class="frow"><label>제목</label><input id="bp-title" required></div><div class="frow"><label>내용</label><textarea id="bp-body" rows="3" required></textarea></div><button class="btn" type="submit">글 등록 (로컬 저장)</button></div></form>':'') +
     '<table class="tbl"><thead><tr><th style="width:70px">번호</th><th>제목</th><th class="hide-m" style="width:120px">작성자</th><th style="width:110px">작성일</th></tr></thead><tbody>' +
     b.posts.map(function(p){
-      return '<tr><td>' + p.no + '</td><td><a href="#/board/' + key + '/' + p.no + '">' + esc(p.title) + '</a></td>' +
+      return '<tr><td>' + p.no + '</td><td><span class="board-row"><img src="' + photoOf(BOARD_PHOTOS[key]) + '" alt="" loading="lazy"><a href="#/board/' + key + '/' + p.no + '">' + esc(p.title) + '</a></span></td>' +
       '<td class="hide-m">관리자</td><td>' + p.date + '</td></tr>';
     }).join("") + '</tbody></table>';
 }
 
 /* 로그인 (bbs/login.php 대응 안내) */
 function viewLogin(){
-  return '<div class="login-box"><h1>로그인</h1>' +
+  return '<div class="login-box"><img class="login-photo" src="' + photoOf("1001") + '" alt="정선 건곤드레 실사 사진"><h1>로그인</h1>' +
     '<p>회원 로그인은 그누보드(영카트)를 설치한 실제 서버에서 동작합니다. 이 미리보기 페이지에서는 로그인할 수 없습니다.</p>' +
     '<input placeholder="아이디" disabled><input type="password" placeholder="비밀번호" disabled>' +
     '<button class="btn big" type="button" disabled style="opacity:.55">로그인 (미리보기)</button>' +
@@ -363,7 +376,7 @@ render();
 function profile(){return lsGet("namulland_profile",{name:"",tel:"",email:"",addr:""})}
 function viewLogin(){
   var p=profile();
-  return '<div class="login-box"><h1>로그인</h1><p>미리보기용 로컬 로그인입니다. 실제 회원 인증은 그누보드 서버 설치 후 동작합니다. 입력 정보는 이 브라우저에만 저장됩니다.</p>'+
+  return '<div class="login-box"><img class="login-photo" src="' + photoOf("1001") + '" alt="정선 건곤드레 실사 사진"><h1>로그인</h1><p>미리보기용 로컬 로그인입니다. 실제 회원 인증은 그누보드 서버 설치 후 동작합니다. 입력 정보는 이 브라우저에만 저장됩니다.</p>'+
   '<form onsubmit="return doLogin(event)"><input id="li-name" placeholder="이름" value="'+esc(p.name)+'" required><input id="li-tel" placeholder="휴대폰" value="'+esc(p.tel)+'">'+
   '<button class="btn big" type="submit">로그인하고 마이페이지로</button></form>'+
   '<p style="font-size:12.5px">관리자: 상단 [관리자] 메뉴 · 비밀번호 admin1234 (로컬 미리보기용, 실제 서버 인증 아님)</p></div>';
@@ -371,7 +384,7 @@ function viewLogin(){
 window.doLogin=function(e){e.preventDefault();var p=profile();p.name=document.getElementById("li-name").value.trim();p.tel=document.getElementById("li-tel").value.trim();lsSet("namulland_profile",p);sessionStorage.setItem("namulland_login","1");location.hash="#/mypage";return false;};
 function viewMypage(){
   var p=profile(),orders=lsGet("namulland_orders",[]),wish=wishlist().map(byId).filter(Boolean),rows=cartRows();
-  return '<h1 class="page-title">마이페이지</h1><div class="notice-box">주문/문의·찜·배송지·회원정보는 이 브라우저 로컬 저장으로 동작합니다.</div>'+
+  return pagePhoto("story","마이페이지","정선읍 전경 실사 사진") + '<h1 class="page-title">마이페이지</h1><div class="notice-box">주문/문의·찜·배송지·회원정보는 이 브라우저 로컬 저장으로 동작합니다.</div>'+
   '<section class="form-sec"><h3>회원정보 / 배송지 수정</h3><div class="body"><form onsubmit="return saveProfile(event)">'+
   '<div class="frow"><label>이름</label><input id="pf-name" value="'+esc(p.name)+'"></div>'+
   '<div class="frow"><label>휴대폰</label><input id="pf-tel" value="'+esc(p.tel)+'"></div>'+
@@ -379,8 +392,8 @@ function viewMypage(){
   '<div class="frow"><label>배송지 주소</label><input id="pf-addr" value="'+esc(p.addr)+'"></div>'+
   '<button class="btn" type="submit">저장</button> <span id="pf-msg"></span></form></div></section>'+
   '<section class="sec"><div class="sec-head"><h2>주문/문의 내역 ('+orders.length+')</h2></div>'+
-  (orders.length?'<table class="tbl"><thead><tr><th>주문번호</th><th>상품</th><th>합계</th><th>상태</th></tr></thead><tbody>'+orders.map(function(o){return '<tr><td>'+esc(o.no)+'<br><small>'+esc(o.date)+'</small></td><td>'+o.items.map(function(i){return esc(i.name)+" × "+i.qty}).join("<br>")+'</td><td>'+won(o.total)+'</td><td>'+esc(o.status)+'</td></tr>'}).join("")+'</tbody></table>':'<div class="empty">주문/문의 내역이 없습니다.</div>')+'</section>'+
-  '<section class="sec"><div class="sec-head"><h2>찜한 상품 ('+wish.length+')</h2></div>'+(wish.length?'<ul class="sct">'+wish.map(itemCard).join("")+'</ul>':'<div class="empty">찜한 상품이 없습니다.</div>')+'</section>'+
+  (orders.length?'<table class="tbl"><thead><tr><th>주문번호</th><th>상품</th><th>합계</th><th>상태</th></tr></thead><tbody>'+orders.map(function(o){return '<tr><td>'+esc(o.no)+'<br><small>'+esc(o.date)+'</small></td><td>'+o.items.map(function(i){var it=byId(i.id);return (it?'<span class="order-prod"><img src="'+it.img+'" alt="">':"")+esc(i.name)+" × "+i.qty+(it?'</span>':"")}).join("<br>")+'</td><td>'+won(o.total)+'</td><td>'+esc(o.status)+'</td></tr>'}).join("")+'</tbody></table>':emptyPhoto("1012",'주문/문의 내역이 없습니다.'))+'</section>'+
+  '<section class="sec"><div class="sec-head"><h2>찜한 상품 ('+wish.length+')</h2></div>'+(wish.length?'<ul class="sct">'+wish.map(itemCard).join("")+'</ul>':emptyPhoto("1004",'찜한 상품이 없습니다.'))+'</section>'+
   '<section class="sec"><div class="sec-head"><h2>장바구니 ('+rows.length+'종)</h2><a href="#/cart">장바구니 가기 +</a></div><p>합계 '+won(cartTotal())+'</p></section>';
 }
 window.saveProfile=function(e){e.preventDefault();lsSet("namulland_profile",{name:document.getElementById("pf-name").value,tel:document.getElementById("pf-tel").value,email:document.getElementById("pf-email").value,addr:document.getElementById("pf-addr").value});document.getElementById("pf-msg").textContent="저장했습니다.";return false;};
@@ -388,25 +401,25 @@ window.saveProfile=function(e){e.preventDefault();lsSet("namulland_profile",{nam
 var adminEditId=null;
 function viewAdmin(){
   if(sessionStorage.getItem("namulland_admin")!=="1"){
-    return '<div class="login-box"><h1>관리자 로그인</h1><p>접근 방법: 상단 [관리자] 메뉴<br>비밀번호: <b>admin1234</b><br>브라우저 로컬 미리보기용이며 실제 서버 인증이 아닙니다. 실제 운영 시 그누보드 관리자 계정을 사용하세요.</p>'+
+    return '<div class="login-box"><img class="login-photo" src="' + HERO + '" alt="정선 시장 말린 산나물 실사 사진"><h1>관리자 로그인</h1><p>접근 방법: 상단 [관리자] 메뉴<br>비밀번호: <b>admin1234</b><br>브라우저 로컬 미리보기용이며 실제 서버 인증이 아닙니다. 실제 운영 시 그누보드 관리자 계정을 사용하세요.</p>'+
     '<form onsubmit="return doAdminLogin(event)"><input id="ad-pw" type="password" placeholder="관리자 비밀번호" required><button class="btn big" type="submit">관리자 페이지 열기</button></form></div>';
   }
   var orders=lsGet("namulland_orders",[]),edit=adminEditId?byId(adminEditId):null;
-  return '<h1 class="page-title">관리자 페이지</h1><div class="notice-box">상품·주문·공지 변경은 이 브라우저 로컬 저장(localStorage)에 실제 반영됩니다. 다른 기기/방문자에게는 보이지 않으며, 실제 운영은 그누보드 서버 관리자에서 합니다. <button class="del-btn" onclick="adminLogout()">로그아웃</button></div>'+
+  return pagePhoto("hero","관리자 페이지","정선 시장 말린 산나물 실사 사진") + '<h1 class="page-title">관리자 페이지</h1><div class="notice-box">상품·주문·공지 변경은 이 브라우저 로컬 저장(localStorage)에 실제 반영됩니다. 다른 기기/방문자에게는 보이지 않으며, 실제 운영은 그누보드 서버 관리자에서 합니다. <button class="del-btn" onclick="adminLogout()">로그아웃</button></div>'+
   '<section class="form-sec"><h3>'+(edit?'상품 수정: '+esc(edit.name):'상품 등록')+'</h3><div class="body"><form onsubmit="return saveItem(event)">'+
   '<div class="frow"><label>상품명</label><input id="ai-name" required value="'+(edit?esc(edit.name):'')+'"></div>'+
-  '<div class="frow"><label>분류</label><select id="ai-cat">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(edit&&edit.cat===k?' selected':'')+'>'+CATS[k]+'</option>'}).join("")+'</select></div>'+
+  '<div class="frow"><label>분류</label><select id="ai-cat">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(edit&&edit.cat===k?' selected':'')+'>'+CATS[k]+'</option>'}).join("")+'</select><img id="ai-img-preview" class="admin-photo-preview" src="'+(edit?edit.img:photoOf("1001"))+'" alt="선택한 실사 사진 미리보기"></span></div>'+
   '<div class="frow"><label>가격</label><input id="ai-price" type="number" min="0" required value="'+(edit?edit.price:'')+'"></div>'+
   '<div class="frow"><label>시중가격</label><input id="ai-strike" type="number" min="0" value="'+(edit?edit.strike||0:0)+'"></div>'+
   '<div class="frow"><label>재고</label><input id="ai-stock" type="number" min="0" required value="'+(edit?edit.stock:10)+'"></div>'+
   '<div class="frow"><label>설명</label><input id="ai-desc" value="'+(edit?esc(edit.desc):'')+'"></div>'+
-  '<div class="frow"><label>사진</label><select id="ai-img">'+Object.keys(window.NAMUL_IMGS).map(function(k){return '<option value="'+k+'">실사 사진 '+k+'</option>'}).join("")+'</select></div>'+
+  '<div class="frow"><label>실사 사진</label><span><select id="ai-img" onchange="document.getElementById(\'ai-img-preview\').src=window.NAMUL_IMGS[this.value]">'+Object.keys(window.NAMUL_IMGS).map(function(k){return '<option value="'+k+'">실사 사진 '+k+'</option>'}).join("")+'</select><img id="ai-img-preview" class="admin-photo-preview" src="'+(edit?edit.img:photoOf("1001"))+'" alt="선택한 실사 사진 미리보기"></span></div>'+
   '<button class="btn" type="submit">'+(edit?'수정 저장':'상품 등록')+'</button> '+(edit?'<button class="btn line" type="button" onclick="adminEditId=null;render()">취소</button>':'')+
   '</form></div></section>'+
   '<section class="sec"><div class="sec-head"><h2>상품 관리 ('+ITEMS.length+')</h2></div><table class="tbl"><thead><tr><th>상품</th><th>가격</th><th>재고</th><th>관리</th></tr></thead><tbody>'+
   ITEMS.map(function(it){return '<tr><td><div class="prod"><img src="'+it.img+'" alt=""><b>'+esc(it.name)+'</b></div></td><td>'+won(it.price)+'</td><td><button onclick="chgStock(\''+it.id+'\',-1)">-</button> '+it.stock+' <button onclick="chgStock(\''+it.id+'\',1)">+</button></td><td><button onclick="adminEditId=\''+it.id+'\';render()">수정</button> <button class="del-btn" onclick="delAdminItem(\''+it.id+'\')">삭제</button></td></tr>'}).join("")+'</tbody></table></section>'+
   '<section class="sec"><div class="sec-head"><h2>주문/문의 목록 ('+orders.length+')</h2></div>'+
-  (orders.length?'<table class="tbl"><thead><tr><th>주문</th><th>주문자</th><th>합계</th><th>상태</th><th>삭제</th></tr></thead><tbody>'+orders.map(function(o,i){return '<tr><td>'+esc(o.no)+'<br><small>'+o.items.map(function(x){return esc(x.name)+"×"+x.qty}).join(", ")+'</small></td><td>'+esc(o.name)+'<br>'+esc(o.tel)+'</td><td>'+won(o.total)+'</td><td><select onchange="setOrderStatus('+i+',this.value)">'+["문의접수","확인중","입금대기","배송준비","배송완료","취소"].map(function(s){return '<option'+(o.status===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></td><td><button class="del-btn" onclick="delOrder('+i+')">삭제</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">주문/문의가 없습니다.</div>')+'</section>'+
+  (orders.length?'<table class="tbl"><thead><tr><th>주문</th><th>주문자</th><th>합계</th><th>상태</th><th>삭제</th></tr></thead><tbody>'+orders.map(function(o,i){return '<tr><td>'+esc(o.no)+'<br><small>'+o.items.map(function(x){return esc(x.name)+"×"+x.qty}).join(", ")+'</small></td><td>'+esc(o.name)+'<br>'+esc(o.tel)+'</td><td>'+won(o.total)+'</td><td><select onchange="setOrderStatus('+i+',this.value)">'+["문의접수","확인중","입금대기","배송준비","배송완료","취소"].map(function(s){return '<option'+(o.status===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></td><td><button class="del-btn" onclick="delOrder('+i+')">삭제</button></td></tr>'}).join("")+'</tbody></table>':emptyPhoto("hero",'주문/문의가 없습니다.'))+'</section>'+
   '<section class="form-sec"><h3>공지 등록</h3><div class="body"><form onsubmit="return addNotice(event)"><div class="frow"><label>제목</label><input id="an-title" required></div><div class="frow"><label>내용</label><textarea id="an-body" rows="3" required></textarea></div><button class="btn" type="submit">공지 등록</button></form>'+
   '<table class="tbl"><tbody>'+BOARDS.notice.posts.map(function(p){return '<tr><td>'+esc(p.title)+'</td><td>'+p.date+'</td><td><button class="del-btn" onclick="delNotice('+p.no+')">삭제</button></td></tr>'}).join("")+'</tbody></table></div></section>'+
   '<p><button class="btn line" onclick="resetLocalData()">로컬 변경 전체 초기화</button></p>';

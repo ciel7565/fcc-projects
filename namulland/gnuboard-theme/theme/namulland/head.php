@@ -22,7 +22,7 @@ include_once(G5_THEME_PATH.'/head.sub.php');
 <header id="hd">
   <div class="wrap hd-in">
     <a class="logo" href="<?php echo G5_SHOP_URL ?>/">
-      <span class="logo-mark">정선</span>
+      <img class="logo-photo" src="<?php echo G5_THEME_IMG_URL ?>/logo.jpg" alt="정선 시장 말린 산나물 실사 사진">
       <span class="logo-text">나물랜드<small>JEONGSEON NAMULLAND</small></span>
     </a>
     <form class="search" action="<?php echo G5_SHOP_URL ?>/search.php" method="get">
