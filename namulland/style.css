@@ -343,3 +343,21 @@ button,select,input[type=number]{min-height:44px}
   .banner-txt h1{font-size:24px}
   .page-title{font-size:23px}
 }
+
+/* ===== 메인 배너 모바일 겹침 수정 (2026-12-16) =====
+   모바일: 사진 위에 글자 패널을 겹치지 않고, 사진 아래에 패널을 붙여
+   kicker·제목·설명·버튼이 전부 패널 안에 들어가게 함 */
+@media(max-width:768px){
+  .main-banner{display:flex;flex-direction:column;margin-top:14px;overflow:hidden}
+  .main-banner img{height:210px;flex:none}
+  .banner-txt{position:static;width:100%;height:auto;min-height:0;padding:22px 18px 24px;justify-content:flex-start;background:#fff}
+  .banner-txt .kicker{display:block;margin-bottom:2px}
+  .banner-txt h1{margin:8px 0 10px}
+  .banner-txt p{margin:0 0 18px}
+  .banner-txt .btn{width:100%;align-self:stretch;margin:0}
+  .cat-shortcut{margin-top:14px;border-top:1px solid #e3e3e3}
+}
+@media(max-width:420px){
+  .main-banner img{height:180px}
+  .banner-txt{padding:20px 16px 22px}
+}
