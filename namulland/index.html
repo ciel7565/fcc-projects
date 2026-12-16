@@ -1,192 +1,82 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정선나물랜드 | 강원도 정선 산나물 쇼핑몰</title>
-<meta name="description" content="강원도 정선 산자락에서 자란 나물을 소개하는 정선나물랜드 쇼핑몰. 상품·가격은 예시이며 실제 주문은 문의 후 안내합니다.">
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#17251b;background:#f7f5ee;line-height:1.6}
-a{color:inherit;text-decoration:none}button,input,select{font:inherit}
-.top{background:#173d27;color:#eaf3e8;text-align:center;padding:8px 16px;font-size:13px}
-header{position:sticky;top:0;z-index:20;background:rgba(247,245,238,.92);backdrop-filter:blur(14px);border-bottom:1px solid #e2ddcf}
-.nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:28px;padding:14px 20px}
-.logo{font-size:24px;font-weight:900;letter-spacing:-.04em}.logo span{color:#2e7d46}.logo small{display:block;font-size:11px;letter-spacing:.28em;color:#7a8478;font-weight:700}
-.menu{display:flex;gap:22px;margin-left:auto;font-weight:700;font-size:15px}.menu a:hover{color:#2e7d46}
-.cartbtn{border:0;background:#173d27;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer}
-.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#dcebd8 0%,#f3ecd9 58%,#f7f5ee 100%)}
-.hero-in{max-width:1240px;margin:auto;padding:72px 20px 210px;position:relative;z-index:2}
-.eyebrow{display:inline-block;background:#fff8;border:1px solid #ffffffaa;padding:6px 14px;border-radius:999px;font-weight:800;color:#2e5b3a;font-size:13px}
-h1{font-size:clamp(42px,7vw,84px);line-height:1.05;letter-spacing:-.05em;margin:20px 0 18px;max-width:760px}
-h1 em{font-style:normal;color:#2e7d46}.lead{font-size:clamp(17px,2.4vw,22px);max-width:640px;color:#405244}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-block;padding:15px 26px;border-radius:999px;font-weight:900;border:2px solid #173d27;cursor:pointer}
-.btn.primary{background:#173d27;color:#fff}.btn.ghost{background:#ffffff88}
-.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}.stat{background:#ffffffb8;border:1px solid #fff;border-radius:18px;padding:14px 18px;min-width:150px}
-.stat b{font-size:24px;display:block}.stat span{font-size:13px;color:#647064}
-.mountains{position:absolute;left:0;right:0;bottom:-4px;width:100%;height:250px}
-section{max-width:1240px;margin:auto;padding:72px 20px}
-.sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
-h2{font-size:clamp(30px,4.5vw,48px);letter-spacing:-.04em;line-height:1.15;margin:6px 0}
-.kicker{color:#2e7d46;font-weight:900;letter-spacing:.14em;font-size:13px}
-.tools{display:flex;gap:10px;flex-wrap:wrap}.tools input,.tools select{padding:12px 16px;border:1px solid #d8d2c2;border-radius:999px;background:#fff;min-width:180px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}.chip{border:1px solid #cfc9b8;background:#fff;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}.chip.on{background:#173d27;color:#fff;border-color:#173d27}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.card{background:#fff;border:1px solid #e6e0d0;border-radius:24px;overflow:hidden;transition:.25s}.card:hover{transform:translateY(-5px);box-shadow:0 22px 44px #173d271c}
-.thumb{height:170px;position:relative;display:grid;place-items:center;font-size:72px}
-.badge{position:absolute;top:14px;left:14px;background:#173d27;color:#fff;font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px}
-.body{padding:18px}.cat{font-size:12px;color:#2e7d46;font-weight:900}.body h3{margin:4px 0 6px;font-size:20px;letter-spacing:-.02em}
-.desc{font-size:14px;color:#647064;min-height:44px}.price{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.price b{font-size:20px}.price small{color:#8a8f84}.add{border:0;background:#e8f2e4;color:#173d27;font-weight:900;border-radius:999px;padding:10px 14px;cursor:pointer}.add:hover{background:#173d27;color:#fff}
-.story{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
-.scene{border-radius:32px;min-height:430px;background:linear-gradient(160deg,#9fc49a,#315f3d 55%,#173d27);position:relative;overflow:hidden;color:#fff;padding:34px;display:flex;flex-direction:column;justify-content:flex-end}
-.scene:before{content:"⛰️";position:absolute;font-size:230px;right:-30px;top:10px;opacity:.9}
-.scene h3{font-size:34px;margin:0;position:relative}.scene p{position:relative;max-width:430px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feat{background:#fff;border:1px solid #e6e0d0;border-radius:22px;padding:24px}.feat .ic{font-size:36px}.feat h3{margin:10px 0 6px}
-.season{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.season div{border-radius:24px;padding:26px;color:#fff;min-height:190px}.season h3{font-size:26px;margin:0 0 8px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.step{background:#173d27;color:#eef5ec;border-radius:24px;padding:26px}.step b{font-size:38px;color:#a8d5a2}
-details{background:#fff;border:1px solid #e6e0d0;border-radius:18px;padding:18px 22px;margin-bottom:10px}summary{font-weight:900;cursor:pointer}
-.notice{background:#fff3d6;border:1px solid #ecd28a;border-radius:20px;padding:20px 24px}
-footer{background:#122b1c;color:#cfe0cf;padding:54px 20px}.foot{max-width:1240px;margin:auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
-.drawer{position:fixed;inset:0;background:#0008;z-index:50;display:none}.drawer.open{display:block}
-.panel{position:absolute;right:0;top:0;bottom:0;width:min(430px,92vw);background:#fff;padding:26px;overflow:auto}
-.panel h2{font-size:30px}.item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:14px 0}
-.qty button{width:30px;height:30px;border-radius:50%;border:1px solid #ccc;background:#fff;cursor:pointer}
-.modal{position:fixed;inset:0;background:#0009;z-index:60;display:none;place-items:center;padding:18px}.modal.open{display:grid}
-.modal-card{background:#fff;border-radius:28px;max-width:620px;width:100%;padding:32px;max-height:90vh;overflow:auto}
-.close{float:right;border:0;background:#eef2ea;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#173d27;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;z-index:70;transition:.3s}.toast.show{transform:translate(-50%,0)}
-@media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.features,.season,.steps{grid-template-columns:repeat(2,1fr)}.story{grid-template-columns:1fr}.menu{display:none}}
-@media(max-width:560px){.grid,.features,.season,.steps,.foot{grid-template-columns:1fr}.hero-in{padding-top:46px;padding-bottom:170px}.nav{gap:12px}.logo{font-size:20px}.cartbtn{margin-left:auto}section{padding:52px 18px}}
-</style></head><body>
-<div class="top">🌿 강원도 정선 산자락의 봄을 식탁으로 · 상품 가격·재고는 예시이며 실제 주문은 문의 후 안내합니다</div>
-<header><div class="nav"><a class="logo" href="#">정선<span>나물랜드</span><small>JEONGSEON NAMUL LAND</small></a>
-<nav class="menu"><a href="#shop">쇼핑하기</a><a href="#story">정선 이야기</a><a href="#season">계절 나물</a><a href="#guide">주문 안내</a><a href="#faq">자주 묻는 질문</a></nav>
-<button class="cartbtn" onclick="openCart()">🧺 장바구니 <span id="cartCount">0</span></button></div></header>
-
-<div class="hero"><div class="hero-in">
-<span class="eyebrow">⛰️ 강원특별자치도 정선군 화암면</span>
-<h1>정선의 산이 키운<br><em>향긋한 나물</em>을<br>식탁까지.</h1>
-<p class="lead">맑은 공기와 큰 일교차, 깊은 산골의 흙에서 자란 나물을 정성껏 골라 소개합니다. 봄의 곤드레부터 가을의 버섯까지, 계절의 맛을 만나보세요.</p>
-<div class="cta"><a class="btn primary" href="#shop">나물 쇼핑하기 →</a><a class="btn ghost" href="#story">정선 이야기 보기</a></div>
-<div class="stats"><div class="stat"><b>2011</b><span>정선에서 이어온 운영</span></div><div class="stat"><b>4계절</b><span>계절별 산나물 큐레이션</span></div><div class="stat"><b>산지 직송</b><span>수확 후 선별·포장 안내</span></div></div>
-</div>
-<svg class="mountains" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 210 L180 90 L330 175 L520 55 L700 170 L900 70 L1080 180 L1260 85 L1440 190 L1440 260 L0 260Z" fill="#7fae82" opacity=".65"/>
-<path d="M0 240 L220 130 L420 215 L650 105 L860 220 L1080 125 L1280 215 L1440 150 L1440 260 L0 260Z" fill="#2e5b3a"/>
-<path d="M0 260 L300 190 L620 245 L940 180 L1200 240 L1440 205 L1440 260Z" fill="#173d27"/>
-</svg></div>
-
-<section id="shop"><div class="sec-head"><div><div class="kicker">SHOP</div><h2>오늘의 정선 나물</h2><p>가격과 재고는 화면 예시입니다. 실제 판매 여부·가격·배송은 문의 후 확정해 안내합니다.</p></div>
-<div class="tools"><input id="q" type="search" placeholder="🔎 나물 이름 검색" oninput="render()"><select id="sort" onchange="render()"><option value="pop">인기순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="name">이름순</option></select></div></div>
-<div class="chips" id="chips"></div><div class="grid" id="grid"></div><p id="empty" style="display:none;text-align:center;padding:50px">검색 결과가 없어요. 다른 나물을 찾아보세요 🌿</p></section>
-
-<section id="story"><div class="story"><div class="scene"><h3>동강과 산자락,<br>정선의 맛</h3><p>정선은 높은 산과 맑은 강, 서늘한 밤공기가 나물의 향을 깊게 만듭니다. 나물랜드는 그 계절의 향을 가장 맛있는 때에 전하려 합니다.</p></div>
-<div><div class="kicker">OUR STORY</div><h2>산에서 식탁까지,<br>과정을 정직하게</h2>
-<p>정선나물랜드영농조합법인은 강원도 정선군 화암면을 기반으로 지역 농산물과 산나물을 소개해 왔습니다. 수확 시기, 건조 상태, 포장 단위를 꼼꼼히 확인해 계절마다 어울리는 상품을 구성합니다.</p>
-<div class="features" style="grid-template-columns:1fr 1fr">
-<div class="feat"><div class="ic">🌱</div><h3>제철 수확</h3><p>나물마다 가장 향이 좋은 시기를 골라 수확합니다.</p></div>
-<div class="feat"><div class="ic">🧺</div><h3>꼼꼼한 선별</h3><p>이물질과 손상된 잎을 골라내고 단위별로 포장합니다.</p></div>
-<div class="feat"><div class="ic">🚚</div><h3>산지 발송</h3><p>주문 확정 후 발송 일정과 배송비를 안내합니다.</p></div>
-<div class="feat"><div class="ic">🍚</div><h3>먹는 법 안내</h3><p>불리기·데치기·무침 레시피를 상품별로 제공합니다.</p></div>
-</div></div></div></section>
-
-<section id="season"><div class="sec-head"><div><div class="kicker">SEASON</div><h2>계절마다 다른 정선의 향</h2></div></div>
-<div class="season">
-<div style="background:linear-gradient(150deg,#58a05c,#1e5631)"><h3>🌸 봄</h3><p>곤드레 · 곰취 · 참나물<br>새순의 부드러운 향</p></div>
-<div style="background:linear-gradient(150deg,#2e8b74,#14524a)"><h3>☀️ 여름</h3><p>취나물 · 더덕 · 산채 모둠<br>푸른 산의 싱그러움</p></div>
-<div style="background:linear-gradient(150deg,#c47b35,#7a3f16)"><h3>🍂 가을</h3><p>송이버섯 · 능이버섯 · 도토리<br>깊고 진한 산의 풍미</p></div>
-<div style="background:linear-gradient(150deg,#5b7fa6,#243b57)"><h3>❄️ 겨울</h3><p>건곤드레 · 건취나물 · 시래기<br>말려서 더 깊어진 맛</p></div>
-</div></section>
-
-<section id="guide"><div class="sec-head"><div><div class="kicker">HOW TO ORDER</div><h2>주문은 이렇게 진행돼요</h2></div></div>
-<div class="steps">
-<div class="step"><b>01</b><h3>상품 고르기</h3><p>원하는 나물을 장바구니에 담아보세요.</p></div>
-<div class="step"><b>02</b><h3>문의하기</h3><p>담은 목록을 확인하고 구매 문의를 남깁니다.</p></div>
-<div class="step"><b>03</b><h3>가격·재고 확인</h3><p>실제 가격, 재고, 배송비를 안내받습니다.</p></div>
-<div class="step"><b>04</b><h3>결제·발송</h3><p>안내받은 방법으로 결제하면 산지에서 발송합니다.</p></div>
-</div>
-<div class="notice" style="margin-top:22px"><b>안내:</b> 이 페이지는 쇼핑몰 소개·주문 문의용 화면입니다. 온라인 카드 결제 연동은 아직 없으며, 표시 가격은 예시입니다. 실제 결제 전 반드시 가격·재고·배송 조건을 확인해 주세요.</div>
-</section>
-
-<section id="faq"><div class="kicker">FAQ</div><h2>자주 묻는 질문</h2>
-<details><summary>건나물은 어떻게 불려 먹나요?</summary><p>미지근한 물에 충분히 불린 뒤 삶아 헹구고, 들기름·간장·마늘로 무치거나 나물밥으로 즐기면 향이 살아납니다. 상품별 안내를 함께 제공합니다.</p></details>
-<details><summary>배송은 얼마나 걸리나요?</summary><p>수확·선별 상황에 따라 달라질 수 있어 주문 문의 시 발송 예정일과 배송비를 먼저 안내합니다.</p></details>
-<details><summary>대량·식당 납품도 가능한가요?</summary><p>가능 여부를 품목과 수량에 따라 확인해 안내합니다. 장바구니에 담아 문의해 주세요.</p></details>
-<details><summary>가격이 예시라고 되어 있는데요?</summary><p>네. 산나물은 수확량과 시세에 따라 가격이 변동되어, 실제 판매 가격은 문의 후 확정해 안내합니다.</p></details>
-</section>
-
-<footer><div class="foot"><div><div class="logo" style="color:#fff">정선<span>나물랜드</span></div><p>강원특별자치도 정선군 화암면 소금강로 1511<br>정선나물랜드영농조합법인</p></div>
-<div><h3>쇼핑</h3><p><a href="#shop">전체 상품</a><br><a href="#season">계절 나물</a><br><a href="#guide">주문 안내</a></p></div>
-<div><h3>안내</h3><p>표시 가격·재고는 예시입니다.<br>실제 주문은 문의 후 가격·재고·배송을 확인해 진행합니다.<br>온라인 결제 연동 없음</p></div></div>
-<p style="max-width:1240px;margin:34px auto 0;opacity:.7">© 정선나물랜드 · 강원도 정선의 산나물을 소개합니다.</p></footer>
-
-<div class="drawer" id="drawer" onclick="if(event.target===this)closeCart()"><div class="panel">
-<button class="close" onclick="closeCart()">×</button><h2>🧺 장바구니</h2><p>담은 상품 목록입니다. 실제 가격은 문의 후 확정됩니다.</p>
-<div id="cartItems"></div><h3 id="cartTotal"></h3>
-<button class="btn primary" style="width:100%" onclick="inquiry()">이 목록으로 구매 문의하기</button>
-<p style="font-size:13px;color:#777">문의 버튼을 누르면 목록이 복사됩니다. 판매자에게 붙여넣어 보내주세요. 온라인 결제는 연동되어 있지 않습니다.</p>
+<meta name="description" content="강원도 정선 산나물 전문 정선나물랜드. 건곤드레, 건취나물, 곰취, 표고버섯 등. 표시 가격·재고는 예시이며 실제 주문은 문의 후 확정합니다.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 그누보드(영카트) 테마 구조 대응: theme/namulland/head.php 영역 -->
+<div class="topbar"><div class="wrap">
+  <span class="topbar-note">표시 가격·재고는 예시입니다. 실제 주문은 문의 후 확정합니다.</span>
+  <nav class="util">
+    <a href="#/login">로그인</a><a href="#/login">회원가입</a>
+    <a href="#/cart">장바구니 <b id="cart-count">0</b></a>
+    <a href="#/order">주문조회</a><a href="#/board/notice">고객센터</a>
+  </nav>
 </div></div>
 
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-card" id="modalCard"></div></div>
-<div class="toast" id="toast">장바구니에 담았어요 🌿</div>
+<header id="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="#/"><span class="logo-mark">정선</span><span class="logo-text">나물랜드<small>JEONGSEON NAMULLAND</small></span></a>
+    <form class="search" id="search-form">
+      <input type="search" id="search-input" placeholder="곤드레, 취나물, 표고버섯 검색" aria-label="상품 검색">
+      <button type="submit">검색</button>
+    </form>
+    <div class="hd-cs"><span>주문·문의</span><strong>문의 후 안내</strong><small>평일 09:00~17:00</small></div>
+  </div>
+  <nav id="gnb"><div class="wrap gnb-in">
+    <a href="#/list/all" class="gnb-all">전체상품</a>
+    <a href="#/list/dried">건나물</a>
+    <a href="#/list/fresh">생나물·뿌리</a>
+    <a href="#/list/mushroom">버섯</a>
+    <a href="#/list/pickle">장아찌·가공</a>
+    <a href="#/list/gift">선물세트</a>
+    <span class="gnb-sep"></span>
+    <a href="#/board/notice">공지사항</a>
+    <a href="#/board/review">구매후기</a>
+    <a href="#/board/qna">상품문의</a>
+  </div></nav>
+</header>
 
-<script>
-const PRODUCTS=[
-{id:1,name:"건곤드레",cat:"건나물",price:12900,unit:"200g 예시",icon:"🌿",bg:"linear-gradient(150deg,#cfe8c9,#7fb069)",badge:"대표상품",desc:"정선 곤드레를 말려 향을 응축했어요. 곤드레밥에 딱 좋아요.",tip:"불린 뒤 삶아 들기름에 볶아 밥에 섞어보세요."},
-{id:2,name:"건취나물",cat:"건나물",price:9900,unit:"150g 예시",icon:"🍃",bg:"linear-gradient(150deg,#d9edc2,#5a9367)",badge:"인기",desc:"구수한 향의 취나물. 무침과 나물밥 모두 잘 어울려요.",tip:"삶은 뒤 찬물에 헹궈 물기를 꼭 짜주세요."},
-{id:3,name:"곰취",cat:"생나물",price:15900,unit:"500g 예시",icon:"🥬",bg:"linear-gradient(150deg,#b7e4c7,#2d6a4f)",badge:"제철",desc:"쌉싸름한 향이 매력인 봄나물. 쌈과 장아찌로 즐겨요.",tip:"살짝 데쳐 쌈으로, 또는 간장 장아찌로 담가보세요."},
-{id:4,name:"참나물",cat:"생나물",price:8900,unit:"300g 예시",icon:"🌱",bg:"linear-gradient(150deg,#e9f5db,#74c69d)",badge:"신선",desc:"향긋하고 부드러운 참나물. 겉절이와 무침에 좋아요.",tip:"데치지 않고 생으로 무치면 향이 가장 살아요."},
-{id:5,name:"더덕",cat:"뿌리채소",price:18900,unit:"500g 예시",icon:"🫚",bg:"linear-gradient(150deg,#f3e2c7,#c08552)",badge:"정선특산",desc:"향이 진한 정선 더덕. 구이와 무침으로 즐겨요.",tip:"두드려 펴서 고추장 양념에 구워보세요."},
-{id:6,name:"도라지",cat:"뿌리채소",price:11900,unit:"500g 예시",icon:"🤍",bg:"linear-gradient(150deg,#f7f3e8,#cbbf9f)",badge:"",desc:"아삭하고 쌉싸름한 도라지. 무침과 볶음에 좋아요.",tip:"소금물에 주물러 쓴맛을 빼고 조리하세요."},
-{id:7,name:"산채 모둠나물",cat:"모둠",price:24900,unit:"4종 예시",icon:"🧺",bg:"linear-gradient(150deg,#ffe8b3,#7fb069)",badge:"선물추천",desc:"계절 나물을 골고루 담은 모둠 구성입니다.",tip:"비빔밥 재료로 한 번에 준비하기 좋아요."},
-{id:8,name:"건시래기",cat:"건나물",price:7900,unit:"200g 예시",icon:"🥗",bg:"linear-gradient(150deg,#e6ddc3,#8a9a5b)",badge:"",desc:"구수한 시래기. 된장국과 조림에 깊이를 더해요.",tip:"충분히 불리고 삶아야 부드럽게 먹을 수 있어요."},
-{id:9,name:"능이버섯",cat:"버섯",price:39900,unit:"300g 예시",icon:"🍄",bg:"linear-gradient(150deg,#e8d5c4,#8d5a3b)",badge:"가을한정",desc:"향이 깊고 진한 가을 버섯의 대표주자입니다.",tip:"백숙과 전골에 넣으면 국물 향이 확 살아요."},
-{id:10,name:"표고버섯",cat:"버섯",price:14900,unit:"500g 예시",icon:"🍄‍🟫",bg:"linear-gradient(150deg,#f0e0cc,#a9744f)",badge:"인기",desc:"쫄깃한 식감과 감칠맛. 볶음·국·조림 만능 재료예요.",tip:"기둥까지 찢어 볶으면 식감이 더 좋아요."},
-{id:11,name:"곤드레 장아찌",cat:"가공식품",price:13900,unit:"500g 예시",icon:"🫙",bg:"linear-gradient(150deg,#d8f3dc,#40916c)",badge:"밥도둑",desc:"곤드레 향을 그대로 담은 장아찌입니다.",tip:"따뜻한 밥에 한 장 올려 드셔보세요."},
-{id:12,name:"나물 선물세트",cat:"모둠",price:49900,unit:"선물포장 예시",icon:"🎁",bg:"linear-gradient(150deg,#fde2e4,#7fb069)",badge:"선물추천",desc:"건나물과 장아찌를 담은 정선 선물 구성입니다.",tip:"명절·감사 선물로 문의해 주세요."}
-];
-let cat="전체",cart=JSON.parse(localStorage.getItem("namulCart")||"{}");
-const cats=["전체",...new Set(PRODUCTS.map(p=>p.cat))];
-document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join("");
-function setCat(c){cat=c;document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.textContent===c));render()}
-function won(n){return n.toLocaleString()+"원"}
-function render(){
- const q=document.getElementById("q").value.trim(),sort=document.getElementById("sort").value;
- let list=PRODUCTS.filter(p=>(cat==="전체"||p.cat===cat)&&p.name.includes(q));
- if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
- document.getElementById("empty").style.display=list.length?"none":"block";
- document.getElementById("grid").innerHTML=list.map(p=>`<article class="card">
- <div class="thumb" style="background:${p.bg}" onclick="detail(${p.id})">${p.badge?`<span class="badge">${p.badge}</span>`:""}${p.icon}</div>
- <div class="body"><div class="cat">${p.cat}</div><h3>${p.name}</h3><p class="desc">${p.desc}</p>
- <div class="price"><div><b>${won(p.price)}</b><br><small>${p.unit} · 예시가</small></div>
- <button class="add" onclick="add(${p.id})">담기 +</button></div></div></article>`).join("");
- updateCount();
-}
-function detail(id){const p=PRODUCTS.find(x=>x.id===id);
- document.getElementById("modalCard").innerHTML=`<button class="close" onclick="closeModal()">×</button>
- <div style="font-size:84px;text-align:center;background:${p.bg};border-radius:22px;padding:28px">${p.icon}</div>
- <div class="cat" style="margin-top:18px">${p.cat} · ${p.unit}</div><h2>${p.name}</h2><p>${p.desc}</p>
- <p><b>🍳 먹는 법</b><br>${p.tip}</p><p><b>예시 가격</b> ${won(p.price)} <small>(실제 가격은 문의 후 확정)</small></p>
- <button class="btn primary" style="width:100%" onclick="add(${p.id});closeModal()">장바구니에 담기</button>`;
- document.getElementById("modal").classList.add("open");}
-function closeModal(){document.getElementById("modal").classList.remove("open")}
-function add(id){cart[id]=(cart[id]||0)+1;save();toast("장바구니에 담았어요 🌿")}
-function change(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];save();renderCart()}
-function save(){localStorage.setItem("namulCart",JSON.stringify(cart));updateCount()}
-function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-function openCart(){renderCart();document.getElementById("drawer").classList.add("open")}
-function closeCart(){document.getElementById("drawer").classList.remove("open")}
-function renderCart(){
- const items=Object.entries(cart);
- document.getElementById("cartItems").innerHTML=items.length?items.map(([id,q])=>{const p=PRODUCTS.find(x=>x.id==id);
- return `<div class="item"><div><b>${p.icon} ${p.name}</b><br><small>${p.unit} · 예시가 ${won(p.price)}</small></div>
- <div class="qty"><button onclick="change(${id},-1)">−</button> ${q} <button onclick="change(${id},1)">+</button></div></div>`}).join("")
- :"<p>아직 담은 상품이 없어요. 정선의 나물을 골라보세요 🌿</p>";
- const total=items.reduce((s,[id,q])=>s+PRODUCTS.find(x=>x.id==id).price*q,0);
- document.getElementById("cartTotal").textContent=items.length?`예시 합계 ${won(total)} (배송비 별도·문의 후 확정)`:"";
-}
-async function inquiry(){
- const items=Object.entries(cart);if(!items.length){toast("먼저 상품을 담아주세요");return}
- const text="[정선나물랜드 구매 문의]\n"+items.map(([id,q])=>{const p=PRODUCTS.find(x=>x.id==id);return `- ${p.name} (${p.unit}) x ${q}`}).join("\n")+"\n실제 가격·재고·배송비를 안내해 주세요.";
- try{await navigator.clipboard.writeText(text);toast("문의 목록이 복사됐어요 📋")}catch(e){prompt("아래 목록을 복사해 보내주세요",text)}
-}
-let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
-render();
-</script></body></html>
+<main id="app" class="wrap"></main>
+
+<!-- 그누보드(영카트) 테마 구조 대응: theme/namulland/tail.php 영역 -->
+<footer id="ft">
+  <div class="wrap">
+    <nav class="ft-menu">
+      <a href="#/board/notice">회사소개</a><a href="#/board/notice">이용약관</a>
+      <a href="#/board/notice">개인정보처리방침</a><a href="#/board/qna">문의하기</a>
+      <a href="CREDITS.md">사진 출처</a>
+    </nav>
+    <div class="ft-in">
+      <div>
+        <strong class="ft-logo">정선나물랜드</strong>
+        <p>강원특별자치도 정선군 화암면 소금강로 1511<br>
+        대표자·사업자등록번호·통신판매업 신고번호는 실제 판매 개시 전 입력해 주세요.<br>
+        본 페이지는 그누보드(영카트) 테마 구조를 본뜬 미리보기이며, 온라인 결제는 연동되어 있지 않습니다.</p>
+      </div>
+      <div class="ft-cs">
+        <span>고객센터</span><strong>문의 게시판 이용</strong>
+        <p>평일 09:00~17:00<br>점심 12:00~13:00<br>주말·공휴일 휴무</p>
+      </div>
+      <div class="ft-bank">
+        <span>주문 안내</span>
+        <p>상품을 장바구니에 담아 주문서를 작성하면<br>문의 내용이 복사됩니다.<br>가격·재고·배송비는 문의 후 확정합니다.</p>
+      </div>
+    </div>
+    <p class="ft-copy">사진: Wikimedia Commons 실사 이미지 사용 (출처·라이선스는 CREDITS.md). 상품 사진은 실제 판매 상품과 다를 수 있는 참고 사진입니다.</p>
+  </div>
+</footer>
+
+<aside id="quick">
+  <a href="#/cart">장바구니<b id="quick-count">0</b></a>
+  <a href="#/board/qna">상품문의</a>
+  <a href="#/" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">맨위로</a>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

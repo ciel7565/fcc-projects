@@ -1,0 +1,241 @@
+/* 정선나물랜드 - 그누보드(영카트) basic 테마 구조 대응 스타일
+   head.php / shop/index.php / shop/list.php / shop/item.php / shop/cart.php / shop/orderform.php */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#333;background:#fff;font-size:14px;line-height:1.55}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+
+/* 상단 유틸 */
+.topbar{background:#f5f5f5;border-bottom:1px solid #e3e3e3;font-size:12px;color:#666}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:12px}
+.topbar-note{color:#8a5a1d}
+.util{display:flex;gap:0;margin-left:auto;white-space:nowrap}
+.util a{padding:6px 10px;border-left:1px solid #e3e3e3}
+.util b{color:#2f6b35}
+
+/* 헤더 */
+.hd-in{display:flex;align-items:center;gap:36px;padding:22px 16px 18px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo:hover{text-decoration:none}
+.logo-mark{background:#2f6b35;color:#fff;font-weight:800;font-size:20px;padding:9px 10px;border-radius:4px;letter-spacing:2px}
+.logo-text{font-size:30px;font-weight:800;color:#234d28;letter-spacing:-1px;line-height:1}
+.logo-text small{display:block;font-size:10px;letter-spacing:3px;color:#999;font-weight:600;margin-top:4px}
+.search{flex:1;max-width:480px;display:flex;border:2px solid #2f6b35;border-radius:3px;overflow:hidden}
+.search input{flex:1;border:0;padding:11px 14px;outline:none;min-width:0}
+.search button{border:0;background:#2f6b35;color:#fff;padding:0 24px;font-weight:700;cursor:pointer}
+.hd-cs{margin-left:auto;text-align:right;color:#666}
+.hd-cs span{display:block;font-size:12px}
+.hd-cs strong{display:block;font-size:19px;color:#234d28}
+.hd-cs small{color:#999}
+
+/* 카테고리 메뉴 (영카트 category) */
+#gnb{background:#2f6b35}
+.gnb-in{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+.gnb-in::-webkit-scrollbar{display:none}
+.gnb-in a{color:#fff;font-weight:700;padding:13px 20px;white-space:nowrap;font-size:15px}
+.gnb-in a:hover{background:#26572c;text-decoration:none}
+.gnb-all{background:#234d28}
+.gnb-sep{flex:1}
+#gnb .gnb-in a:nth-last-child(-n+3){font-weight:500;font-size:13px;color:#d8e8d8}
+
+/* 메인 배너 */
+#app{padding-bottom:70px;min-height:60vh}
+.main-banner{position:relative;margin-top:18px;border:1px solid #ddd}
+.main-banner img{width:100%;height:420px;object-fit:cover}
+.banner-txt{position:absolute;left:0;top:0;bottom:0;width:min(480px,88%);background:rgba(255,255,255,.93);padding:48px 42px;display:flex;flex-direction:column;justify-content:center}
+.banner-txt .kicker{color:#2f6b35;font-weight:800;letter-spacing:2px;font-size:13px}
+.banner-txt h1{font-size:38px;line-height:1.25;margin:12px 0;color:#222;letter-spacing:-1px}
+.banner-txt p{color:#555;margin:0 0 24px}
+.btn{display:inline-block;background:#2f6b35;color:#fff;border:1px solid #2f6b35;padding:12px 26px;font-weight:700;border-radius:3px;cursor:pointer;text-align:center}
+.btn:hover{background:#26572c;text-decoration:none}
+.btn.line{background:#fff;color:#2f6b35}
+.btn.line:hover{background:#eef4ee}
+.btn.gray{background:#666;border-color:#666}
+.btn.big{padding:15px 34px;font-size:16px}
+.banner-txt .btn{align-self:flex-start}
+
+/* 카테고리 바로가기 */
+.cat-shortcut{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #e3e3e3;border-top:0}
+.cat-shortcut a{padding:18px 10px;text-align:center;border-left:1px solid #eee;font-weight:700;color:#444}
+.cat-shortcut a:first-child{border-left:0}
+.cat-shortcut a:hover{background:#f4f8f4;color:#2f6b35;text-decoration:none}
+.cat-shortcut small{display:block;font-weight:400;color:#999;margin-top:3px}
+
+/* 상품 섹션 (영카트 display type) */
+.sec{margin-top:52px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid #333;padding-bottom:10px;margin-bottom:20px}
+.sec-head h2{font-size:24px;margin:0;letter-spacing:-.5px}
+.sec-head p{margin:0;color:#888}
+.sec-head a{margin-left:auto;color:#666;font-size:13px}
+.sct{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;list-style:none;margin:0;padding:0}
+.sct li{border:1px solid #e6e6e6;background:#fff}
+.sct .thumb{position:relative;overflow:hidden;background:#f2f2f2}
+.sct .thumb img{width:100%;height:210px;object-fit:cover;transition:transform .25s}
+.sct li:hover .thumb img{transform:scale(1.04)}
+.icon-hit,.icon-new,.icon-best{position:absolute;top:10px;left:10px;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
+.icon-hit{background:#c0392b}.icon-new{background:#2f6b35}.icon-best{background:#8a5a1d}
+.sct .info{padding:14px 14px 16px}
+.sct .cate{font-size:12px;color:#999}
+.sct .name{display:block;font-weight:700;font-size:15px;margin:3px 0 4px;color:#222}
+.sct .desc{color:#888;font-size:12.5px;height:38px;overflow:hidden;margin:0}
+.sct .price{margin-top:10px}
+.sct .price .won{font-size:19px;font-weight:800;color:#222}
+.sct .price .unit{color:#888;font-size:12px}
+.sct .price .strike{color:#aaa;text-decoration:line-through;font-size:13px;margin-right:6px}
+.sct .ship{font-size:12px;color:#2f6b35;margin-top:2px}
+
+/* 정선 이야기 배너 */
+.story{display:grid;grid-template-columns:1.2fr 1fr;border:1px solid #e3e3e3;margin-top:56px}
+.story img{width:100%;height:100%;min-height:300px;object-fit:cover}
+.story-txt{padding:40px 38px;background:#faf8f2}
+.story-txt h2{font-size:26px;margin:0 0 14px;letter-spacing:-.5px}
+.story-txt p{color:#555}
+.story-txt ul{padding-left:18px;color:#444}
+
+/* 게시판 미리보기 */
+.board-preview{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:52px}
+.board-preview h2{font-size:19px;border-bottom:2px solid #333;padding-bottom:9px;margin:0 0 6px;display:flex}
+.board-preview h2 a{margin-left:auto;font-size:12px;color:#888;font-weight:400}
+.board-preview ul{list-style:none;margin:0;padding:0}
+.board-preview li{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid #eee;color:#444}
+.board-preview li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-preview li time{color:#aaa;font-size:12px;flex:none}
+
+/* 목록 페이지 (shop/list.php) */
+.page-title{font-size:28px;margin:34px 0 6px;letter-spacing:-.5px}
+.breadcrumb{color:#999;font-size:12.5px;margin-top:16px}
+.list-tools{display:flex;align-items:center;gap:10px;border-top:2px solid #333;border-bottom:1px solid #e3e3e3;padding:12px 2px;margin:16px 0 22px;flex-wrap:wrap}
+.list-tools .total{color:#666}.list-tools .total b{color:#2f6b35}
+.list-tools .sort{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.list-tools .sort button{border:1px solid #ddd;background:#fff;padding:6px 12px;cursor:pointer;color:#555}
+.list-tools .sort button.on{background:#2f6b35;border-color:#2f6b35;color:#fff;font-weight:700}
+.empty{border:1px solid #e3e3e3;padding:70px 20px;text-align:center;color:#888}
+
+/* 상품 상세 (shop/item.php) */
+.item-view{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:24px}
+.item-img{border:1px solid #e3e3e3}
+.item-img img{width:100%;height:480px;object-fit:cover}
+.item-img figcaption{font-size:12px;color:#999;padding:9px 12px;border-top:1px solid #eee}
+.item-info h1{font-size:27px;margin:6px 0 8px;letter-spacing:-.5px}
+.item-info .cate{color:#2f6b35;font-weight:700;font-size:13px}
+.item-info .desc{color:#666}
+.item-table{width:100%;border-collapse:collapse;border-top:1px solid #ddd;margin:18px 0}
+.item-table th,.item-table td{padding:11px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.item-table th{width:130px;color:#777;font-weight:600;background:#fafafa}
+.item-price{font-size:28px;font-weight:800;color:#222}
+.item-price small{font-size:13px;color:#999;font-weight:400}
+.qty-box{display:inline-flex;border:1px solid #ccc}
+.qty-box button{width:34px;height:38px;border:0;background:#f5f5f5;cursor:pointer;font-size:16px}
+.qty-box input{width:52px;border:0;border-left:1px solid #e3e3e3;border-right:1px solid #e3e3e3;text-align:center}
+.item-btns{display:flex;gap:8px;margin-top:20px}
+.item-btns .btn{flex:1;padding:16px 10px;font-size:16px}
+.item-tabs{display:flex;border-bottom:2px solid #333;margin-top:56px}
+.item-tabs button{border:1px solid #ddd;border-bottom:0;background:#f7f7f7;padding:12px 26px;cursor:pointer;color:#666}
+.item-tabs button.on{background:#fff;color:#222;font-weight:800;border-color:#333}
+.tab-body{border:1px solid #e3e3e3;border-top:0;padding:30px;line-height:1.8;color:#444}
+.tab-body img{max-width:760px;width:100%;margin:0 auto 20px}
+.notice-box{background:#fdf6e9;border:1px solid #ecd9ae;padding:14px 18px;color:#7a5a1d;margin:16px 0}
+
+/* 장바구니/주문서 (shop/cart.php, shop/orderform.php) */
+.tbl{width:100%;border-collapse:collapse;border-top:2px solid #333;margin-top:16px}
+.tbl th{background:#f7f7f7;padding:12px 8px;border-bottom:1px solid #ddd;font-size:13px;color:#555}
+.tbl td{padding:14px 8px;border-bottom:1px solid #eee;vertical-align:middle}
+.tbl .prod{display:flex;gap:14px;align-items:center}
+.tbl .prod img{width:76px;height:60px;object-fit:cover;border:1px solid #e3e3e3}
+.tbl .prod b{display:block}
+.tbl .prod small{color:#999}
+.tbl input[type=number]{width:62px;padding:6px;border:1px solid #ccc;text-align:center}
+.del-btn{border:1px solid #ddd;background:#fff;padding:5px 10px;cursor:pointer;color:#666}
+.total-box{border:2px solid #333;margin-top:24px;padding:22px 26px;display:flex;gap:30px;align-items:center;flex-wrap:wrap;background:#fafafa}
+.total-box dl{margin:0}
+.total-box dt{color:#888;font-size:12.5px}
+.total-box dd{margin:2px 0 0;font-size:20px;font-weight:800}
+.total-box .grand{margin-left:auto;text-align:right}
+.total-box .grand dd{color:#c0392b;font-size:26px}
+.cart-btns{display:flex;gap:8px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.order-form{display:grid;grid-template-columns:1fr 360px;gap:34px;margin-top:20px;align-items:start}
+.form-sec{border:1px solid #e3e3e3;margin-bottom:20px}
+.form-sec h3{margin:0;background:#f7f7f7;border-bottom:1px solid #e3e3e3;padding:13px 18px;font-size:16px}
+.form-sec .body{padding:18px}
+.frow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.frow label{font-weight:700;color:#555}
+.frow input,.frow textarea,.frow select{border:1px solid #ccc;padding:10px 12px;width:100%;border-radius:2px}
+.order-side{border:2px solid #333;padding:22px;position:sticky;top:16px}
+.order-side h3{margin:0 0 14px}
+.order-side table{width:100%;border-collapse:collapse}
+.order-side td{padding:8px 0;border-bottom:1px solid #eee;color:#555}
+.order-side td:last-child{text-align:right;font-weight:700;color:#222}
+.order-side .btn{width:100%;margin-top:18px}
+
+/* 게시판 (bbs/board.php) */
+.board-tabs{display:flex;gap:6px;margin:18px 0 4px}
+.board-tabs a{border:1px solid #ddd;padding:9px 20px;font-weight:700;color:#666}
+.board-tabs a.on{background:#2f6b35;border-color:#2f6b35;color:#fff}
+.board-tabs a:hover{text-decoration:none}
+.board-view{border-top:2px solid #333;margin-top:16px}
+.board-view h2{font-size:21px;padding:18px 6px 8px;margin:0}
+.board-view .meta{color:#999;font-size:12.5px;padding:0 6px 16px;border-bottom:1px solid #e3e3e3}
+.board-view .content{padding:28px 6px;line-height:1.85;color:#444;border-bottom:1px solid #e3e3e3;white-space:pre-line}
+
+/* 로그인 안내 */
+.login-box{max-width:440px;margin:50px auto;border:1px solid #ddd;padding:38px 36px}
+.login-box h1{font-size:24px;margin:0 0 8px}
+.login-box p{color:#777}
+.login-box input{width:100%;border:1px solid #ccc;padding:12px;margin-bottom:10px}
+.login-box .btn{width:100%}
+
+/* 푸터 (tail.php) */
+#ft{border-top:1px solid #ddd;background:#fafafa;color:#777;font-size:13px}
+.ft-menu{display:flex;gap:0;border-bottom:1px solid #e6e6e6;flex-wrap:wrap}
+.ft-menu a{padding:13px 16px 13px 0;font-weight:700;color:#555}
+.ft-in{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:34px;padding:30px 0 10px}
+.ft-logo{font-size:19px;color:#234d28}
+.ft-cs span,.ft-bank span{display:block;font-weight:800;color:#444;margin-bottom:6px}
+.ft-cs strong{font-size:18px;color:#222}
+.ft-copy{border-top:1px solid #e6e6e6;padding:16px 0 26px;color:#aaa;font-size:12px}
+
+/* 퀵메뉴 */
+#quick{position:fixed;right:18px;top:300px;background:#fff;border:1px solid #ddd;width:82px;text-align:center;font-size:12px;z-index:30}
+#quick a{display:block;padding:11px 4px;border-top:1px solid #eee;color:#555}
+#quick a:first-child{border-top:0}
+#quick b{display:block;color:#2f6b35;font-size:15px}
+
+/* 반응형 */
+@media(max-width:1024px){
+  .sct{grid-template-columns:repeat(3,1fr)}
+  #quick{display:none}
+  .order-form{grid-template-columns:1fr}
+  .order-side{position:static}
+}
+@media(max-width:768px){
+  .topbar-note{display:none}
+  .util{margin:0 auto}
+  .hd-in{flex-wrap:wrap;gap:14px;padding:16px}
+  .logo-text{font-size:24px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .hd-cs{display:none}
+  .main-banner img{height:340px}
+  .banner-txt{width:100%;top:auto;height:62%;padding:26px 22px}
+  .banner-txt h1{font-size:27px}
+  .cat-shortcut{grid-template-columns:repeat(3,1fr)}
+  .cat-shortcut a{border-top:1px solid #eee}
+  .sct{grid-template-columns:repeat(2,1fr);gap:16px 10px}
+  .sct .thumb img{height:150px}
+  .story{grid-template-columns:1fr}
+  .story img{min-height:220px}
+  .board-preview{grid-template-columns:1fr}
+  .item-view{grid-template-columns:1fr;gap:24px}
+  .item-img img{height:300px}
+  .ft-in{grid-template-columns:1fr}
+  .tbl .hide-m{display:none}
+  .frow{grid-template-columns:1fr;gap:5px}
+}
+@media(max-width:420px){
+  .sct{grid-template-columns:1fr 1fr}
+  .sct .desc{display:none}
+  .gnb-in a{padding:12px 13px;font-size:14px}
+}
