@@ -1,6 +1,27 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
+    <!-- folder tab -->
+    <path android:fillColor="#FFB020" android:strokeColor="#181448" android:strokeWidth="3"
+        android:pathData="M24,42 L24,30 L42,30 L52,38 L84,38 L84,46 L24,46 Z"/>
+    <!-- folder body -->
+    <path android:fillColor="#FFC42D" android:strokeColor="#181448" android:strokeWidth="3.5"
+        android:pathData="M22,40 L86,40 Q90,40 90,44 L90,74 Q90,80 84,80 L24,80 Q18,80 18,74 L18,44 Q18,40 22,40 Z"/>
+    <!-- document lines -->
+    <path android:fillColor="#FFFFFF" android:pathData="M26,54 h16 v4 h-16 z M26,62 h16 v4 h-16 z"/>
+    <!-- zipper tape -->
+    <path android:fillColor="#23205C" android:pathData="M48,40 h12 v40 h-12 z"/>
+    <!-- zipper teeth -->
     <path android:fillColor="#FFFFFF"
-        android:pathData="M30,24 h48 v60 h-48 z M46,24 h16 v10 h-16 z M46,38 h16 v10 h-16 z M46,52 h16 v10 h-16 z M49,66 h10 v12 h-10 z"/>
+        android:pathData="M49.5,43 h4 v3.5 h-4 z M54.5,47.5 h4 v3.5 h-4 z M49.5,64 h4 v3.5 h-4 z M54.5,68.5 h4 v3.5 h-4 z M49.5,73 h4 v3.5 h-4 z"/>
+    <!-- slider -->
+    <path android:fillColor="#FF5436" android:strokeColor="#181448" android:strokeWidth="2.5"
+        android:pathData="M45,50 h18 q3,0 3,3 v6 q0,3 -3,3 h-18 q-3,0 -3,-3 v-6 q0,-3 3,-3 z"/>
+    <!-- pull tab -->
+    <path android:fillColor="#FF5436" android:strokeColor="#181448" android:strokeWidth="2.2"
+        android:pathData="M50,63 h8 q2.5,0 2.5,2.5 v5 q0,2.5 -2.5,2.5 h-8 q-2.5,0 -2.5,-2.5 v-5 q0,-2.5 2.5,-2.5 z"/>
+    <path android:fillColor="#FFDCC8" android:pathData="M52.5,66.5 h3 v4 h-3 z"/>
+    <!-- ZIP badge -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#181448" android:strokeWidth="2"
+        android:pathData="M66,70 h18 q4,0 4,4 q0,4 -4,4 h-18 q-4,0 -4,-4 q0,-4 4,-4 z"/>
 </vector>

@@ -32,8 +32,8 @@ echo "== APK sign =="
 zipalign -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 mkdir -p "$HOME/workspace/your_files" "$HOME/workspace/play-store-assets/aab"
 apksigner sign --ks "$KS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --ks-key-alias zipmoa \
-  --out "$HOME/workspace/your_files/zipmoa-1.1.0-code2.apk" "$OUT/aligned.apk"
-apksigner verify --print-certs "$HOME/workspace/your_files/zipmoa-1.1.0-code2.apk" | head -3
+  --out "$HOME/workspace/your_files/zipmoa-1.1.1-code3.apk" "$OUT/aligned.apk"
+apksigner verify --print-certs "$HOME/workspace/your_files/zipmoa-1.1.1-code3.apk" | head -3
 echo "== AAB =="
 rm -rf "$OUT/module" "$OUT/module-tmp"; mkdir -p "$OUT/module/manifest" "$OUT/module/dex"
 zipalign -f -p 4 "$OUT/base-proto.apk" "$OUT/aligned-proto.apk"
@@ -49,6 +49,6 @@ cat > "$OUT/BundleConfig.json" <<'EOF'
 EOF
 java -jar "$BT" build-bundle --modules="$OUT/base.zip" --output="$OUT/unsigned.aab" --config="$OUT/BundleConfig.json"
 jarsigner -keystore "$KS" -storepass "$PASS" -keypass "$PASS" -signedjar \
-  "$HOME/workspace/play-store-assets/aab/zipmoa-1.1.0-code2.aab" "$OUT/unsigned.aab" zipmoa >/dev/null
-java -jar "$BT" validate --bundle="$HOME/workspace/play-store-assets/aab/zipmoa-1.1.0-code2.aab" && echo "AAB validate OK"
-ls -lh "$HOME/workspace/your_files/zipmoa-1.1.0-code2.apk" "$HOME/workspace/play-store-assets/aab/zipmoa-1.1.0-code2.aab"
+  "$HOME/workspace/play-store-assets/aab/zipmoa-1.1.1-code3.aab" "$OUT/unsigned.aab" zipmoa >/dev/null
+java -jar "$BT" validate --bundle="$HOME/workspace/play-store-assets/aab/zipmoa-1.1.1-code3.aab" && echo "AAB validate OK"
+ls -lh "$HOME/workspace/your_files/zipmoa-1.1.1-code3.apk" "$HOME/workspace/play-store-assets/aab/zipmoa-1.1.1-code3.aab"
