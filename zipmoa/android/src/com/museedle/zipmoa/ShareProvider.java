@@ -16,10 +16,21 @@ public class ShareProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
 
     private File fileFor(Uri uri) {
-        String name = uri.getLastPathSegment();
-        if (name == null) name = "file";
-        name = name.replace("/", "_").replace("..", "_");
-        return new File(new File(getContext().getCacheDir(), "share"), name);
+        // share/<시각>/<파일명> 형태. 각 조각을 검사해 share 폴더 밖으로 못 나가게.
+        File dir = new File(getContext().getCacheDir(), "share");
+        File f = dir;
+        java.util.List<String> segments = uri.getPathSegments();
+        if (segments.isEmpty()) return new File(dir, "file");
+        for (String seg : segments) {
+            if (seg == null || seg.isEmpty() || ".".equals(seg) || "..".equals(seg))
+                return new File(dir, "file");
+            f = new File(f, seg.replace("/", "_").replace("\\", "_"));
+        }
+        try {
+            if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator))
+                return new File(dir, "file");
+        } catch (Exception ignored) {}
+        return f;
     }
 
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
@@ -38,7 +49,7 @@ public class ShareProvider extends ContentProvider {
     @Override public String getType(Uri uri) {
         String n = uri.getLastPathSegment();
         if (n == null) return "*/*";
-        n = n.toLowerCase();
+        n = n.toLowerCase(java.util.Locale.ROOT);
         if (n.endsWith(".png")) return "image/png";
         if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
         if (n.endsWith(".gif")) return "image/gif";

@@ -72,7 +72,7 @@ import java.security.MessageDigest;
 import android.content.ClipboardManager;
 
 /**
- * 집모아 ZIP 1.1.0 — 실사 질감 디자인 + 모션그래픽 + 비밀번호 ZIP 등 전부.
+ * 집모아 ZIP 1.2.1 — 실사 질감 디자인 + 모션그래픽 + 비밀번호 ZIP 등 전부.
  * SAF 기반, 한국어 UI.
  */
 public class MainActivity extends Activity {
@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
 
     SharedPreferences prefs;
     String archiveKind = "zip"; File extractDir;
+    int openGeneration;
     Spinner formatSpinner, backupSpinner;
     ListView favList, recentList;
     Uri splitSource; long splitSize; List<Uri> mergeParts = new ArrayList<>();
@@ -126,35 +127,41 @@ public class MainActivity extends Activity {
         fontScale = prefs.getFloat("fontScale", 1f);
         contrast = prefs.getBoolean("contrast", false);
         buildUi();
-        handleWidget(getIntent());
-        Intent in = getIntent();
-        if (in != null && Intent.ACTION_VIEW.equals(in.getAction()) && in.getData() != null)
+        handleIntent(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent in) {
+        super.onNewIntent(in); setIntent(in); handleIntent(in);
+    }
+
+    /** 위젯·파일 열기·공유받기. 이미 실행 중(singleTask)일 때도 처리한다. */
+    void handleIntent(Intent in) {
+        if (in == null) return;
+        String a = in.getStringExtra("widget_action");
+        if (a != null) {
+            in.removeExtra("widget_action"); // 재생성 때 피커가 다시 뜨지 않게
+            if ("make".equals(a)) pickFiles();
+            else if ("open".equals(a)) pickZip();
+            return;
+        }
+        if (Intent.ACTION_VIEW.equals(in.getAction()) && in.getData() != null)
             openZip(in.getData());
-        if (in != null && Intent.ACTION_SEND.equals(in.getAction())) {
+        else if (Intent.ACTION_SEND.equals(in.getAction())) {
             Uri u = in.getParcelableExtra(Intent.EXTRA_STREAM);
             if (u != null) addPicked(u, null);
-        }
-        if (in != null && Intent.ACTION_SEND_MULTIPLE.equals(in.getAction())) {
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(in.getAction())) {
             ArrayList<Uri> us = in.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (us != null) for (Uri u : us) addPicked(u, null);
         }
     }
-
-    @Override protected void onNewIntent(Intent in) {
-        super.onNewIntent(in); setIntent(in); handleWidget(in);
-    }
-    void handleWidget(Intent in) {
-        if (in == null) return;
-        String a = in.getStringExtra("widget_action");
-        if ("make".equals(a)) pickFiles();
-        else if ("open".equals(a)) pickZip();
-    }
-    void persist(Uri u) {
+    boolean persist(Uri u) {
         try { getContentResolver().takePersistableUriPermission(u,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); }
+                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            return true; }
         catch (Exception e) {
             try { getContentResolver().takePersistableUriPermission(u,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION); return true; }
+            catch (Exception ignored) { return false; }
         }
     }
     @Override protected void onDestroy() {
@@ -418,12 +425,23 @@ public class MainActivity extends Activity {
     }
 
     void buildUi() {
+        // 이전 화면 히어로 애니메이터 정리 (테마 바꿀 때마다 쌓여 CPU를 먹었다)
+        for (ValueAnimator a : animators) a.cancel();
+        animators.clear();
+        // 화면을 다시 그려도 입력 중이던 비밀번호·검색어·선택 유지
+        final String keepPw = passwordBox == null ? null : passwordBox.getText().toString();
+        final boolean keepUsePw = usePassword != null && usePassword.isChecked();
+        final String keepOpenPw = openPasswordBox == null ? null : openPasswordBox.getText().toString();
+        final String keepSearch = searchBox == null ? null : searchBox.getText().toString();
+        final int keepLevel = levelSpinner == null ? -1 : levelSpinner.getSelectedItemPosition();
+        final int keepFormat = formatSpinner == null ? -1 : formatSpinner.getSelectedItemPosition();
+        final int keepSort = sortSpinner == null ? -1 : sortSpinner.getSelectedItemPosition();
         bgTop = dark ? Color.parseColor("#14141E") : Color.parseColor("#E9E6FF");
         bgBottom = dark ? Color.parseColor("#0B2B30") : Color.parseColor("#D8F3F0");
         card = dark ? Color.parseColor("#1E1E28") : Color.WHITE;
         fg = dark ? Color.parseColor("#F4F3FF") : Color.parseColor("#1B1A26");
         sub = dark ? Color.parseColor("#A7A5C0") : Color.parseColor("#66637A");
-        int[] theme = THEMES[Math.min(prefs.getInt("theme", 0), THEMES.length - 1)];
+        int[] theme = THEMES[Math.max(0, Math.min(prefs.getInt("theme", 0), THEMES.length - 1))];
         accent = theme[0]; accent2 = theme[1];
         if (contrast) { fg = dark ? Color.WHITE : Color.BLACK;
             sub = dark ? Color.parseColor("#E8E8FF") : Color.parseColor("#222233"); }
@@ -521,14 +539,16 @@ public class MainActivity extends Activity {
         levelSpinner.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item,
                 new String[]{"⚡ 빠르게 (낮은 압축)", "⚖️ 보통", "🗜️ 최대 압축 (느림)", "📦 압축 없이 묶기만"}));
-        levelSpinner.setSelection(prefs.getInt("level", 1));
+        levelSpinner.setSelection(keepLevel >= 0 ? keepLevel
+                : Math.max(0, Math.min(3, prefs.getInt("level", 1))));
         make.addView(levelSpinner);
         make.addView(tv(t("형식", "Format"), 15, fg, true));
         formatSpinner = new Spinner(this);
         formatSpinner.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item,
                 new String[]{"ZIP", "TAR", "TAR.GZ", "GZ (파일 1개)"}));
-        formatSpinner.setSelection(prefs.getInt("format", 0));
+        formatSpinner.setSelection(keepFormat >= 0 ? keepFormat
+                : Math.max(0, Math.min(3, prefs.getInt("format", 0))));
         formatSpinner.setContentDescription(t("압축 형식 선택", "Choose archive format"));
         make.addView(formatSpinner);
         LinearLayout rowTools = new LinearLayout(this);
@@ -665,7 +685,10 @@ public class MainActivity extends Activity {
         recentList.setDivider(null);
         recentList.setOnItemClickListener((pp, v, pos, id) -> {
             String[] items = storedList("recents");
-            if (pos < items.length) openZip(Uri.parse(items[pos].split("\u0001")[1]));
+            if (pos < items.length) {
+                String[] parts = items[pos].split("\u0001");
+                if (parts.length >= 2) openZip(Uri.parse(parts[1]));
+            }
         });
         fav.addView(recentList);
 
@@ -677,10 +700,14 @@ public class MainActivity extends Activity {
                 android.R.layout.simple_spinner_dropdown_item,
                 new String[]{t("끔", "Off"), t("매일", "Daily"), t("매주", "Weekly")}));
         long curInterval = prefs.getLong("backup_interval", 0);
-        backupSpinner.setSelection(curInterval == 0 ? 0
-                : curInterval <= 24L * 3600 * 1000 ? 1 : 2);
+        final int initialBackupSel = curInterval == 0 ? 0
+                : curInterval <= 24L * 3600 * 1000 ? 1 : 2;
+        backupSpinner.setSelection(initialBackupSel);
         backupSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            boolean first = true;
             public void onItemSelected(android.widget.AdapterView<?> pp, View v, int pos, long id) {
+                // 처음 표시될 때 자동 호출되는 선택으로 예약을 밀지 않는다
+                if (first) { first = false; if (pos == initialBackupSel) return; }
                 applyBackupInterval();
             }
             public void onNothingSelected(android.widget.AdapterView<?> pp) {}
@@ -747,7 +774,7 @@ public class MainActivity extends Activity {
                 "Home widget: long-press home screen → Widgets → Zipmoa"),
                 12, sub, false));
 
-        TextView foot = tv("집모아 ZIP 1.2.0 · ZIP/TAR/GZ · 분할/병합 · 해시 · 자동 백업", 12, sub, false);
+        TextView foot = tv("집모아 ZIP 1.2.1 · ZIP/TAR/GZ · 분할/병합 · 해시 · 자동 백업", 12, sub, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(dp(18), dp(10), dp(18), 0);
         root.addView(foot);
@@ -756,6 +783,11 @@ public class MainActivity extends Activity {
         frame.addView(confetti, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(frame);
+        if (keepPw != null) passwordBox.setText(keepPw);
+        if (keepUsePw) usePassword.setChecked(true);
+        if (keepOpenPw != null) openPasswordBox.setText(keepOpenPw);
+        if (keepSort >= 0) sortSpinner.setSelection(keepSort);
+        if (keepSearch != null) searchBox.setText(keepSearch);
         refreshLists();
     }
 
@@ -859,7 +891,7 @@ public class MainActivity extends Activity {
         if (pickedList == null) return;
         List<String[]> rows = new ArrayList<>();
         long total = 0;
-        for (Picked p : picked) {
+        for (Picked p : new ArrayList<>(picked)) {
             rows.add(new String[]{iconFor(p.name), p.entryName, fmtSize(p.size)});
             if (p.size > 0) total += p.size;
         }
@@ -893,6 +925,7 @@ public class MainActivity extends Activity {
     }
 
     void addStored(String key, String name, Uri uri, int max) {
+        name = name.replace("\n", " ").replace("\u0001", " ");
         StringBuilder sb = new StringBuilder(name + "\u0001" + uri);
         int n = 1;
         for (String item : storedList(key)) {
@@ -907,6 +940,7 @@ public class MainActivity extends Activity {
         String[] items = storedList("favorites");
         if (pos >= items.length) return;
         String[] parts = items[pos].split("\u0001");
+        if (parts.length < 2) return;
         Uri uri = Uri.parse(parts[1]);
         new AlertDialog.Builder(this).setTitle("⭐ " + parts[0])
                 .setItems(new String[]{t("📁 파일 전부 담기", "Add all files"),
@@ -934,19 +968,27 @@ public class MainActivity extends Activity {
         long last = prefs.getLong("backup_last", 0);
         String lastS = last == 0 ? t("없음", "none")
                 : new SimpleDateFormat("MM-dd HH:mm", Locale.KOREA).format(new Date(last));
+        long next = prefs.getLong("backup_next", 0);
+        String nextS = prefs.getLong("backup_interval", 0) <= 0 || next <= 0
+                ? t("없음", "none")
+                : new SimpleDateFormat("MM-dd HH:mm", Locale.KOREA).format(new Date(next));
+        String err = prefs.getString("backup_last_error", "");
         return t("원본: ", "Source: ") + src + "\n" + t("저장 폴더: ", "Folder: ") + dst
-                + "\n" + t("마지막 백업: ", "Last backup: ") + lastS;
+                + "\n" + t("마지막 백업: ", "Last backup: ") + lastS
+                + "\n" + t("다음 예약: ", "Next: ") + nextS
+                + (err.isEmpty() ? "" : "\n⚠️ " + t("마지막 예약 백업 실패: ", "Last scheduled backup failed: ") + err);
     }
 
     void applyBackupInterval() {
         int sel = backupSpinner == null ? 0 : backupSpinner.getSelectedItemPosition();
         long interval = sel == 1 ? 24L * 3600 * 1000 : sel == 2 ? 7L * 24 * 3600 * 1000 : 0;
+        boolean changed = prefs.getLong("backup_interval", 0) != interval;
         prefs.edit().putLong("backup_interval", interval).apply();
-        BackupReceiver.schedule(this);
+        BackupReceiver.schedule(this, changed);
     }
 
     void backupNow() {
-        applyBackupInterval();
+        BackupReceiver.schedule(this); // 기존 예약 시각 유지
         busy(true); status(t("백업 중…", "Backing up…"));
         new Thread(() -> {
             try {
@@ -987,18 +1029,32 @@ public class MainActivity extends Activity {
     String hashOf(Uri uri, String algo) throws Exception {
         MessageDigest md = MessageDigest.getInstance(algo);
         try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new Exception("파일을 열 수 없어요");
             byte[] buf = new byte[65536]; int r;
-            while ((r = in.read(buf)) > 0) md.update(buf, 0, r);
+            while ((r = in.read(buf)) != -1) md.update(buf, 0, r);
         }
         return hex(md.digest());
+    }
+
+    /** SHA-256·MD5를 한 번만 읽어 동시에 계산 (파일이 중간에 바뀌어도 한 쌍으로 맞음) */
+    String[] hashBoth(Uri uri) throws Exception {
+        MessageDigest sha = MessageDigest.getInstance("SHA-256");
+        MessageDigest md5 = MessageDigest.getInstance("MD5");
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new Exception("파일을 열 수 없어요");
+            byte[] buf = new byte[65536]; int r;
+            while ((r = in.read(buf)) != -1) { sha.update(buf, 0, r); md5.update(buf, 0, r); }
+        }
+        return new String[]{hex(sha.digest()), hex(md5.digest())};
     }
 
     void showHash(Uri uri) {
         busy(true); status(t("해시 계산 중…", "Hashing…"));
         new Thread(() -> {
             try {
-                String sha = hashOf(uri, "SHA-256");
-                String md5 = hashOf(uri, "MD5");
+                String[] both = hashBoth(uri);
+                String sha = both[0];
+                String md5 = both[1];
                 String[] ns = nameSize(uri);
                 String text = ns[0] + "\n" + fmtSize(Long.parseLong(ns[1]))
                         + "\n\nSHA-256\n" + sha + "\n\nMD5\n" + md5;
@@ -1022,10 +1078,11 @@ public class MainActivity extends Activity {
         if (picked.isEmpty()) { toast(t("먼저 파일을 골라 주세요", "Pick files first")); return; }
         busy(true); status(t("용량 예측 중…", "Estimating…"));
         final int level = levelValue();
+        final List<Picked> snapshot = new ArrayList<>(picked);
         new Thread(() -> {
             try {
                 long total = 0, sampleIn = 0, sampleOut = 0;
-                for (Picked pk : picked) {
+                for (Picked pk : snapshot) {
                     if (pk.size > 0) total += pk.size;
                     byte[] data;
                     try (InputStream in = getContentResolver().openInputStream(pk.uri)) {
@@ -1035,15 +1092,25 @@ public class MainActivity extends Activity {
                             bos.write(buf, 0, Math.min(r, 262144 - bos.size()));
                         data = bos.toByteArray();
                     }
+                    if (pk.size < 0) total += data.length; // 크기 모르면 표본만큼만 (최소치)
                     if (data.length == 0) continue;
+                    if (level == Deflater.NO_COMPRESSION) {
+                        sampleIn += data.length; sampleOut += data.length; continue;
+                    }
                     java.util.zip.Deflater d = new java.util.zip.Deflater(level, true);
                     d.setInput(data); d.finish();
                     byte[] out = new byte[data.length + 1024];
-                    int n = d.deflate(out); d.end();
+                    int n = 0;
+                    while (!d.finished()) {
+                        int m = d.deflate(out);
+                        if (m == 0 && !d.finished()) break;
+                        n += m;
+                    }
+                    d.end();
                     sampleIn += data.length; sampleOut += n;
                 }
                 double ratio = sampleIn > 0 ? (double) sampleOut / sampleIn : 1;
-                long est = (long) (total * ratio) + picked.size() * 200L;
+                long est = (long) (total * ratio) + snapshot.size() * 200L;
                 String msg = t("원래 합계 ", "Original ") + fmtSize(total)
                         + "\n" + t("예상 압축 크기 약 ", "Estimated archive size ~") + fmtSize(est)
                         + " (" + Math.round(ratio * 100) + "%)"
@@ -1064,8 +1131,13 @@ public class MainActivity extends Activity {
         busy(true); status(t("중복 찾는 중…", "Finding duplicates…"));
         new Thread(() -> {
             try {
+                List<Picked> snapshot = new ArrayList<>(picked);
+                Map<Long, Integer> sizeCount = new HashMap<>();
+                for (Picked pk : snapshot)
+                    sizeCount.put(pk.size, sizeCount.getOrDefault(pk.size, 0) + 1);
                 Map<String, List<String>> byHash = new HashMap<>();
-                for (Picked pk : picked) {
+                for (Picked pk : snapshot) {
+                    if (pk.size >= 0 && sizeCount.get(pk.size) < 2) continue; // 크기 다르면 중복 아님
                     String key = pk.size + ":" + hashOf(pk.uri, "SHA-256");
                     List<String> l = byHash.get(key);
                     if (l == null) { l = new ArrayList<>(); byHash.put(key, l); }
@@ -1092,6 +1164,38 @@ public class MainActivity extends Activity {
 
     void findDuplicatesArchive() {
         if (entries.isEmpty()) { toast(t("먼저 압축파일을 열어 주세요", "Open an archive first")); return; }
+        // TAR/GZ 항목은 CRC가 0이라 크기+CRC로 보면 같은 크기 파일이 전부 중복으로 나왔다.
+        // ZIP이 아니면 풀어 둔 파일 내용을 해시해 비교한다.
+        if (!"zip".equals(archiveKind)) {
+            busy(true); status(t("중복 찾는 중…", "Finding duplicates…"));
+            final List<EncryptedZip.EntryInfo> snapshot = new ArrayList<>(entries);
+            final File dir = extractDir;
+            new Thread(() -> {
+                try {
+                    Map<String, List<String>> byKey = new HashMap<>();
+                    Map<Long, Integer> sizeCount = new HashMap<>();
+                    for (EncryptedZip.EntryInfo e : snapshot)
+                        if (!e.directory) sizeCount.put(e.size, sizeCount.getOrDefault(e.size, 0) + 1);
+                    for (EncryptedZip.EntryInfo e : snapshot) {
+                        if (e.directory || sizeCount.get(e.size) < 2) continue;
+                        MessageDigest md = MessageDigest.getInstance("SHA-256");
+                        File f = new File(dir, String.valueOf(e.localOffset));
+                        try (InputStream in = new java.io.FileInputStream(f)) {
+                            byte[] buf = new byte[65536]; int r;
+                            while ((r = in.read(buf)) != -1) md.update(buf, 0, r);
+                        }
+                        String key = e.size + ":" + hex(md.digest());
+                        List<String> l = byKey.get(key);
+                        if (l == null) { l = new ArrayList<>(); byKey.put(key, l); }
+                        l.add(e.name + " (" + fmtSize(e.size) + ")");
+                    }
+                    showDuplicateGroups(byKey, "SHA-256");
+                } catch (Exception ex) {
+                    status(t("중복 찾기 실패: ", "Failed: ") + ex.getMessage());
+                } finally { busy(false); }
+            }).start();
+            return;
+        }
         Map<String, List<String>> byKey = new HashMap<>();
         for (EncryptedZip.EntryInfo e : entries) {
             if (e.directory) continue;
@@ -1100,16 +1204,23 @@ public class MainActivity extends Activity {
             if (l == null) { l = new ArrayList<>(); byKey.put(key, l); }
             l.add(e.name + " (" + fmtSize(e.size) + ")");
         }
+        showDuplicateGroups(byKey, t("크기+CRC", "size+CRC"));
+    }
+
+    void showDuplicateGroups(Map<String, List<String>> byKey, String basis) {
         StringBuilder sb = new StringBuilder();
         int groups = 0;
         for (List<String> l : byKey.values()) if (l.size() > 1) {
             groups++;
             sb.append("👯 ").append(String.join("\n   = ", l)).append("\n\n");
         }
-        new AlertDialog.Builder(this).setTitle("👯 " + t("압축파일 속 중복", "Duplicates in archive"))
-                .setMessage(groups == 0 ? t("중복 파일이 없어요 🎉", "No duplicates 🎉")
-                        : t("중복 ", "Duplicate groups: ") + groups + t("묶음 (크기+CRC 기준)\n\n", " (size+CRC)\n\n") + sb)
-                .setPositiveButton(t("확인", "OK"), null).show();
+        final int g = groups;
+        final String msg = g == 0 ? t("중복 파일이 없어요 🎉", "No duplicates 🎉")
+                : t("중복 ", "Duplicate groups: ") + g + " (" + basis + ")\n\n" + sb;
+        runOnUiThread(() -> new AlertDialog.Builder(this)
+                .setTitle("👯 " + t("압축파일 속 중복", "Duplicates in archive"))
+                .setMessage(msg)
+                .setPositiveButton(t("확인", "OK"), null).show());
     }
 
     void chooseSplitSize(Uri uri) {
@@ -1126,61 +1237,124 @@ public class MainActivity extends Activity {
     }
 
     void splitFile(Uri treeUri) {
+        if (splitSource == null || splitSize <= 0) {
+            toast(t("먼저 분할할 파일을 골라 주세요", "Pick a file to split first")); return;
+        }
         busy(true); status(t("분할 중…", "Splitting…"));
+        final Uri source = splitSource;
+        final long partSize = splitSize;
         new Thread(() -> {
+            List<Uri> created = new ArrayList<>();
             try {
-                String name = nameSize(splitSource)[0];
+                String name = nameSize(source)[0];
                 String treeId = DocumentsContract.getTreeDocumentId(treeUri);
                 Uri treeDoc = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeId);
                 int part = 1; long inPart = 0; OutputStream os = null;
-                try (InputStream in = getContentResolver().openInputStream(splitSource)) {
+                try (InputStream in = getContentResolver().openInputStream(source)) {
+                    if (in == null) throw new Exception("파일을 열 수 없어요");
                     byte[] buf = new byte[65536]; int r;
-                    while ((r = in.read(buf)) > 0) {
+                    while ((r = in.read(buf)) != -1) {
                         int off = 0;
                         while (off < r) {
                             if (os == null) {
                                 String pn = name + String.format(".%03d", part);
                                 Uri doc = DocumentsContract.createDocument(
                                         getContentResolver(), treeDoc, "application/octet-stream", pn);
+                                if (doc == null) throw new Exception("조각 파일을 만들 수 없어요: " + pn);
+                                created.add(doc);
                                 os = getContentResolver().openOutputStream(doc);
+                                if (os == null) throw new Exception("조각 파일을 열 수 없어요: " + pn);
                                 status("✂️ " + pn);
                                 inPart = 0;
                             }
-                            int w = (int) Math.min(r - off, splitSize - inPart);
+                            int w = (int) Math.min(r - off, partSize - inPart);
                             os.write(buf, off, w);
                             off += w; inPart += w;
-                            if (inPart >= splitSize) { os.close(); os = null; part++; }
+                            if (inPart >= partSize) { os.close(); os = null; part++; }
                         }
                     }
                 } finally { if (os != null) os.close(); }
-                status("🎉 " + t("분할 완료: 조각 ", "Split done: ") + part + t("개", " parts"));
-                addHistory("파일 분할 · " + name + " · " + part + "조각");
+                if (created.isEmpty()) {
+                    // 빈 파일: .001 조각 하나를 만들어 병합으로 되돌릴 수 있게
+                    Uri doc = DocumentsContract.createDocument(getContentResolver(), treeDoc,
+                            "application/octet-stream", name + ".001");
+                    if (doc == null) throw new Exception("조각 파일을 만들 수 없어요");
+                    created.add(doc);
+                    OutputStream empty = getContentResolver().openOutputStream(doc);
+                    if (empty != null) empty.close();
+                }
+                // 정확히 나눠떨어지면 part가 실제 조각 수보다 1 크다. 만든 개수로 보고.
+                status("🎉 " + t("분할 완료: 조각 ", "Split done: ") + created.size() + t("개", " parts"));
+                addHistory("파일 분할 · " + name + " · " + created.size() + "조각");
                 celebrate();
             } catch (Exception e) {
+                for (Uri doc : created) {
+                    try { DocumentsContract.deleteDocument(getContentResolver(), doc); }
+                    catch (Exception ignored) {}
+                }
                 status(t("분할 실패: ", "Split failed: ") + e.getMessage());
             } finally { busy(false); }
         }).start();
     }
 
+    /** "이름.001" -> {이름, 1}. 조각 번호가 없으면 null. */
+    static Object[] partInfo(String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) return null;
+        String tail = name.substring(dot + 1);
+        for (int i = 0; i < tail.length(); i++)
+            if (!Character.isDigit(tail.charAt(i))) return null;
+        try { return new Object[]{name.substring(0, dot), Integer.parseInt(tail)}; }
+        catch (NumberFormatException e) { return null; }
+    }
+
     void mergeFiles(Uri out) {
         busy(true); status(t("병합 중…", "Merging…"));
+        final List<Uri> parts = new ArrayList<>(mergeParts);
         new Thread(() -> {
-            try (OutputStream os = getContentResolver().openOutputStream(out)) {
-                List<Uri> sorted = new ArrayList<>(mergeParts);
-                Collections.sort(sorted, (a, b) ->
-                        nameSize(a)[0].compareToIgnoreCase(nameSize(b)[0]));
-                byte[] buf = new byte[65536];
-                for (int i = 0; i < sorted.size(); i++) {
-                    status("🧩 " + nameSize(sorted.get(i))[0]);
-                    try (InputStream in = getContentResolver().openInputStream(sorted.get(i))) {
-                        int r; while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
-                    }
-                    setPercent((i + 1) * 100 / sorted.size());
+            try {
+                // 이름순 정렬은 .1000·.2 같은 번호에서 어긋난다. 끝 번호로 정렬·검증.
+                List<Object[]> infos = new ArrayList<>();
+                for (Uri u : parts) {
+                    String nm = nameSize(u)[0];
+                    Object[] info = partInfo(nm);
+                    if (info == null)
+                        throw new Exception(t("조각 번호(.001 등)가 없는 파일이 섞였어요: ",
+                                "Not a split part: ") + nm);
+                    infos.add(new Object[]{u, info[0], info[1], nm});
                 }
-                status("🎉 " + t("병합 완료: 조각 ", "Merge done: ") + sorted.size() + t("개", " parts"));
-                addHistory("분할 병합 · " + sorted.size() + "조각");
+                Collections.sort(infos, (a, b) ->
+                        Integer.compare((Integer) a[2], (Integer) b[2]));
+                String base = (String) infos.get(0)[1];
+                for (int i = 0; i < infos.size(); i++) {
+                    if (!base.equalsIgnoreCase((String) infos.get(i)[1]))
+                        throw new Exception(t("다른 파일의 조각이 섞였어요: ",
+                                "Parts from different files: ") + infos.get(i)[3]);
+                    int num = (Integer) infos.get(i)[2];
+                    if (num != i + 1)
+                        throw new Exception(t("조각이 빠졌거나 겹쳤어요. ", "Missing or duplicate part. ")
+                                + (i + 1) + t("번이 필요해요 (고른 것: ", " needed (got: ")
+                                + infos.get(i)[3] + ")");
+                }
+                try (OutputStream os = getContentResolver().openOutputStream(out)) {
+                    if (os == null) throw new Exception("병합 파일을 열 수 없어요");
+                    byte[] buf = new byte[65536];
+                    for (int i = 0; i < infos.size(); i++) {
+                        status("🧩 " + infos.get(i)[3]);
+                        try (InputStream in = getContentResolver()
+                                .openInputStream((Uri) infos.get(i)[0])) {
+                            if (in == null) throw new Exception("조각을 열 수 없어요: " + infos.get(i)[3]);
+                            int r; while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                        }
+                        setPercent((i + 1) * 100 / infos.size());
+                    }
+                }
+                status("🎉 " + t("병합 완료: 조각 ", "Merge done: ") + infos.size() + t("개", " parts"));
+                addHistory("분할 병합 · " + infos.size() + "조각");
                 celebrate();
             } catch (Exception e) {
+                try { DocumentsContract.deleteDocument(getContentResolver(), out); }
+                catch (Exception ignored) {}
                 status(t("병합 실패: ", "Merge failed: ") + e.getMessage());
             } finally { busy(false); }
         }).start();
@@ -1211,8 +1385,10 @@ public class MainActivity extends Activity {
             if (e.directory) continue;
             files++; totalSize += Math.max(0, e.size); totalComp += Math.max(0, e.compressedSize);
             String ext = "기타";
-            int dot = e.name.lastIndexOf('.');
-            if (dot > 0) ext = e.name.substring(dot + 1).toLowerCase(Locale.ROOT);
+            String baseName = e.name.substring(e.name.lastIndexOf('/') + 1);
+            int dot = baseName.lastIndexOf('.');
+            if (dot > 0 && dot < baseName.length() - 1)
+                ext = baseName.substring(dot + 1).toLowerCase(Locale.ROOT);
             byExt.put(ext, byExt.getOrDefault(ext, 0L) + Math.max(0, e.size));
         }
         zipInfo.setText(zipUri == null ? "고른 ZIP 없음"
@@ -1221,7 +1397,8 @@ public class MainActivity extends Activity {
         if (zipUri != null && files > 0) {
             int ratio = totalSize > 0 ? (int) (100 - totalComp * 100 / totalSize) : 0;
             statsView.setText("📊 파일 " + files + "개 · 원래 " + fmtSize(totalSize)
-                    + " → 압축 " + fmtSize(totalComp) + " (" + ratio + "% 절약)");
+                    + " → 압축 " + fmtSize(totalComp)
+                    + (ratio >= 0 ? " (" + ratio + "% 절약)" : " (" + (-ratio) + "% 커짐)"));
             List<Map.Entry<String, Long>> sorted = new ArrayList<>(byExt.entrySet());
             Collections.sort(sorted, (a, b) -> Long.compare(b.getValue(), a.getValue()));
             List<String> labels = new ArrayList<>(); List<Long> values = new ArrayList<>();
@@ -1268,14 +1445,14 @@ public class MainActivity extends Activity {
     void addFolder(Uri treeUri) {
         busy(true); status("폴더 읽는 중…");
         new Thread(() -> {
-            int before = picked.size();
             try {
                 String rootId = DocumentsContract.getTreeDocumentId(treeUri);
                 Uri rootDoc = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId);
                 String rootName = docName(rootDoc);
-                walkTree(treeUri, rootId, rootName);
-                status("폴더에서 " + (picked.size() - before) + "개 파일을 담았어요");
-                runOnUiThread(this::refreshLists);
+                List<Picked> found = new ArrayList<>();
+                walkTree(treeUri, rootId, rootName, found);
+                runOnUiThread(() -> { picked.addAll(found); refreshLists(); });
+                status("폴더에서 " + found.size() + "개 항목을 담았어요");
             } catch (Exception e) {
                 status("폴더 읽기 실패: " + e.getMessage());
             } finally { busy(false); }
@@ -1290,27 +1467,38 @@ public class MainActivity extends Activity {
         return "폴더";
     }
 
-    void walkTree(Uri treeUri, String parentId, String prefix) {
+    /** @return 이 폴더 아래에서 담은 항목 수 (빈 폴더 보존 판단용) */
+    int walkTree(Uri treeUri, String parentId, String prefix, List<Picked> out) {
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId);
+        int added = 0;
         try (Cursor c = getContentResolver().query(children, new String[]{
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
                 DocumentsContract.Document.COLUMN_SIZE}, null, null, null)) {
-            if (c == null) return;
+            if (c == null) return 0;
             while (c.moveToNext()) {
                 String id = c.getString(0), name = c.getString(1), mime = c.getString(2);
+                if (name == null || name.isEmpty()) continue;
                 long size = c.isNull(3) ? -1 : c.getLong(3);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    walkTree(treeUri, id, prefix + "/" + name);
+                    int sub = walkTree(treeUri, id, prefix + "/" + name, out);
+                    if (sub == 0) {
+                        // 빈 폴더도 압축에 남긴다
+                        Picked p = new Picked();
+                        p.uri = null; p.name = name;
+                        p.entryName = prefix + "/" + name + "/"; p.size = 0;
+                        out.add(p); added++;
+                    } else added += sub;
                 } else {
                     Picked p = new Picked();
                     p.uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, id);
                     p.name = name; p.entryName = prefix + "/" + name; p.size = size;
-                    picked.add(p);
+                    out.add(p); added++;
                 }
             }
         } catch (Exception ignored) {}
+        return added;
     }
 
     void createZip() {
@@ -1321,14 +1509,19 @@ public class MainActivity extends Activity {
         prefs.edit().putInt("level", levelSpinner.getSelectedItemPosition())
                 .putInt("format", formatSpinner.getSelectedItemPosition()).apply();
         int fmt = formatSpinner.getSelectedItemPosition();
-        if (fmt == 3 && picked.size() != 1) {
+        if (fmt == 3 && (picked.size() != 1 || picked.get(0).uri == null)) {
             toast(t("GZ는 파일 1개만 압축해요", "GZ compresses a single file")); return;
         }
         if (fmt != 0 && usePassword.isChecked()) {
             toast(t("비밀번호는 ZIP 형식에서만 걸 수 있어요", "Password works with ZIP only")); return;
         }
-        String base = picked.size() == 1
-                ? picked.get(0).name.replaceFirst("\\.[^.]+$", "") : "모음";
+        String base = "모음";
+        if (picked.size() == 1) {
+            String nm = picked.get(0).name;
+            int dot = nm.lastIndexOf('.');
+            base = dot > 0 ? nm.substring(0, dot) : nm; // ".hidden" 같은 이름 보존
+            if (base.isEmpty()) base = "모음";
+        }
         String[] exts = {".zip", ".tar", ".tar.gz", ".gz"};
         String[] mimes = {"application/zip", "application/x-tar", "application/gzip", "application/gzip"};
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -1351,73 +1544,122 @@ public class MainActivity extends Activity {
         try (InputStream in = getContentResolver().openInputStream(uri);
              ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
             byte[] buf = new byte[65536]; int r;
-            while ((r = in.read(buf)) > 0) bos.write(buf, 0, r);
+            while ((r = in.read(buf)) != -1) bos.write(buf, 0, r);
             return bos.toByteArray();
         }
     }
 
     void writeZip(Uri out) {
         busy(true); status("ZIP 만드는 중…");
+        // 스레드에서 뷰·목록을 읽지 않는다 (만드는 동안 목록을 바꿔도 안전)
         final boolean withPw = usePassword.isChecked();
         final String pw = passwordBox.getText().toString();
+        final int fmt = formatSpinner.getSelectedItemPosition();
+        final int level = levelValue();
+        final List<Picked> snapshot = new ArrayList<>(picked);
         new Thread(() -> {
             try {
                 Set<String> used = new HashSet<>();
                 List<String> names = new ArrayList<>();
-                for (Picked p : picked) {
+                for (Picked p : snapshot) {
                     String name = p.entryName, entryName = name; int n = 2;
                     while (!used.add(entryName)) {
+                        int slash = name.lastIndexOf('/');
                         int dot = name.lastIndexOf('.');
-                        entryName = dot > 0 ? name.substring(0, dot) + " (" + n++ + ")" + name.substring(dot)
-                                : name + " (" + n++ + ")";
+                        // 점이 폴더 이름에 있으면 파일명 뒤에 (2)를 붙인다
+                        entryName = dot > slash + 1
+                                ? name.substring(0, dot) + " (" + n++ + ")" + name.substring(dot)
+                                : name.endsWith("/")
+                                    ? name.substring(0, name.length() - 1) + " (" + n++ + ")/"
+                                    : name + " (" + n++ + ")";
                     }
                     names.add(entryName);
                 }
-                int fmt = formatSpinner.getSelectedItemPosition();
                 try (OutputStream os = getContentResolver().openOutputStream(out)) {
+                    if (os == null) throw new Exception("저장 파일을 열 수 없어요");
                     if (fmt == 1 || fmt == 2) {
                         OutputStream tos = fmt == 2 ? ArchiveFormats.gzipOut(os) : os;
-                        for (int i = 0; i < picked.size(); i++) {
-                            status("넣는 중: " + picked.get(i).name);
-                            long sz = picked.get(i).size;
-                            if (sz < 0) sz = readAll(picked.get(i).uri).length;
-                            try (InputStream in = getContentResolver()
-                                    .openInputStream(picked.get(i).uri)) {
-                                ArchiveFormats.writeTarEntry(tos, names.get(i), sz, in);
+                        for (int i = 0; i < snapshot.size(); i++) {
+                            Picked pk = snapshot.get(i);
+                            status("넣는 중: " + pk.name);
+                            if (pk.uri == null) {
+                                ArchiveFormats.writeTarDir(tos, names.get(i));
+                            } else if (pk.size >= 0) {
+                                try (InputStream in = getContentResolver().openInputStream(pk.uri)) {
+                                    if (in == null) throw new Exception("파일을 열 수 없어요: " + pk.name);
+                                    ArchiveFormats.writeTarEntry(tos, names.get(i), pk.size, in);
+                                }
+                            } else {
+                                // 크기를 모르면 임시 파일로 먼저 받아 정확한 크기로 기록
+                                File spool = File.createTempFile("tar-spool", ".bin", getCacheDir());
+                                try {
+                                    long sz = 0;
+                                    try (InputStream in = getContentResolver().openInputStream(pk.uri);
+                                         OutputStream so = new FileOutputStream(spool)) {
+                                        if (in == null) throw new Exception("파일을 열 수 없어요: " + pk.name);
+                                        byte[] buf = new byte[65536]; int r;
+                                        while ((r = in.read(buf)) != -1) { so.write(buf, 0, r); sz += r; }
+                                    }
+                                    try (InputStream in = new java.io.FileInputStream(spool)) {
+                                        ArchiveFormats.writeTarEntry(tos, names.get(i), sz, in);
+                                    }
+                                } finally { spool.delete(); }
                             }
-                            setPercent((i + 1) * 100 / picked.size());
+                            setPercent((i + 1) * 100 / snapshot.size());
                         }
                         ArchiveFormats.finishTar(tos);
                         if (fmt == 2) tos.close();
                     } else if (fmt == 3) {
                         OutputStream gos = ArchiveFormats.gzipOut(os);
                         try (InputStream in = getContentResolver()
-                                .openInputStream(picked.get(0).uri)) {
+                                .openInputStream(snapshot.get(0).uri)) {
+                            if (in == null) throw new Exception("파일을 열 수 없어요");
                             byte[] buf = new byte[65536]; int r;
-                            while ((r = in.read(buf)) > 0) gos.write(buf, 0, r);
+                            while ((r = in.read(buf)) != -1) gos.write(buf, 0, r);
                         }
                         gos.close();
                         setPercent(100);
                     } else if (withPw) {
-                        EncryptedZip.Writer w = new EncryptedZip.Writer(os, pw, levelValue());
-                        for (int i = 0; i < picked.size(); i++) {
-                            status("🔒 넣는 중: " + picked.get(i).name);
-                            w.add(names.get(i), readAll(picked.get(i).uri));
-                            setPercent((i + 1) * 100 / picked.size());
+                        EncryptedZip.Writer w = new EncryptedZip.Writer(os, pw, level);
+                        for (int i = 0; i < snapshot.size(); i++) {
+                            Picked pk = snapshot.get(i);
+                            status("🔒 넣는 중: " + pk.name);
+                            if (pk.uri == null) {
+                                w.addStream(names.get(i), 0, 0,
+                                        new java.io.ByteArrayInputStream(new byte[0]));
+                            } else {
+                                // CRC·크기를 먼저 세고 스트리밍 암호화 (큰 파일도 메모리 안 씀)
+                                java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+                                long sz = 0;
+                                try (InputStream in = getContentResolver().openInputStream(pk.uri)) {
+                                    if (in == null) throw new Exception("파일을 열 수 없어요: " + pk.name);
+                                    byte[] buf = new byte[65536]; int r;
+                                    while ((r = in.read(buf)) != -1) { crc.update(buf, 0, r); sz += r; }
+                                }
+                                try (InputStream in = getContentResolver().openInputStream(pk.uri)) {
+                                    if (in == null) throw new Exception("파일을 열 수 없어요: " + pk.name);
+                                    w.addStream(names.get(i), sz, crc.getValue(), in);
+                                }
+                            }
+                            setPercent((i + 1) * 100 / snapshot.size());
                         }
                         w.finish();
                     } else {
                         try (ZipOutputStream zos = new ZipOutputStream(os)) {
-                            zos.setLevel(levelValue());
+                            zos.setLevel(level);
                             byte[] buf = new byte[65536];
-                            for (int i = 0; i < picked.size(); i++) {
-                                status("넣는 중: " + picked.get(i).name);
+                            for (int i = 0; i < snapshot.size(); i++) {
+                                Picked pk = snapshot.get(i);
+                                status("넣는 중: " + pk.name);
                                 zos.putNextEntry(new ZipEntry(names.get(i)));
-                                try (InputStream in = getContentResolver().openInputStream(picked.get(i).uri)) {
-                                    int r; while ((r = in.read(buf)) > 0) zos.write(buf, 0, r);
+                                if (pk.uri != null) {
+                                    try (InputStream in = getContentResolver().openInputStream(pk.uri)) {
+                                        if (in == null) throw new Exception("파일을 열 수 없어요: " + pk.name);
+                                        int r; while ((r = in.read(buf)) != -1) zos.write(buf, 0, r);
+                                    }
                                 }
                                 zos.closeEntry();
-                                setPercent((i + 1) * 100 / picked.size());
+                                setPercent((i + 1) * 100 / snapshot.size());
                             }
                             zos.finish();
                         }
@@ -1426,10 +1668,13 @@ public class MainActivity extends Activity {
                 lastCreatedZip = out;
                 String outName = nameSize(out)[0];
                 status("🎉 완료: " + outName + (withPw ? " (비밀번호 걸림)" : ""));
-                addHistory("ZIP 만듦 · " + outName + " · 파일 " + picked.size() + "개"
+                addHistory("ZIP 만듦 · " + outName + " · 파일 " + snapshot.size() + "개"
                         + (withPw ? " · 🔒" : ""));
                 celebrate();
             } catch (Exception e) {
+                // 반쪽짜리 결과물이 완성본처럼 남지 않게 지운다
+                try { DocumentsContract.deleteDocument(getContentResolver(), out); }
+                catch (Exception ignored) {}
                 status("실패: " + e.getMessage());
             } finally { busy(false); }
         }).start();
@@ -1438,7 +1683,7 @@ public class MainActivity extends Activity {
     void shareLastZip() {
         if (lastCreatedZip == null) { toast("먼저 ZIP을 만들어 주세요"); return; }
         Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("application/zip");
+        i.setType(mimeFor(nameSize(lastCreatedZip)[0]));
         i.putExtra(Intent.EXTRA_STREAM, lastCreatedZip);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         startActivity(Intent.createChooser(i, "ZIP 공유하기"));
@@ -1455,59 +1700,92 @@ public class MainActivity extends Activity {
         startActivityForResult(i, REQ_PICK_ZIP);
     }
 
+    static void deleteRecursive(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] kids = f.listFiles();
+            if (kids != null) for (File k : kids) deleteRecursive(k);
+        }
+        f.delete();
+    }
+
     void openZip(Uri uri) {
         busy(true); status("ZIP 여는 중…");
+        final int generation = ++openGeneration;
         new Thread(() -> {
+            // 새 파일을 별도 임시 공간에 열어 보고, 성공했을 때만 현재 열린 것으로 교체.
+            // (실패하면 옛 압축파일이 남아 "전부 풀기"가 엉뚱한 걸 푸는 일이 있었다.)
+            File tmp = new File(getCacheDir(), "opened-" + generation + ".zip");
+            File staging = new File(getCacheDir(), "archive-entries-" + generation);
             try {
-                File tmp = new File(getCacheDir(), "opened.zip");
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      OutputStream os = new FileOutputStream(tmp)) {
+                    if (in == null) throw new Exception("파일을 열 수 없어요");
                     byte[] buf = new byte[65536]; int r;
-                    while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+                    while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
                 }
-                if (ArchiveFormats.isRar(tmp) || ArchiveFormats.is7z(tmp)) {
-                    status(t("RAR·7z는 전용 라이브러리가 필요해 아직 열 수 없어요",
+                if (ArchiveFormats.isRar(tmp) || ArchiveFormats.is7z(tmp))
+                    throw new Exception(t("RAR·7z는 전용 라이브러리가 필요해 아직 열 수 없어요",
                             "RAR/7z cannot be opened yet"));
-                    return;
-                }
                 List<EncryptedZip.EntryInfo> list;
-                extractDir = new File(getCacheDir(), "archive-entries");
+                String kind;
                 if (ArchiveFormats.isGzip(tmp)) {
-                    File inner = new File(getCacheDir(), "inner.bin");
-                    ArchiveFormats.gunzip(tmp, inner);
-                    if (ArchiveFormats.isTar(inner)) {
-                        archiveKind = "targz";
-                        list = ArchiveFormats.listTar(inner, extractDir);
-                    } else {
-                        archiveKind = "gz";
-                        String nm = nameSize(uri)[0].replaceFirst("(?i)\\.gz$", "");
-                        EncryptedZip.EntryInfo e = new EncryptedZip.EntryInfo();
-                        e.name = nm; e.size = inner.length(); e.compressedSize = tmp.length();
-                        e.localOffset = 0;
-                        extractDir.mkdirs();
-                        try (InputStream in = new java.io.FileInputStream(inner);
-                             OutputStream os2 = new FileOutputStream(new File(extractDir, "0"))) {
-                            byte[] buf = new byte[65536]; int r;
-                            while ((r = in.read(buf)) > 0) os2.write(buf, 0, r);
+                    File inner = new File(getCacheDir(), "inner-" + generation + ".bin");
+                    try {
+                        ArchiveFormats.gunzip(tmp, inner);
+                        if (ArchiveFormats.isTar(inner)) {
+                            kind = "targz";
+                            list = ArchiveFormats.listTar(inner, staging);
+                        } else {
+                            kind = "gz";
+                            String nm = nameSize(uri)[0].replaceFirst("(?i)\\.gz$", "");
+                            if (nm.isEmpty()) nm = "파일";
+                            EncryptedZip.EntryInfo e = new EncryptedZip.EntryInfo();
+                            e.name = nm; e.size = inner.length(); e.compressedSize = tmp.length();
+                            e.localOffset = 0;
+                            staging.mkdirs();
+                            try (InputStream in = new java.io.FileInputStream(inner);
+                                 OutputStream os2 = new FileOutputStream(new File(staging, "0"))) {
+                                byte[] buf = new byte[65536]; int r;
+                                while ((r = in.read(buf)) != -1) os2.write(buf, 0, r);
+                            }
+                            list = new ArrayList<>(); list.add(e);
                         }
-                        list = new ArrayList<>(); list.add(e);
-                    }
+                    } finally { inner.delete(); }
                 } else if (ArchiveFormats.isTar(tmp)) {
-                    archiveKind = "tar";
-                    list = ArchiveFormats.listTar(tmp, extractDir);
+                    kind = "tar";
+                    list = ArchiveFormats.listTar(tmp, staging);
                 } else {
-                    archiveKind = "zip";
+                    kind = "zip";
                     list = EncryptedZip.list(tmp);
                 }
-                zipUri = uri; zipTemp = tmp;
+                if (generation != openGeneration) { // 그사이 다른 파일을 열었으면 버린다
+                    tmp.delete(); deleteRecursive(staging);
+                    return;
+                }
+                File oldTmp = zipTemp;
+                File oldDir = extractDir;
+                zipUri = uri; zipTemp = tmp; extractDir = staging; archiveKind = kind;
                 zipName = nameSize(uri)[0];
-                persist(uri);
-                addStored("recents", zipName, uri, 10);
-                entries.clear(); entries.addAll(list);
+                if (persist(uri)) addStored("recents", zipName, uri, 10);
+                runOnUiThread(() -> {
+                    entries.clear(); entries.addAll(list);
+                    refreshLists();
+                });
+                if (oldTmp != null && !oldTmp.equals(tmp)) oldTmp.delete();
+                if (oldDir != null && !oldDir.equals(staging)) deleteRecursive(oldDir);
                 status("열었어요: " + zipName + " (" + list.size() + "개)"
                         + (EncryptedZip.anyEncrypted(list) ? " · 🔒 비밀번호 필요" : ""));
-                runOnUiThread(this::refreshLists);
             } catch (Exception e) {
+                tmp.delete(); deleteRecursive(staging);
+                if (generation == openGeneration) {
+                    // 실패한 열기 뒤에는 열린 파일이 없는 상태로 (옛것을 풀지 않게)
+                    File oldTmp = zipTemp; File oldDir = extractDir;
+                    zipUri = null; zipTemp = null; extractDir = null; zipName = "";
+                    runOnUiThread(() -> { entries.clear(); refreshLists(); });
+                    if (oldTmp != null) oldTmp.delete();
+                    deleteRecursive(oldDir);
+                }
                 status("ZIP을 열 수 없어요: " + e.getMessage());
             } finally { busy(false); }
         }).start();
@@ -1515,17 +1793,39 @@ public class MainActivity extends Activity {
 
     String openPassword() { return openPasswordBox.getText().toString(); }
 
-    byte[] entryBytes(EncryptedZip.EntryInfo e) throws Exception {
+    /** 항목을 스트림으로 꺼낸다 (큰 파일도 메모리 안 씀). */
+    void entryTo(EncryptedZip.EntryInfo e, OutputStream out) throws Exception {
         if (!"zip".equals(archiveKind)) {
             File f = new File(extractDir, String.valueOf(e.localOffset));
-            try (InputStream in = new java.io.FileInputStream(f);
-                 ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            try (InputStream in = new java.io.FileInputStream(f)) {
                 byte[] buf = new byte[65536]; int r;
-                while ((r = in.read(buf)) > 0) bos.write(buf, 0, r);
-                return bos.toByteArray();
+                while ((r = in.read(buf)) != -1) out.write(buf, 0, r);
             }
+            return;
         }
-        return EncryptedZip.readEntry(zipTemp, e, openPassword());
+        EncryptedZip.readEntryTo(zipTemp, e, openPassword(), out);
+    }
+
+    byte[] entryBytes(EncryptedZip.EntryInfo e) throws Exception {
+        if (e.size > 64L * 1024 * 1024)
+            throw new Exception("파일이 커서 한 번에 읽을 수 없어요. 꺼내기로 저장해 주세요");
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        entryTo(e, bos);
+        return bos.toByteArray();
+    }
+
+    /** 앞부분만 메모리에 담고 나머지는 버리며 끝까지 검증한다 (미리보기용). */
+    byte[] entryPrefix(EncryptedZip.EntryInfo e, int max) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        OutputStream capped = new OutputStream() {
+            public void write(int b) { if (bos.size() < max) bos.write(b); }
+            public void write(byte[] b, int off, int len) {
+                int keep = Math.min(len, max - bos.size());
+                if (keep > 0) bos.write(b, off, keep);
+            }
+        };
+        entryTo(e, capped);
+        return bos.toByteArray();
     }
 
     void entryMenu(EncryptedZip.EntryInfo e) {
@@ -1550,11 +1850,29 @@ public class MainActivity extends Activity {
         busy(true);
         new Thread(() -> {
             try {
-                byte[] data = entryBytes(e);
                 String n = e.name.toLowerCase(Locale.ROOT);
+                boolean image = n.matches(".*\\.(png|jpg|jpeg|gif|webp|bmp)$");
+                boolean text = n.matches(".*\\.(txt|md|log|json|xml|csv|html|java|kt|js|css)$");
+                if (!image && !text) {
+                    status("미리보기를 지원하지 않는 파일이에요. 꺼내서 열어 보세요");
+                    return;
+                }
+                if (image && e.size > 32L * 1024 * 1024) {
+                    status("이미지가 커서 미리보기 대신 꺼내서 열어 보세요");
+                    return;
+                }
+                byte[] data = image ? entryBytes(e) : entryPrefix(e, 65536);
                 runOnUiThread(() -> {
-                    if (n.matches(".*\\.(png|jpg|jpeg|gif|webp|bmp)$")) {
-                        Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
+                    if (image) {
+                        // 큰 사진은 줄여서 디코딩 (원본 그대로면 메모리 부족으로 죽었다)
+                        BitmapFactory.Options bounds = new BitmapFactory.Options();
+                        bounds.inJustDecodeBounds = true;
+                        BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+                        BitmapFactory.Options opt = new BitmapFactory.Options();
+                        opt.inSampleSize = 1;
+                        while (Math.max(bounds.outWidth, bounds.outHeight) / opt.inSampleSize > 2048)
+                            opt.inSampleSize *= 2;
+                        Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length, opt);
                         if (bmp == null) { toast("이미지를 읽을 수 없어요"); return; }
                         ImageView iv = new ImageView(this);
                         iv.setImageBitmap(bmp);
@@ -1564,18 +1882,16 @@ public class MainActivity extends Activity {
                                 .setInterpolator(new OvershootInterpolator(1.4f)).start();
                         new AlertDialog.Builder(this).setTitle(e.name).setView(iv)
                                 .setPositiveButton("닫기", null).show();
-                    } else if (n.matches(".*\\.(txt|md|log|json|xml|csv|html|java|kt|js|css)$")
-                            || data.length < 200000) {
-                        String text = new String(data, java.nio.charset.Charset.forName("UTF-8"));
-                        if (text.length() > 8000) text = text.substring(0, 8000) + "\n…(이하 생략)";
-                        TextView t = tv(text, 13, fg, false);
+                    } else {
+                        String txt = new String(data, java.nio.charset.Charset.forName("UTF-8"));
+                        if (txt.length() > 8000) txt = txt.substring(0, 8000) + "\n…(이하 생략)";
+                        if (e.size > data.length) txt += "\n…(앞부분만 보여요)";
+                        TextView t = tv(txt, 13, fg, false);
                         t.setPadding(dp(18), dp(12), dp(18), dp(12));
                         t.setTextIsSelectable(true);
                         ScrollView sv = new ScrollView(this); sv.addView(t);
                         new AlertDialog.Builder(this).setTitle(e.name).setView(sv)
                                 .setPositiveButton("닫기", null).show();
-                    } else {
-                        toast("미리보기를 지원하지 않는 파일이에요");
                     }
                 });
             } catch (Exception ex) {
@@ -1585,15 +1901,21 @@ public class MainActivity extends Activity {
     }
 
     File extractToCache(EncryptedZip.EntryInfo e) throws Exception {
-        File dir = new File(getCacheDir(), "share");
+        String base = new File(e.name.replace('\\', '/')).getName();
+        if (base.isEmpty() || ".".equals(base) || "..".equals(base)) base = "file";
+        // 같은 이름 항목끼리 덮어쓰지 않게 매번 새 폴더에
+        File dir = new File(new File(getCacheDir(), "share"),
+                String.valueOf(System.currentTimeMillis()));
         dir.mkdirs();
-        File f = new File(dir, new File(e.name).getName());
-        try (OutputStream os = new FileOutputStream(f)) { os.write(entryBytes(e)); }
+        File f = new File(dir, base);
+        try (OutputStream os = new FileOutputStream(f)) { entryTo(e, os); }
+        catch (Exception ex) { f.delete(); throw ex; }
         return f;
     }
 
     Uri shareUri(File f) {
-        return Uri.parse("content://com.museedle.zipmoa.share/" + Uri.encode(f.getName()));
+        return Uri.parse("content://com.museedle.zipmoa.share/"
+                + Uri.encode(f.getParentFile().getName()) + "/" + Uri.encode(f.getName()));
     }
 
     String mimeFor(String name) {
@@ -1602,6 +1924,8 @@ public class MainActivity extends Activity {
         if (n.matches(".*\\.(jpg|jpeg)$")) return "image/jpeg";
         if (n.endsWith(".pdf")) return "application/pdf";
         if (n.endsWith(".zip")) return "application/zip";
+        if (n.endsWith(".tar")) return "application/x-tar";
+        if (n.endsWith(".gz") || n.endsWith(".tgz")) return "application/gzip";
         if (n.endsWith(".mp4")) return "video/mp4";
         if (n.endsWith(".mp3")) return "audio/mpeg";
         if (n.matches(".*\\.(txt|md|log)$")) return "text/plain";
@@ -1646,9 +1970,14 @@ public class MainActivity extends Activity {
     }
 
     static String safeName(String name) {
-        String n = name.replace('\\', '/');
-        while (n.startsWith("/") || n.startsWith("../")) n = n.substring(n.indexOf('/') + 1);
-        return n.replace("/../", "/");
+        // ".."·"."·빈 조각을 전부 제거 (예전엔 a/../../b가 a/../b로 남아 있었다)
+        StringBuilder sb = new StringBuilder();
+        for (String part : name.replace('\\', '/').split("/")) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)) continue;
+            if (sb.length() > 0) sb.append('/');
+            sb.append(part);
+        }
+        return sb.toString();
     }
 
     Uri findChild(Uri treeUri, Uri parentDocUri, String name) {
@@ -1656,9 +1985,11 @@ public class MainActivity extends Activity {
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId);
         try (Cursor c = getContentResolver().query(children, new String[]{
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
             if (c != null) while (c.moveToNext()) {
-                if (name.equals(c.getString(1)))
+                if (name.equals(c.getString(1))
+                        && DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))
                     return DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0));
             }
         } catch (Exception ignored) {}
@@ -1668,39 +1999,30 @@ public class MainActivity extends Activity {
     Uri ensureDir(Uri treeUri, Uri parent, String name) throws Exception {
         Uri found = findChild(treeUri, parent, name);
         if (found != null) return found;
-        return DocumentsContract.createDocument(getContentResolver(), parent,
+        Uri made = DocumentsContract.createDocument(getContentResolver(), parent,
                 DocumentsContract.Document.MIME_TYPE_DIR, name);
+        if (made == null) throw new Exception("폴더를 만들 수 없어요: " + name);
+        return made;
     }
 
-    int extractZipToTree(File zipFile, Uri treeUri, Uri baseDoc, String password) throws Exception {
-        if (!"zip".equals(archiveKind) && zipFile == zipTemp) {
-            int done = 0, total = 0;
-            for (EncryptedZip.EntryInfo e : entries) if (!e.directory) total++;
-            for (EncryptedZip.EntryInfo e : entries) {
-                String path = safeName(e.name);
-                if (path.isEmpty()) continue;
-                String[] parts = path.split("/");
-                Uri parent = baseDoc;
-                int dirCount = e.directory ? parts.length : parts.length - 1;
-                for (int i = 0; i < dirCount; i++) {
-                    if (parts[i].isEmpty()) continue;
-                    parent = ensureDir(treeUri, parent, parts[i]);
-                }
-                if (e.directory) continue;
-                Uri doc = DocumentsContract.createDocument(getContentResolver(), parent,
-                        "application/octet-stream", parts[parts.length - 1]);
-                if (doc == null) continue;
-                status("꺼내는 중: " + path);
-                try (OutputStream os = getContentResolver().openOutputStream(doc)) {
-                    os.write(entryBytes(e));
-                }
-                done++;
-                if (total > 0) setPercent(done * 100 / total);
-            }
-            return done;
+    /** 이미 있으면 (2), (3)… 새 폴더를 만든다 (일괄 풀기 폴더 충돌 방지). */
+    Uri ensureUniqueDir(Uri treeUri, Uri parent, String name) throws Exception {
+        if (findChild(treeUri, parent, name) == null) return ensureDir(treeUri, parent, name);
+        for (int n = 2; n < 1000; n++) {
+            String candidate = name + " (" + n + ")";
+            if (findChild(treeUri, parent, candidate) == null)
+                return ensureDir(treeUri, parent, candidate);
         }
-        List<EncryptedZip.EntryInfo> list = EncryptedZip.list(zipFile);
-        int done = 0, total = 0;
+        throw new Exception("폴더를 만들 수 없어요: " + name);
+    }
+
+    interface EntryWriter { void write(EncryptedZip.EntryInfo e, OutputStream os) throws Exception; }
+
+    /** 항목들을 트리에 푼다. @return {성공, 실패} — 실패한 파일은 반쪽 문서를 지우고 계속. */
+    int[] extractEntriesToTree(List<EncryptedZip.EntryInfo> list, Uri treeUri, Uri baseDoc,
+                               EntryWriter writer) throws Exception {
+        int done = 0, failed = 0, total = 0;
+        String firstError = null;
         for (EncryptedZip.EntryInfo e : list) if (!e.directory) total++;
         for (EncryptedZip.EntryInfo e : list) {
             String path = safeName(e.name);
@@ -1708,33 +2030,113 @@ public class MainActivity extends Activity {
             String[] parts = path.split("/");
             Uri parent = baseDoc;
             int dirCount = e.directory ? parts.length : parts.length - 1;
-            for (int i = 0; i < dirCount; i++) {
-                if (parts[i].isEmpty()) continue;
+            for (int i = 0; i < dirCount; i++)
                 parent = ensureDir(treeUri, parent, parts[i]);
-            }
             if (e.directory) continue;
-            byte[] data = EncryptedZip.readEntry(zipFile, e, password);
             Uri doc = DocumentsContract.createDocument(getContentResolver(), parent,
                     "application/octet-stream", parts[parts.length - 1]);
-            if (doc == null) continue;
+            if (doc == null) { failed++; continue; }
             status("꺼내는 중: " + path);
-            try (OutputStream os = getContentResolver().openOutputStream(doc)) { os.write(data); }
-            done++;
-            if (total > 0) setPercent(done * 100 / total);
+            try (OutputStream os = getContentResolver().openOutputStream(doc)) {
+                if (os == null) throw new Exception("파일을 만들 수 없어요: " + path);
+                writer.write(e, os);
+                done++;
+            } catch (Exception ex) {
+                failed++;
+                if (firstError == null) firstError = ex.getMessage();
+                try { DocumentsContract.deleteDocument(getContentResolver(), doc); }
+                catch (Exception ignored) {}
+            }
+            if (total > 0) setPercent((done + failed) * 100 / total);
         }
-        return done;
+        if (failed > 0 && done == 0)
+            throw new Exception(firstError == null ? "풀지 못했어요" : firstError);
+        if (failed > 0)
+            status("⚠️ 파일 " + failed + "개는 풀지 못했어요: " + firstError);
+        return new int[]{done, failed};
+    }
+
+    /** 임의의 압축 파일(ZIP/TAR/TAR.GZ/GZ)을 트리에 푼다 (일괄 풀기용, 현재 열린 것과 무관). */
+    int[] extractArchiveFileToTree(File archive, String displayName, Uri treeUri, Uri baseDoc,
+                                   String password) throws Exception {
+        if (ArchiveFormats.isRar(archive) || ArchiveFormats.is7z(archive))
+            throw new Exception(t("RAR·7z는 아직 열 수 없어요", "RAR/7z cannot be opened yet"));
+        File staging = new File(getCacheDir(), "batch-entries-" + System.nanoTime());
+        try {
+            if (ArchiveFormats.isGzip(archive)) {
+                File inner = new File(getCacheDir(), "batch-inner-" + System.nanoTime() + ".bin");
+                try {
+                    ArchiveFormats.gunzip(archive, inner);
+                    if (ArchiveFormats.isTar(inner)) {
+                        List<EncryptedZip.EntryInfo> list = ArchiveFormats.listTar(inner, staging);
+                        return extractEntriesToTree(list, treeUri, baseDoc, (e, os) -> {
+                            try (InputStream in = new java.io.FileInputStream(
+                                    new File(staging, String.valueOf(e.localOffset)))) {
+                                byte[] buf = new byte[65536]; int r;
+                                while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                            }
+                        });
+                    }
+                    String nm = displayName.replaceFirst("(?i)\\.gz$", "");
+                    if (nm.isEmpty()) nm = "파일";
+                    EncryptedZip.EntryInfo e = new EncryptedZip.EntryInfo();
+                    e.name = nm; e.size = inner.length(); e.localOffset = 0;
+                    List<EncryptedZip.EntryInfo> list = new ArrayList<>(); list.add(e);
+                    return extractEntriesToTree(list, treeUri, baseDoc, (en, os) -> {
+                        try (InputStream in = new java.io.FileInputStream(inner)) {
+                            byte[] buf = new byte[65536]; int r;
+                            while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                        }
+                    });
+                } finally { inner.delete(); }
+            }
+            if (ArchiveFormats.isTar(archive)) {
+                List<EncryptedZip.EntryInfo> list = ArchiveFormats.listTar(archive, staging);
+                return extractEntriesToTree(list, treeUri, baseDoc, (e, os) -> {
+                    try (InputStream in = new java.io.FileInputStream(
+                            new File(staging, String.valueOf(e.localOffset)))) {
+                        byte[] buf = new byte[65536]; int r;
+                        while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                    }
+                });
+            }
+            List<EncryptedZip.EntryInfo> list = EncryptedZip.list(archive);
+            return extractEntriesToTree(list, treeUri, baseDoc,
+                    (e, os) -> EncryptedZip.readEntryTo(archive, e, password, os));
+        } finally {
+            deleteRecursive(staging);
+        }
     }
 
     void extractAll(Uri treeUri) {
+        if (zipTemp == null) { toast("먼저 ZIP 파일을 골라 주세요"); return; }
         busy(true); status("압축 푸는 중…");
         final String pw = openPassword();
+        final File archive = zipTemp;
+        final String kind = archiveKind;
+        final File dir = extractDir;
+        final List<EncryptedZip.EntryInfo> snapshot = new ArrayList<>(entries);
+        final String name = zipName;
         new Thread(() -> {
             try {
                 String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
                 Uri treeDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocId);
-                int done = extractZipToTree(zipTemp, treeUri, treeDocUri, pw);
-                status("🎉 전부 풀었어요: 파일 " + done + "개");
-                addHistory("압축 풀음 · " + zipName + " · 파일 " + done + "개");
+                int[] result;
+                if ("zip".equals(kind)) {
+                    result = extractEntriesToTree(snapshot, treeUri, treeDocUri,
+                            (e, os) -> EncryptedZip.readEntryTo(archive, e, pw, os));
+                } else {
+                    result = extractEntriesToTree(snapshot, treeUri, treeDocUri, (e, os) -> {
+                        try (InputStream in = new java.io.FileInputStream(
+                                new File(dir, String.valueOf(e.localOffset)))) {
+                            byte[] buf = new byte[65536]; int r;
+                            while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                        }
+                    });
+                }
+                status("🎉 전부 풀었어요: 파일 " + result[0] + "개"
+                        + (result[1] > 0 ? " (실패 " + result[1] + "개)" : ""));
+                addHistory("압축 풀음 · " + name + " · 파일 " + result[0] + "개");
                 celebrate();
             } catch (Exception e) {
                 status("풀기 실패: " + e.getMessage());
@@ -1745,28 +2147,49 @@ public class MainActivity extends Activity {
     void extractBatch(Uri treeUri) {
         busy(true); status("여러 ZIP 푸는 중…");
         final String pw = openPassword();
+        final List<Uri> batch = new ArrayList<>(batchZips);
         new Thread(() -> {
-            int totalDone = 0;
+            int totalDone = 0, failedArchives = 0;
+            String firstError = null;
             try {
                 String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
                 Uri treeDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocId);
-                for (int i = 0; i < batchZips.size(); i++) {
-                    Uri u = batchZips.get(i);
+                for (int i = 0; i < batch.size(); i++) {
+                    Uri u = batch.get(i);
                     String name = nameSize(u)[0];
-                    status("푸는 중 (" + (i + 1) + "/" + batchZips.size() + "): " + name);
-                    File tmp = new File(getCacheDir(), "batch.zip");
-                    try (InputStream in = getContentResolver().openInputStream(u);
-                         OutputStream os = new FileOutputStream(tmp)) {
-                        byte[] buf = new byte[65536]; int r;
-                        while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+                    status("푸는 중 (" + (i + 1) + "/" + batch.size() + "): " + name);
+                    File tmp = new File(getCacheDir(), "batch-" + i + "-" + System.nanoTime() + ".bin");
+                    try {
+                        try (InputStream in = getContentResolver().openInputStream(u);
+                             OutputStream os = new FileOutputStream(tmp)) {
+                            if (in == null) throw new Exception("파일을 열 수 없어요: " + name);
+                            byte[] buf = new byte[65536]; int r;
+                            while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                        }
+                        String folder = name;
+                        int dot = folder.lastIndexOf('.');
+                        if (dot > 0) folder = folder.substring(0, dot);
+                        if (folder.toLowerCase(Locale.ROOT).endsWith(".tar"))
+                            folder = folder.substring(0, folder.length() - 4);
+                        if (folder.isEmpty()) folder = "압축파일";
+                        Uri sub = ensureUniqueDir(treeUri, treeDocUri, folder);
+                        int[] result = extractArchiveFileToTree(tmp, name, treeUri, sub, pw);
+                        totalDone += result[0];
+                    } catch (Exception ex) {
+                        // 하나가 깨져도 나머지는 계속 푼다
+                        failedArchives++;
+                        if (firstError == null) firstError = name + ": " + ex.getMessage();
+                    } finally {
+                        tmp.delete();
                     }
-                    String folder = name.replaceFirst("\\.[^.]+$", "");
-                    Uri sub = ensureDir(treeUri, treeDocUri, folder);
-                    totalDone += extractZipToTree(tmp, treeUri, sub, pw);
-                    setPercent((i + 1) * 100 / batchZips.size());
+                    setPercent((i + 1) * 100 / batch.size());
                 }
-                status("🎉 ZIP " + batchZips.size() + "개 전부 풀었어요: 파일 " + totalDone + "개");
-                addHistory("여러 ZIP 풀음 · " + batchZips.size() + "개 · 파일 " + totalDone + "개");
+                if (failedArchives == batch.size())
+                    throw new Exception(firstError == null ? "풀지 못했어요" : firstError);
+                status("🎉 압축파일 " + (batch.size() - failedArchives) + "개 풀었어요: 파일 "
+                        + totalDone + "개"
+                        + (failedArchives > 0 ? " (실패 " + failedArchives + "개: " + firstError + ")" : ""));
+                addHistory("여러 ZIP 풀음 · " + batch.size() + "개 · 파일 " + totalDone + "개");
                 celebrate();
             } catch (Exception e) {
                 status("일괄 풀기 실패: " + e.getMessage());
@@ -1776,13 +2199,19 @@ public class MainActivity extends Activity {
 
     void extractOne(Uri out) {
         busy(true); status("꺼내는 중…");
+        final EncryptedZip.EntryInfo entry = pendingEntry;
         new Thread(() -> {
-            try (OutputStream os = getContentResolver().openOutputStream(out)) {
-                os.write(entryBytes(pendingEntry));
-                status("🎉 꺼냈어요: " + new File(pendingEntry.name).getName());
-                addHistory("파일 꺼냄 · " + pendingEntry.name);
+            try {
+                try (OutputStream os = getContentResolver().openOutputStream(out)) {
+                    if (os == null) throw new Exception("저장 파일을 열 수 없어요");
+                    entryTo(entry, os);
+                }
+                status("🎉 꺼냈어요: " + new File(entry.name).getName());
+                addHistory("파일 꺼냄 · " + entry.name);
                 celebrate();
             } catch (Exception e) {
+                try { DocumentsContract.deleteDocument(getContentResolver(), out); }
+                catch (Exception ignored) {}
                 status("꺼내기 실패: " + e.getMessage());
             } finally { busy(false); }
         }).start();
