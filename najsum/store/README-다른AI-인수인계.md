@@ -35,7 +35,7 @@
 
 ### 등록 문구
 - 같은 폴더(`najsum/store/`)의 `스토어-등록정보.md`에 앱 이름·짧은 설명·긴 설명·업데이트 정보·연령등급 답안·데이터 보안 답안을 복사해 넣을 수 있게 정리해 뒀다.
-- 개인정보처리방침: `najsum/store/najsum-privacy.html` (내용: 수집·전송·공유 없음, 기기 내 저장만, 인터넷 권한 없음). 스토어가 URL을 요구하면 이 파일을 공개 URL로 게시한 뒤 그 주소를 넣는다. 기존 앱 개인정보 페이지 주소 형식을 임의로 지어내지 마라.
+- 개인정보처리방침 공개 URL: **https://ciel7565.github.io/app-privacy/najsum.html** (게시 완료, 200 확인). 스토어 등록 시 이 주소를 그대로 넣는다. 원본 파일은 `najsum/store/najsum-privacy.html`.
 
 ## 3. ONE Store 등록 순서
 
