@@ -130,7 +130,7 @@ export function PlayerOverlay() {
   const playing = ps.status === 'playing', ending = ps.status === 'ending';
   const fav = ps.sid && st.favorites.indexOf(ps.sid) >= 0;
   const g = ps.mode === 'guided', t = ps.mode === 'timer', b = ps.mode === 'breath';
-  // 뒤에 펼칠 풍경: 고른 것이 있으면 그것, 없으면 명상에 어울리는 것. '태양만'이면 예전처럼 달 하나만 둔다
+  // 뒤에 펼칠 풍경: 고른 것이 있으면 그것, 없으면 깨우기에 어울리는 것. '태양만'이면 예전처럼 달 하나만 둔다
   const pref = st.settings.playerScene || 'auto';
   const bg = pref === 'moon' ? '' : SCENES.some((x) => x.id === pref) ? pref : g ? sceneOf(ps.sid) : b ? 'ripple' : heroScene(slotOf(), moonPhase().illum);
   const ph = b ? player.breathPhase() : null;

@@ -9,10 +9,10 @@ const DEFAULT = () => ({
   profile: { name: '', createdAt: Date.now(), goalMin: 10 },
   onboarded: false,
   settings: {
-    theme: 'time', voiceId: '', rate: 0.95, pitch: 1.05, voiceVol: 1, ambientVol: 0.45, defaultAmbient: '', pauseScale: 1.0, duckAmbient: true, autoNext: false,
-    voiceStyle: 'bright', emotion: 'joy', toneBright: 0.6, bellVol: 0.45, duckLevel: 0.55, tonePreset: 'bright', toneSemi: 2, myTones: [],
-    bell: 'bowl', startBell: true, subtitles: true, subtitleSize: 'normal', favSort: 'recent', keepAwake: true, haptics: true, breathTones: true,
-    lengthId: 'normal', sleepKeepMin: 20, motion: 'rich', playerScene: 'auto', breathCustom: [4, 0, 6, 0], lang: '', plusCode: '',
+    theme: 'light', voiceId: '', rate: 1.04, pitch: 1.12, voiceVol: 1, ambientVol: 0.4, defaultAmbient: 'birds', pauseScale: 0.7, duckAmbient: true, autoNext: false,
+    voiceStyle: 'dark', emotion: 'sleep', toneBright: 0.8, bellVol: 0.55, duckLevel: 0.5, tonePreset: 'bright', toneSemi: 2, myTones: [],
+    bell: 'bowl', startBell: false, subtitles: true, subtitleSize: 'normal', favSort: 'recent', keepAwake: true, haptics: true, breathTones: true,
+    lengthId: 'normal', sleepKeepMin: 0, motion: 'rich', playerScene: 'auto', breathCustom: [4, 0, 6, 0], lang: '', plusCode: '',
   },
   reminders: [
     { id: 'morning', label: '아침 깨우기', body: '햇살처럼 몸을 깨워 볼까요?', hour: 7, minute: 0, days: [1, 1, 1, 1, 1, 1, 1], enabled: false },
@@ -44,8 +44,14 @@ function merge(base, inc) {
   out.profile = Object.assign({}, base.profile, isObj(inc.profile) ? inc.profile : {});
   out.settings = Object.assign({}, base.settings, isObj(inc.settings) ? inc.settings : {});
   // 1.5.0: 옛 기본값(빠르기 0.9·높낮이 1·배경음 0.55)을 그대로 쓰던 기기만 차분한 명상 음성으로 옮긴다. 직접 바꾼 값은 건드리지 않는다.
-  if (inc.settings && inc.settings.rate === 0.9 && inc.settings.pitch === 1) { out.settings.rate = 0.82; out.settings.pitch = 0.9; }
-  if (inc.settings && inc.settings.ambientVol === 0.55) out.settings.ambientVol = 0.45;
+  // 1.2.0: 낮숨은 밝은 아침 테마 고정. 옛 어두운/시간따라/기기설정은 아침빛으로 옮긴다.
+  out.settings.theme = 'light';
+  // 1.2.0: 명상처럼 느리던 옛 기본 음성만 상쾌한 깨우기 음성으로 옮긴다(직접 바꾼 값은 유지).
+  if (inc.settings && inc.settings.rate === 0.95 && inc.settings.pitch === 1.05 && (inc.settings.pauseScale == null || inc.settings.pauseScale === 1)) {
+    out.settings.rate = 1.04; out.settings.pitch = 1.12; out.settings.pauseScale = 0.7;
+    out.settings.voiceStyle = 'dark'; out.settings.emotion = 'sleep'; out.settings.toneBright = 0.8;
+  }
+  if (inc.settings && inc.settings.sleepKeepMin === 20) out.settings.sleepKeepMin = 0;
   out.ttsCal = Object.assign({}, base.ttsCal, isObj(inc.ttsCal) ? inc.ttsCal : {});
   for (const k of ['history', 'favorites', 'journal', 'moods', 'mixes', 'reminders']) if (!Array.isArray(out[k])) out[k] = base[k];
   for (const k of ['courses', 'badges']) if (!isObj(out[k])) out[k] = {};
@@ -173,7 +179,7 @@ export const actions = {
   deleteMyTone(id) { update((d) => { d.settings = Object.assign({}, d.settings, { myTones: (d.settings.myTones || []).filter((x) => x.id !== id) }); }); },
   profile(patch) { update((d) => { d.profile = Object.assign({}, d.profile, patch); }); },
   onboarded() { update((d) => { d.onboarded = true; }); },
-  // 명상 기록. 새로 얻은 배지 목록을 돌려준다.
+  // 깨우기 기록. 새로 얻은 배지 목록을 돌려준다.
   log(entry) {
     let earned = [];
     const e = Object.assign({ id: uid(), at: Date.now(), slot: slotOf(), completed: true }, entry);

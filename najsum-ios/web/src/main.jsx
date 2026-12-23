@@ -26,16 +26,9 @@ import { PlusHost } from './ui/Plus.jsx';
 const TABS = [['home', '오늘', 'today', Home], ['explore', '둘러보기', 'compass', Explore], ['programs', '과정', 'path', Programs], ['journal', '일기', 'book', Journal], ['me', '나', 'user', Me]];
 const PAGES = { category: CategoryPage, course: CoursePage, journalEdit: JournalEdit, badges: BadgesPage, favorites: FavoritesPage, history: HistoryPage, settings: SettingsPage, reminders: RemindersPage, about: AboutPage, timer: TimerPage, breath: BreathPage, sounds: SoundsPage, scenery: SceneryPage, moon: MoonPage };
 
-function themeOf(mode) {
-  if (mode === 'light' || mode === 'dark') return mode;
-  if (mode === 'system') {
-    // Android 웹뷰는 기기의 어두운 화면 설정을 알려 주지 않을 때가 있어 기기 쪽에 직접 묻는다
-    const nat = window.NajsumNative;
-    if (nat && typeof nat.isDark === 'function') { try { return nat.isDark() ? 'dark' : 'light'; } catch (e) {} }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  const h = new Date().getHours();
-  return h >= 21 || h < 5 ? 'dark' : 'light';
+function themeOf() {
+  // 낮숨은 달숨과 반대인 아침 앱이라 밤에도 밝은 아침 테마를 유지한다.
+  return 'light';
 }
 let lastChrome = '';
 function applyTheme() {
@@ -48,9 +41,9 @@ function applyTheme() {
   setCovered('tab', !!(night || nav.top()));
   setCovered('page', !!night);                      // 풍경 감상·달 화면의 그림도 재생 화면에 가려지면 쉰다
   const scenery = !night && nav.top() && nav.top().name === 'scenery';
-  const bg = night || scenery ? '#2A1608' : t === 'dark' ? '#241207' : '#FFF6E8';
-  const key = bg + (night || scenery || t === 'dark');
-  if (key !== lastChrome) { lastChrome = key; P.chrome({ bg, dark: !!(night || scenery || t === 'dark') }); }
+  const bg = '#FFF6E8';
+  const key = bg;
+  if (key !== lastChrome) { lastChrome = key; P.chrome({ bg, dark: false }); }
 }
 
 // 뒤로 가기: 확인 창 → 시트 → 재생 화면 → 쌓인 페이지 → 첫 탭 순서로 하나씩 닫는다

@@ -22,7 +22,7 @@ export function TimerPage() {
   const step = (d) => setMin(Math.max(1, Math.min(180, (min || 0) + d)));
   const start = () => { actions.set('timerMin', min); actions.set('timerIv', iv); player.startTimer({ min, intervalMin: iv, amb }); };
   return (
-    <Page title="자유 명상">
+    <Page title="활력 타이머">
       <p class="lead">안내 없이 조용히 앉는 시간입니다. 시작과 끝을 종소리로 알려 드려요.</p>
       <div class="stepper">
         <button class="icon-btn ring" onClick={() => step(-1)} disabled={!min || min <= 1} aria-label="1분 줄이기">−</button>
@@ -106,7 +106,7 @@ export function SoundsPage() {
   const busy = ps.mode && ps.mode !== 'sound' && ps.status !== 'idle' && ps.status !== 'done';
   const apply = (m, title) => {
     const go = () => { player.playSound(m, title); if (!Object.keys(m).length) setSleepSel(0); };
-    if (busy) nav.confirm({ title: '진행 중인 명상을 끝낼까요?', body: '소리 섞기를 켜면 지금 하던 “' + ps.title + '”' + josa(ps.title, '은', '는') + ' 여기서 마칩니다.', ok: '끝내고 소리 켜기', onOk: go });
+    if (busy) nav.confirm({ title: '진행 중인 깨우기를 끝낼까요?', body: '소리 섞기를 켜면 지금 하던 “' + ps.title + '”' + josa(ps.title, '은', '는') + ' 여기서 마칩니다.', ok: '끝내고 소리 켜기', onOk: go });
     else go();
   };
   const toggle = (id) => { const m = Object.assign({}, mix); if (m[id] != null) delete m[id]; else m[id] = 0.8; apply(m); };

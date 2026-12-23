@@ -601,26 +601,26 @@ export const SOUND_GROUPS = [
 ];
 
 export const SOUNDS = [
-  { id: 'rain', group: 'nature', name: '잔잔한 비', desc: '창밖으로 고르게 내리는 빗소리', icon: 'rain', hue: 216, layers: [L((h) => rain(h, false), 22, 3, 24000)] },
-  { id: 'storm', group: 'nature', name: '소나기와 먼 천둥', desc: '굵은 빗줄기 사이로 멀리서 울리는 천둥', icon: 'storm', hue: 232, layers: [L((h) => rain(h, true), 21, 3, 24000), L(thunder, 58, 4, 24000, { peak: 0.5, gain: 1 })] },
-  { id: 'waves', group: 'nature', name: '밤바다 파도', desc: '천천히 밀려왔다 물러가는 파도', icon: 'wave', hue: 200, layers: [L(waves, 38, 5, 24000)] },
+  { id: 'rain', group: 'nature', name: '아침 비', desc: '창밖으로 고르게 내리는 빗소리', icon: 'rain', hue: 216, layers: [L((h) => rain(h, false), 22, 3, 24000)] },
+  { id: 'storm', group: 'nature', name: '아침 소나기', desc: '상쾌하게 쏟아지는 아침 빗줄기', icon: 'storm', hue: 232, layers: [L((h) => rain(h, true), 21, 3, 24000), L(thunder, 58, 4, 24000, { peak: 0.5, gain: 1 })] },
+  { id: 'waves', group: 'nature', name: '아침 바다 파도', desc: '햇살 아래 밀려왔다 물러가는 파도', icon: 'wave', hue: 200, layers: [L(waves, 38, 5, 24000)] },
   { id: 'stream', group: 'nature', name: '숲속 시냇물', desc: '돌 틈을 돌아 흐르는 얕은 물', icon: 'drop', hue: 176, layers: [L(stream, 22, 3, 24000)] },
   { id: 'wind', group: 'nature', name: '언덕의 바람', desc: '풀밭을 쓸고 지나가는 바람', icon: 'wind', hue: 150, layers: [L(wind, 34, 4, 24000)] },
   { id: 'fire', group: 'nature', name: '모닥불', desc: '타닥타닥 타오르는 장작', icon: 'flame', hue: 22, layers: [L(fire, 25, 3, 24000)] },
-  { id: 'birds', group: 'nature', name: '새벽 숲', desc: '동틀 무렵 깨어나는 새들', icon: 'leaf', hue: 110, layers: [L(birds, 37, 4, 24000)] },
-  { id: 'crickets', group: 'nature', name: '여름밤 풀벌레', desc: '풀숲에서 번갈아 우는 벌레 소리', icon: 'moon', hue: 250, layers: [L(crickets, 29, 3, 24000)] },
-  { id: 'cave', group: 'nature', name: '동굴 물방울', desc: '깊은 울림 속에 떨어지는 물방울', icon: 'drop', hue: 262, layers: [L(cave, 33, 4, 24000)] },
-  { id: 'train', group: 'cozy', name: '밤기차', desc: '레일 위를 일정하게 달리는 기차 안', icon: 'train', hue: 28, layers: [L(train, 24, 2.4, 24000)] },
+  { id: 'birds', group: 'nature', name: '아침 숲', desc: '아침에 깨어나는 새들', icon: 'leaf', hue: 110, layers: [L(birds, 37, 4, 24000)] },
+  { id: 'crickets', group: 'nature', name: '아침 풀숲', desc: '풀숲에서 번갈아 우는 아침 소리', icon: 'leaf', hue: 250, layers: [L(crickets, 29, 3, 24000)] },
+  { id: 'cave', group: 'nature', name: '계곡 물방울', desc: '맑게 떨어지는 물방울 소리', icon: 'drop', hue: 262, layers: [L(cave, 33, 4, 24000)] },
+  { id: 'train', group: 'cozy', name: '아침 기차', desc: '햇살을 가르며 힘차게 달리는 기차 안', icon: 'train', hue: 28, layers: [L(train, 24, 2.4, 24000)] },
   { id: 'fan', group: 'cozy', name: '선풍기 바람', desc: '낮게 돌아가는 선풍기', icon: 'fan', hue: 190, layers: [L(fan, 16, 8 / 3, 24000)] },
   { id: 'purr', group: 'cozy', name: '고양이 골골송', desc: '무릎 위 고양이의 느린 골골거림', icon: 'cat', hue: 36, layers: [L(purr, 23.2, 2.9, 24000)] },
   { id: 'white', group: 'noise', name: '화이트 노이즈', desc: '모든 음역이 고르게 섞인 잡음', icon: 'noise', hue: 220, layers: [L(white, 14, 1.5, 32000)] },
   { id: 'pink', group: 'noise', name: '핑크 노이즈', desc: '낮은 음이 조금 더 많은 부드러운 잡음', icon: 'noise', hue: 330, layers: [L(pink, 15, 1.5, 32000)] },
   { id: 'brown', group: 'noise', name: '브라운 노이즈', desc: '먼 폭포처럼 낮고 깊은 잡음', icon: 'noise', hue: 30, layers: [L(brown, 16, 1.5, 24000)] },
   { id: 'bowl', group: 'music', name: '싱잉볼', desc: '길게 번지는 금속 그릇의 울림', icon: 'bowl', hue: 44, layers: [L(bowls, 36, 4, 24000, { peak: 0.5 })] },
-  { id: 'dawnmist', group: 'music', name: '새벽 안개', desc: '느리게 바뀌는 화음과 맑은 음', icon: 'music', hue: 205, layers: [L((h) => pads(h, CH_DAWN, 12, 0.5, 1100), 48, 6, 24000), L((h) => sparkle(h, [72, 74, 76, 79, 81, 84], 2.5, 6, 0.12, 2.6, 0.45), 41, 5, 24000, { peak: 0.3, gain: 1 })] },
-  { id: 'deepnight', group: 'music', name: '깊은 밤', desc: '낮은 지속음 위로 드문드문 놓이는 음', icon: 'music', hue: 248, layers: [L((h) => drone(h, [38, 45, 50], 0.5), 32, 4, 24000), L((h) => sparkle(h, [50, 53, 55, 57, 60, 62, 65], 5, 11, 0.14, 4, 0.6), 53, 6, 24000, { peak: 0.32, gain: 1 })] },
-  { id: 'starlight', group: 'music', name: '별빛', desc: '메아리를 남기며 떨어지는 짧은 음들', icon: 'music', hue: 280, layers: [L(arps, 44, 5, 24000, { peak: 0.4 }), L((h) => drone(h, [40, 47], 0.4), 20, 3, 24000, { gain: 0.5 })] },
-  { id: 'stillwater', group: 'music', name: '고요한 물', desc: '잔잔한 화음과 물소리', icon: 'music', hue: 172, layers: [L((h) => pads(h, CH_WATER, 14, 0.5, 1000), 56, 6, 24000), L(stream, 22, 3, 24000, { gain: 0.3 })] },
+  { id: 'dawnmist', group: 'music', name: '아침 안개', desc: '느리게 바뀌는 화음과 맑은 음', icon: 'music', hue: 205, layers: [L((h) => pads(h, CH_DAWN, 12, 0.5, 1100), 48, 6, 24000), L((h) => sparkle(h, [72, 74, 76, 79, 81, 84], 2.5, 6, 0.12, 2.6, 0.45), 41, 5, 24000, { peak: 0.3, gain: 1 })] },
+  { id: 'deepnight', group: 'music', name: '아침 햇살', desc: '밝은 지속음 위로 반짝이는 음', icon: 'music', hue: 42, layers: [L((h) => drone(h, [50, 57, 62], 0.5), 32, 4, 24000), L((h) => sparkle(h, [62, 65, 67, 69, 72, 74, 77], 3, 7, 0.14, 4, 0.6), 53, 6, 24000, { peak: 0.32, gain: 1 })] },
+  { id: 'starlight', group: 'music', name: '햇살 반짝임', desc: '메아리를 남기며 떨어지는 밝은 음들', icon: 'music', hue: 45, layers: [L(arps, 44, 5, 24000, { peak: 0.4 }), L((h) => drone(h, [52, 59], 0.4), 20, 3, 24000, { gain: 0.5 })] },
+  { id: 'stillwater', group: 'music', name: '맑은 물', desc: '맑은 화음과 물소리', icon: 'music', hue: 172, layers: [L((h) => pads(h, CH_WATER, 14, 0.5, 1000), 56, 6, 24000), L(stream, 22, 3, 24000, { gain: 0.3 })] },
 ];
 
 export const soundById = (id) => SOUNDS.find((s) => s.id === id);

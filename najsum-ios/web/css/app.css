@@ -825,3 +825,183 @@ html[data-motion="lite"] .yf-halo.now{opacity:.28}
 .scn::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .05; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
 .scn-moon { box-shadow: 0 0 18px 4px rgba(255,246,222,.12); }
 .cover::after { background: linear-gradient(180deg, rgba(8,7,11,.04) 40%, rgba(8,7,11,.42) 100%); }
+
+/* ── 1.1.0 · 전면 실사화: 태양·일출·아침 실사 사진을 모든 화면에 ── */
+/* 앱 전체 배경: 일출 바다 실사를 옅게 깔고 아침빛 베일을 얹는다 */
+.app { background: #FFF3E2; }
+.app::before {
+  background:
+    linear-gradient(180deg, rgba(255,246,232,.72) 0%, rgba(255,243,226,.86) 34%, rgba(255,246,232,.94) 68%, rgba(255,246,232,.97) 100%),
+    url('img/scenes/dawn-sea-m.webp') center 18% / cover no-repeat;
+}
+html[data-theme=dark] .app { background: #241207; }
+html[data-theme=dark] .app::before {
+  background:
+    linear-gradient(180deg, rgba(36,18,7,.66) 0%, rgba(36,18,7,.84) 38%, rgba(36,18,7,.94) 72%, rgba(36,18,7,.97) 100%),
+    url('img/scenes/dawn-sea-m.webp') center 18% / cover no-repeat;
+}
+/* 카드: 사진 위에 뜬 유리 질감 */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,248,236,.78));
+  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: 0 18px 36px -22px rgba(120,55,5,.38), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme=dark] .card, .hero .card, .player .card {
+  background: linear-gradient(180deg, rgba(62,36,18,.78), rgba(46,27,14,.72));
+  border-color: rgba(255,214,150,.16);
+}
+.search, .input, .select, .area, .time, .field input {
+  background: rgba(255,253,248,.88);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html[data-theme=dark] .search, html[data-theme=dark] .input, html[data-theme=dark] .select,
+html[data-theme=dark] .area, html[data-theme=dark] .time { background: rgba(46,27,14,.82); }
+.tabbar {
+  background: linear-gradient(180deg, rgba(255,246,232,.82), rgba(255,240,220,.94));
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+}
+html[data-theme=dark] .tabbar { background: linear-gradient(180deg, rgba(46,27,14,.82), rgba(36,18,7,.95)); }
+.chip { background: rgba(255,253,248,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(199,81,9,.10); }
+html[data-theme=dark] .chip { background: rgba(255,255,255,.07); }
+.seg { background: rgba(199,81,9,.10); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* 사진 표지: 실사 질감 강화 */
+.photo img { filter: contrast(1.05) saturate(1.08) brightness(1.01); }
+.cover { box-shadow: 0 10px 22px -12px rgba(90,40,5,.55), inset 0 0 0 1px rgba(255,255,255,.25); }
+.band .cover, .hero { border-radius: 30px; }
+.hero { box-shadow: 0 34px 60px -30px rgba(120,55,5,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+/* 실사 태양 원반 */
+.sun-photo { position: relative; display: inline-block; border-radius: 50%; overflow: visible; flex: none; }
+.sun-photo img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+  box-shadow: 0 0 0 1px rgba(255,220,150,.75), 0 0 34px 10px rgba(255,170,60,.55), 0 0 90px 34px rgba(255,140,40,.28);
+  filter: contrast(1.06) saturate(1.12) brightness(1.05);
+}
+.m3d::before { background: radial-gradient(circle, rgba(255,190,90,.38), rgba(255,190,90,0) 66%); }
+.mini-moon .sun-photo img { box-shadow: 0 0 0 1px rgba(255,220,150,.7), 0 0 12px 3px rgba(255,170,60,.5); }
+/* 온보딩·플레이어·태양 화면: 실사 일출 배경 */
+.onb {
+  background:
+    linear-gradient(180deg, rgba(42,20,6,.34) 0%, rgba(42,20,6,.52) 46%, rgba(30,14,4,.88) 100%),
+    url('img/scenes/dawn-sea-l.webp') center 30% / cover no-repeat, #2A1608;
+}
+.player:not(.has-scn) {
+  background:
+    linear-gradient(180deg, rgba(42,20,6,.42) 0%, rgba(42,20,6,.58) 48%, rgba(24,11,3,.92) 100%),
+    url('img/scenes/lake-l.webp') center 34% / cover no-repeat, #2A1608;
+}
+.moonp-disc { filter: drop-shadow(0 18px 42px rgba(240,125,24,.45)); }
+/* 일기·기록·설정 등 사진 없는 화면 머리말에 아침빛 */
+.top-title, .greet { text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+html[data-theme=dark] .top-title, html[data-theme=dark] .greet { text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+.prompt.card {
+  background:
+    linear-gradient(100deg, rgba(255,250,240,.93) 30%, rgba(255,250,240,.55) 100%),
+    url('img/scenes/sunbeam-m.webp') center 42% / cover no-repeat;
+}
+html[data-theme=dark] .prompt.card {
+  background:
+    linear-gradient(100deg, rgba(46,27,14,.92) 30%, rgba(46,27,14,.55) 100%),
+    url('img/scenes/sunbeam-m.webp') center 42% / cover no-repeat;
+}
+.tiles > * {
+  background:
+    linear-gradient(180deg, rgba(255,253,248,.88), rgba(255,246,232,.80)),
+    url('img/scenes/stars-s.webp') center 30% / cover no-repeat;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html[data-theme=dark] .tiles > * {
+  background:
+    linear-gradient(180deg, rgba(46,27,14,.88), rgba(36,18,7,.82)),
+    url('img/scenes/stars-s.webp') center 30% / cover no-repeat;
+}
+/* 장면 고르기 썸네일 실사 강조 */
+.scene-thumb { box-shadow: 0 8px 18px -10px rgba(90,40,5,.55); }
+
+/* ── 1.2.0 · 밝은 아침 테마 고정 + 글자 대비 수정 ─────────────────────────────
+   버그: 어두운 시트 위에 밝은 유리 칩이 깔리고 글자는 크림색이라 읽히지 않았다.
+   낮숨은 밤에도 아침빛으로 유지하고, 칩은 흰 바탕+진한 글자, 선택은 주황+흰 글자. */
+:root { --sub: #5A4030; --faint: #6E5138; --chip: #FFFDF8; --chip-on-bg: #C75109; --chip-on-fg: #FFFFFF; --chip-on-ring: #A63F04; }
+html[data-theme=dark], .hero, .player, .onb, .mini {
+  --bg: #FFF6E8; --bg2: #F7E3C8; --card: #FFFDF8; --seg-on: #FFFFFF; --text: #2B1A0E; --sub: #5A4030; --faint: #6E5138;
+  --line: rgba(90,45,10,.12); --line2: rgba(90,45,10,.28); --chip: #FFFDF8;
+  --primary: #C75109; --on-primary: #FFFFFF; --primary-soft: rgba(199,81,9,.14); --accent: #A34A06; --focus: #C75109;
+  --btn-bg: linear-gradient(180deg, #F07D18, #C75109); --btn-fg: #FFFFFF;
+  --chip-on-bg: #C75109; --chip-on-fg: #FFFFFF; --chip-on-ring: #A63F04;
+  --card-bg: linear-gradient(180deg, #FFFFFF, #FFF8EC);
+  --tab-bg: rgba(255,246,232,.96); --heat1: rgba(240,125,24,.2); --heat2: rgba(240,125,24,.55); --heat3: #C75109; --heat3-fg: #FFFFFF;
+}
+html[data-theme=dark] .app { background: #FFF3E2; }
+html[data-theme=dark] .app::before {
+  background: linear-gradient(180deg, rgba(255,246,232,.72) 0%, rgba(255,243,226,.86) 34%, rgba(255,246,232,.94) 68%, rgba(255,246,232,.97) 100%),
+    url('img/scenes/dawn-sea-m.webp') center 18% / cover no-repeat;
+}
+html[data-theme=dark] .card, .hero .card, .player .card {
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,248,236,.84)); border-color: rgba(255,255,255,.65);
+}
+html[data-theme=dark] .search, html[data-theme=dark] .input, html[data-theme=dark] .select,
+html[data-theme=dark] .area, html[data-theme=dark] .time,
+.search, .input, .select, .area, .time, .field input { background: #FFFDF8; color: #2B1A0E; }
+html[data-theme=dark] .tabbar { background: linear-gradient(180deg, rgba(255,246,232,.88), rgba(255,240,220,.96)); }
+.tabbar button { color: #6E5138; }
+.tabbar button.on { color: #C75109; }
+.chip, html[data-theme=dark] .chip {
+  background: #FFFDF8; color: #2B1A0E; font-weight: 550;
+  box-shadow: inset 0 0 0 1.5px rgba(146,84,32,.38), 0 2px 6px -3px rgba(120,55,5,.35);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.chip.on { background: #C75109; color: #FFFFFF; font-weight: 700; box-shadow: inset 0 0 0 1.5px #A63F04, 0 6px 14px -8px rgba(199,81,9,.8); }
+.seg { background: rgba(199,81,9,.12); }
+.seg button { color: #5A4030; }
+.seg button.on { background: #FFFFFF; color: #2B1A0E; }
+.sheet, html[data-theme=light] .sheet, html[data-theme] .player .sheet, .dialog {
+  background: #FFFBF2; color: #2B1A0E;
+}
+.backdrop { background: rgba(90,50,20,.38); }
+.hero { background: #FFE9C9; color: #2B1A0E; }
+.hero-shade { background: linear-gradient(180deg, rgba(255,246,232,.18) 0%, rgba(255,246,232,0) 30%, rgba(255,243,226,.55) 62%, rgba(255,246,232,.96) 100%); }
+.hero .eyebrow { color: #A34A06; }
+.hero-text h2 { text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+.hero-text p { color: #5A4030; }
+.hero-meta { color: #6E5138; }
+.hero .slot-tabs { background: rgba(255,253,248,.88); box-shadow: inset 0 0 0 1px rgba(146,84,32,.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.hero .slot-tabs button { color: #5A4030; }
+.hero .slot-tabs button.on { background: #C75109; color: #FFFFFF; }
+.chip-glass, .icon-btn.glass { color: #2B1A0E; background: rgba(255,253,248,.9); box-shadow: inset 0 0 0 1px rgba(146,84,32,.35); }
+.chip-glass.on { background: #C75109; color: #FFFFFF; box-shadow: inset 0 0 0 1px #A63F04; }
+.player, .player.has-scn, .onb {
+  color: #2B1A0E;
+  background: linear-gradient(180deg, rgba(255,246,232,.5) 0%, rgba(255,243,226,.72) 46%, rgba(255,246,232,.97) 100%),
+    url('img/scenes/dawn-sea-l.webp') center 28% / cover no-repeat, #FFF3E2;
+}
+.player:not(.has-scn) {
+  background: linear-gradient(180deg, rgba(255,246,232,.5) 0%, rgba(255,243,226,.72) 46%, rgba(255,246,232,.97) 100%),
+    url('img/scenes/lake-l.webp') center 30% / cover no-repeat, #FFF3E2;
+}
+.player::before, .player::after, .onb::before, .onb::after { background-image: none; }
+.player.has-scn::after { background: linear-gradient(180deg, rgba(255,246,232,.55) 0, rgba(255,246,232,.12) 20%, rgba(255,246,232,.05) 42%, rgba(255,246,232,.35) 62%, rgba(255,246,232,.88) 82%, rgba(255,246,232,.97) 100%); }
+.player-veil { background: #FFF3E2; }
+.player-title span, .caption-note, .scrub-t, .ctl2 button { color: #5A4030; }
+.caption p { color: #2B1A0E; }
+.caption p.soft { color: #5A4030; }
+.player.has-scn .player-title, .player.has-scn .caption { text-shadow: 0 1px 0 rgba(255,255,255,.75); }
+.player.has-scn.timer .stage-num { color: #2B1A0E; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+.ring-bg, .player.has-scn .ring-bg { stroke: rgba(146,84,32,.35); }
+.scrub .bar { background: rgba(146,84,32,.22); }
+.ctl2 button.on { color: #C75109; font-weight: 700; }
+.done-badge { background: rgba(199,81,9,.14); box-shadow: inset 0 0 0 1px rgba(199,81,9,.5); color: #8A3F06; }
+.mini { background: linear-gradient(180deg, #FFFDF8, #FFF3E2); color: #2B1A0E; box-shadow: 0 14px 30px -12px rgba(120,55,5,.45), inset 0 0 0 1px rgba(146,84,32,.3); }
+.mini-text span { color: #5A4030; }
+.onb-lead { color: #A34A06 !important; }
+.scenery { background: #FFF3E2; color: #2B1A0E; }
+.scenery-shade { background: linear-gradient(180deg, rgba(255,246,232,.72) 0, rgba(255,246,232,0) 22%, rgba(255,246,232,0) 52%, rgba(255,246,232,.92) 100%); }
+.scenery-title { text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+.scenery-title .eyebrow { color: #A34A06; }
+.scenery-hint { color: #5A4030; }
+.boot { background: #FFF3E2; }
+.toast, html[data-theme=dark] .toast { background: #2B1A0E; color: #FFF6E8; }
+.lang-item { background: #FFFDF8; color: #2B1A0E; box-shadow: inset 0 0 0 1.5px rgba(146,84,32,.35); }
+.lang-item.on { background: #C75109; color: #FFFFFF; }
+.wdays button { color: #5A4030; box-shadow: inset 0 0 0 1.5px rgba(146,84,32,.35); }
+.wdays button.on { background: #C75109; color: #FFFFFF; box-shadow: inset 0 0 0 1.5px #A63F04; }
+.sound b { color: #2B1A0E; }

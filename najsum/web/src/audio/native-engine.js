@@ -152,7 +152,7 @@ export class NativeEngine {
       if (plan.done) plan.done();
     }, Math.max(0, plan.at + plan.fade - this.now()) * 1000 + 350);
   }
-  // 화면 쪽 뒷정리 없이 "at초에 fade초 동안 줄이고 마친다"만 기기에 맡긴다(자유 명상·호흡이 끝날 때)
+  // 화면 쪽 뒷정리 없이 "at초에 fade초 동안 줄이고 마친다"만 기기에 맡긴다(활력 타이머·호흡이 끝날 때)
   // ref: 명상이 실제로 끝나는 시각(기록에 남길 길이의 끝). 그 뒤의 at까지는 종의 여운이다.
   planEnd(at, fade, ref) { send('fade', { at, fade, ref }); }
   cancelFade() {

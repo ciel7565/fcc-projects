@@ -1,6 +1,6 @@
 // 눈으로 살펴보기용: 화면을 열어 build/shots/look-<테마>-*.png 로 찍는다(시험이 아니라 디자인 점검 도구)
 // 쓰는 법: node tools/look.mjs [dark|light] [배율] [구간,구간…] [재생 빠르기]   구간: onb home play breath timer sounds tabs scenes settings
-// 재생 빠르기(기본 4)는 안내 명상을 몇 배로 돌릴지다. 소프트웨어 렌더러에서는 빨리 돌릴수록 진행 고리의 호와 머리 점이
+// 재생 빠르기(기본 4)는 깨우기 안내을 몇 배로 돌릴지다. 소프트웨어 렌더러에서는 빨리 돌릴수록 진행 고리의 호와 머리 점이
 // 서로 다른 순간에 그려져 벌어져 보이므로, 재생 화면을 문서용으로 찍을 때는 1 을 준다.
 import { open } from './testlib.mjs';
 import { SCENES } from '../web/src/data/scenes.js';
@@ -49,7 +49,7 @@ if (want('breath')) {
   await T.tap('마치기', { within: '.ctl2' }); await T.waitSel('.player', { gone: true }); await T.sleep(300); await back();
 }
 if (want('timer')) {
-  await T.tap('자유 명상', { within: '.tools' }); await T.waitSel('.page-layer'); await T.sleep(1000); await shot('40-timer-setup');
+  await T.tap('활력 타이머', { within: '.tools' }); await T.waitSel('.page-layer'); await T.sleep(1000); await shot('40-timer-setup');
   await T.tap('시작하기', { within: '.page' }); await T.waitSel('.player.timer'); await settle(2); await shot('41-timer');
   await T.tap('마치기', { within: '.ctl2' }); await T.waitSel('.player', { gone: true }); await T.sleep(300); await back();
 }
@@ -83,7 +83,7 @@ if (want('scenes')) {   // 1.2.0 에서 생긴 화면: 풍경 감상, 달, 풍�
   await T.tap('바다 이름 보기', { within: '.moonp-acts' }); await T.sleep(300);
   await page.evaluate(() => document.querySelector('.cal-grid').scrollIntoView({ block: 'end' })); await T.sleep(900); await shot('87-moon-cal');
   await back();
-  await T.tap('자유 명상', { within: '.tools' }); await T.wait('자유 명상', { within: '.page-head' });
+  await T.tap('활력 타이머', { within: '.tools' }); await T.wait('활력 타이머', { within: '.page-head' });
   await T.tap('시작하기', { within: '.page' }); await T.waitSel('.player.timer'); await T.sleep(1500);
   await T.tap('풍경', { within: '.ctl2' }); await T.waitSel('.sheet .scene-grid'); await T.sleep(1200); await shot('88-scene-pick');
   await page.mouse.click(195, 40); await T.waitSel('.sheet-wrap', { gone: true });

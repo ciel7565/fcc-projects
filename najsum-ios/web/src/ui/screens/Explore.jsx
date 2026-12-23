@@ -33,7 +33,7 @@ export function Explore() {
       <header class="top"><h1 class="top-title">둘러보기</h1></header>
       <label class="search">
         <Icon name="search" size={18} />
-        <input type="search" value={q} placeholder="제목이나 주제로 찾기" onInput={(e) => setQ(e.target.value)} aria-label="명상 찾기" />
+        <input type="search" value={q} placeholder="제목이나 주제로 찾기" onInput={(e) => setQ(e.target.value)} aria-label="깨우기 찾기" />
         {q && <button class="icon-btn sm" onClick={() => setQ('')} aria-label="지우기"><Icon name="x" size={16} /></button>}
       </label>
       <div class="hscroll filters">
@@ -41,7 +41,7 @@ export function Explore() {
       </div>
       {flat ? (
         found.length ? <div class="card list">{found.map((s) => <SessionRow s={s} sub={catById(s.cat).name + ' · ' + s.desc} />)}</div>
-          : <Empty icon="search" title={f === 'fav' && !kw ? '아직 즐겨찾기가 없어요' : '찾는 명상이 없어요'} body={f === 'fav' && !kw ? '명상을 열고 하트를 누르면 여기에 모입니다.' : '다른 낱말로 찾거나 조건을 바꿔 보세요.'} action="조건 지우기" onAction={() => { setQ(''); setF('all'); }} />
+          : <Empty icon="search" title={f === 'fav' && !kw ? '아직 즐겨찾기가 없어요' : '찾는 깨우기가 없어요'} body={f === 'fav' && !kw ? '깨우기를 열고 하트를 누르면 여기에 모입니다.' : '다른 낱말로 찾거나 조건을 바꿔 보세요.'} action="조건 지우기" onAction={() => { setQ(''); setF('all'); }} />
       ) : CATS.map((c) => {
         const list = SESSIONS.filter((s) => s.cat === c.id);
         return (

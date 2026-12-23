@@ -1,6 +1,6 @@
 # 낮숨 Android — najsum-android
 
-낮숨(Najsum) 안드로이드 앱 소스. 신체를 깨우는 태양 명상·호흡 앱 — 로그인·광고·인터넷 연결이 없습니다.
+낮숨(Najsum) 안드로이드 앱 소스. 신체를 깨우는 태양 깨우기·활력 호흡 앱 — 로그인·광고·인터넷 연결이 없습니다.
 
 ## 1.4.0 다국어 음성
 
@@ -12,7 +12,7 @@ iOS 코드는 [najsum-ios](https://github.com/ciel7565/najsum-ios) 리포에 있
 ## 버전
 
 - 패키지: `app.najsum`
-- 버전: **1.0.0** (versionCode **1**)
+- 버전: **1.2.0** (versionCode **3**)
 - minSdk **26** (Android 8.0) · targetSdk **36**
 - 권한: 알림(`POST_NOTIFICATIONS`), 포그라운드 서비스(미디어 재생), 부팅 후 재등록, 진동, 화면 깨우기. 정확한 알람 권한 없음(Play 정책). **인터넷 권한 없음.**
 

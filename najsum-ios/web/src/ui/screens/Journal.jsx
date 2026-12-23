@@ -28,7 +28,7 @@ function JItem({ j }) {
 }
 
 function JList({ list, kw }) {
-  if (!list.length) return kw ? <Empty icon="search" title="찾는 글이 없어요" body="다른 낱말로 찾아보세요." /> : <Empty icon="book" title="아직 쓴 일기가 없어요" body="명상을 마친 뒤 떠오른 것을 한 줄만 적어도 충분합니다. 일기는 이 기기에만 저장돼요." action="첫 일기 쓰기" onAction={() => nav.push('journalEdit', {})} />;
+  if (!list.length) return kw ? <Empty icon="search" title="찾는 글이 없어요" body="다른 낱말로 찾아보세요." /> : <Empty icon="book" title="아직 쓴 일기가 없어요" body="깨우기를 마친 뒤 떠오른 것을 한 줄만 적어도 충분합니다. 일기는 이 기기에만 저장돼요." action="첫 일기 쓰기" onAction={() => nav.push('journalEdit', {})} />;
   const groups = [];
   for (const j of list) {
     const d = new Date(j.at), key = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';

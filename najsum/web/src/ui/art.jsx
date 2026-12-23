@@ -12,22 +12,12 @@ function litPath(phase, r, c) {
   return { d, flip: p > 0.5 ? `translate(${2 * c},0) scale(-1,1)` : undefined };   // 기우는 달은 빛나는 면이 왼쪽
 }
 
-// 태양 원반: 낮숨의 상징. 빛살과 함께 그린다.
+// 태양 원반: 실사 일출 사진(img/sun.webp)을 동그랗게 오려 빛무리와 함께 보여 준다.
 export function Moon({ size = 96, phase = 0.5, plain }) {
-  const idr = useRef(0);
-  if (!idr.current) idr.current = ++moonSeq;
-  const gid = 'sg' + idr.current;
-  const rays = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2, r1 = 40, r2 = i % 2 ? 46 : 49;
-    return <line key={i} x1={50 + Math.cos(a) * r1} y1={50 + Math.sin(a) * r1} x2={50 + Math.cos(a) * r2} y2={50 + Math.sin(a) * r2} stroke="#FFB84D" stroke-width="3" stroke-linecap="round" />;
-  });
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} class="moon" aria-hidden="true">
-      <defs><radialGradient id={gid} cx="0.38" cy="0.34" r="0.8"><stop offset="0" stop-color="#FFF3B0" /><stop offset="0.55" stop-color="#FFC53D" /><stop offset="1" stop-color="#F07D18" /></radialGradient></defs>
-      {rays}
-      <circle cx="50" cy="50" r="34" fill={'url(#' + gid + ')'} />
-      <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,220,150,.7)" stroke-width="1.5" />
-    </svg>
+    <span class="sun-photo" style={{ width: size + 'px', height: size + 'px' }} aria-hidden="true">
+      <img src="img/sun.webp" alt="" decoding="async" />
+    </span>
   );
 }
 export function MoonGlyph({ phase = 0.5, size = 18 }) {

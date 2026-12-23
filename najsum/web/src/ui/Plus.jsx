@@ -49,7 +49,7 @@ function PlusSheet({ why, onClose }) {
         )}
         {on && !st.ok && (
           <div class="plus-buy">
-            {why === 'locked' && <p class="plus-lead">이 명상은 낮숨 플러스에 들어 있어요.</p>}
+            {why === 'locked' && <p class="plus-lead">이 깨우기는 낮숨 플러스에 들어 있어요.</p>}
             {st.why === 'expired' && <p class="plus-err">넣어 둔 코드의 기간이 끝났어요.</p>}
             <ul class="plus-benefits">{(cfg.benefits || []).map((b) => <li>{b}</li>)}</ul>
             {plans.map((p) => (

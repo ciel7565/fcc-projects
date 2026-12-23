@@ -6,7 +6,7 @@ import { useStore, actions, stats, weekSeries } from '../../store.js';
 import { BADGES, sessionById, catById } from '../../data/catalog.js';
 import { dateKey, fmtDur, fmtTimeK, WEEK, SLOT_LABEL } from '../../lib/util.js';
 
-const KIND = { guided: '안내 명상', story: '이야기', timer: '자유 명상', breath: '호흡' };
+const KIND = { guided: '깨우기 안내', story: '이야기', timer: '활력 타이머', breath: '호흡' };
 
 function NameEdit({ st }) {
   const [edit, setEdit] = useState(false);
@@ -52,7 +52,7 @@ export function Me() {
 
       <Section title="이번 7일">
         <div class="card pad">
-          <div class="week" role="img" aria-label={'지난 7일 명상 시간: ' + week.map((w) => WEEK[w.d.getDay()] + ' ' + w.min + '분').join(', ')}>
+          <div class="week" role="img" aria-label={'지난 7일 깨우기 시간: ' + week.map((w) => WEEK[w.d.getDay()] + ' ' + w.min + '분').join(', ')}>
             <i class="goal-line" style={{ bottom: 22 + (goal / max) * 96 + 'px' }}><span>목표 {goal}분</span></i>
             {week.map((w) => (
               <div class={'wcol' + (dateKey(w.d) === today ? ' today' : '')}>
@@ -126,7 +126,7 @@ export function FavoritesPage() {
     <Page title="즐겨찾기">
       {list.length > 1 && <Seg options={[{ id: 'recent', name: '최근 담은 순' }, { id: 'name', name: '이름순' }, { id: 'cat', name: '갈래순' }]} value={sort} onChange={(v) => actions.set('favSort', v)} small />}
       {list.length ? <div class="card list">{list.map((x) => <SessionRow s={x} />)}</div>
-        : <Empty icon="heart" title="아직 담은 명상이 없어요" body="명상을 열고 하트를 누르면 여기에 모입니다." action="둘러보기" onAction={() => nav.tab('explore')} />}
+        : <Empty icon="heart" title="아직 담은 깨우기가 없어요" body="깨우기를 열고 하트를 누르면 여기에 모입니다." action="둘러보기" onAction={() => nav.tab('explore')} />}
     </Page>
   );
 }
@@ -135,7 +135,7 @@ export function HistoryPage() {
   const st = useStore();
   const [n, setN] = useState(40);
   const list = st.history;
-  if (!list.length) return <Page title="기록"><Empty icon="list" title="아직 기록이 없어요" body="30초 넘게 머문 명상과 호흡이 여기에 남습니다." action="오늘의 명상 보기" onAction={() => nav.tab('home')} /></Page>;
+  if (!list.length) return <Page title="기록"><Empty icon="list" title="아직 기록이 없어요" body="30초 넘게 머문 깨우기와 호흡이 여기에 남습니다." action="오늘의 깨우기 보기" onAction={() => nav.tab('home')} /></Page>;
   const groups = [];
   for (const h of list.slice(0, n)) {
     const d = new Date(h.at), key = dateKey(d);

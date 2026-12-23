@@ -13,7 +13,7 @@ function sunStage(h) {
   if (h < 15) return ['한낮의 해', '가장 밝은 시간입니다. 처지면 짧게 걸어 보세요.'];
   if (h < 18) return ['오후 햇살', '오후 활력으로 처진 몸을 다시 깨워 보세요.'];
   if (h < 21) return ['저녁 빛', '가볍게 몸을 풀며 하루를 정리하기 좋은 때입니다.'];
-  return ['밤', '내일 아침을 위해 가볍게 스트레칭해 보세요.'];
+  return ['내일 아침 준비', '내일 아침을 위해 가볍게 스트레칭해 보세요.'];
 }
 export function MoonPage() {
   const now = useMemo(() => new Date(), []);

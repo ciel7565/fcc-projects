@@ -1,4 +1,4 @@
-// 풍경: 명상 화면에 깔 풍경 고르기, 그리고 풍경만 가만히 바라보는 화면
+// 풍경: 깨우기 화면에 깔 풍경 고르기, 그리고 풍경만 가만히 바라보는 화면
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons.jsx';
 import { Moon, Photo } from '../art.jsx';
@@ -25,9 +25,9 @@ export function SceneSheet() {
     </button>
   );
   return (
-    <Sheet title="명상 화면 풍경" onClose={() => nav.closeSheet()}>
-      <p class="hint">명상하는 동안 뒤에 펼쳐 둘 풍경입니다. ‘어울리게’는 명상마다 맞는 풍경을 골라 줍니다.</p>
-      <div class="scene-grid" role="radiogroup" aria-label="명상 화면 풍경">
+    <Sheet title="깨우기 화면 풍경" onClose={() => nav.closeSheet()}>
+      <p class="hint">깨우기를 하는 동안 뒤에 펼쳐 둘 풍경입니다. ‘어울리게’는 깨우기마다 맞는 풍경을 골라 줍니다.</p>
+      <div class="scene-grid" role="radiogroup" aria-label="깨우기 화면 풍경">
         {tile('auto', '어울리게', <span class="scene-thumb plain"><Icon name="scene" size={24} /></span>)}
         {tile('moon', '태양만', <span class="scene-thumb plain"><Moon size={46} phase={moonPhase().phase} /></span>)}
         {SCENES.map((g) => tile(g.id, g.name, <Photo scene={g.id} size="s" pos={'50% ' + fy(g, 0.63) + '%'} cls="scene-thumb" />))}
@@ -45,7 +45,7 @@ export function SceneryPage({ scene }) {
   useEffect(() => onTiltSeen(() => setTilts(true)), []);
   const timer = useRef(0);
   const g = sceneById(id);
-  const busy = ps.mode && ps.mode !== 'sound' && ps.status !== 'idle' && ps.status !== 'done';   // 명상 중에는 여기서 소리를 바꾸지 않는다
+  const busy = ps.mode && ps.mode !== 'sound' && ps.status !== 'idle' && ps.status !== 'done';   // 깨우기 중에는 여기서 소리를 바꾸지 않는다
   const mineSound = ps.mode === 'sound' && ps.title === g.name;
   const on = mineSound && ps.status === 'playing';
   useTick(on && ps.sleepEnds ? 20000 : 0);
@@ -73,7 +73,7 @@ export function SceneryPage({ scene }) {
           <div class="scenery-acts">
             {!busy && <button class={'chip-glass' + (on ? ' on' : '')} aria-pressed={on ? 'true' : 'false'} onClick={act(sound)}><Icon name="volume" size={15} />{on ? '소리 끄기' : '소리 켜기'}</button>}
             {on && <button class={'chip-glass' + (left ? ' on' : '')} onClick={act(() => player.setSleepTimer(SLEEP.find((m) => m > left + 2) || 0))}><Icon name="moon" size={15} />{left ? left + '분 뒤 꺼짐' : '타이머 끄기'}</button>}
-            <button class={'chip-glass' + (mine ? ' on' : '')} aria-pressed={mine ? 'true' : 'false'} onClick={act(() => actions.set('playerScene', mine ? 'auto' : g.id))}><Icon name={mine ? 'check' : 'scene'} size={15} />명상 배경으로</button>
+            <button class={'chip-glass' + (mine ? ' on' : '')} aria-pressed={mine ? 'true' : 'false'} onClick={act(() => actions.set('playerScene', mine ? 'auto' : g.id))}><Icon name={mine ? 'check' : 'scene'} size={15} />깨우기 배경으로</button>
           </div>
           <div class="scenery-strip" role="radiogroup" aria-label="풍경 고르기">
             {SCENES.map((s) => (

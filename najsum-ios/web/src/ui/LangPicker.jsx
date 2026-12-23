@@ -35,7 +35,7 @@ export function LangSheet({ onClose }) {
         ))}
       </div>
       <p class="lang-note">번역은 사람이 검수하지 않은 자동 번역이에요. 숫자는 화면 글이 번역된 정도이고, 번역이 없는 글은 영어나 한국어로 보여요.</p>
-      <p class="lang-note">명상 안내 음성은 지금은 한국어로만 나와요.</p>
+      <p class="lang-note">깨우기 안내 음성은 지금은 한국어로만 나와요.</p>
     </Sheet>
   );
 }

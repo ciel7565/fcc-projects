@@ -28,7 +28,7 @@ export function Onboarding() {
         <div class="onb-body">
           <h1>낮숨</h1>
           <p class="onb-lead">태양처럼 몸을 깨우는 시간</p>
-          <p>아침 깨우기와 오후 활력에 맞춘 짧은 안내 명상과 호흡, 활력 이야기, 직접 섞는 배경음을 담았습니다. 모든 것은 이 기기 안에서만 움직이고, 기록도 여기에만 남습니다.</p>
+          <p>아침 깨우기와 오후 활력에 맞춘 짧은 깨우기 안내과 호흡, 활력 이야기, 직접 섞는 배경음을 담았습니다. 모든 것은 이 기기 안에서만 움직이고, 기록도 여기에만 남습니다.</p>
           <div class="onb-lang"><LangButton /></div>
           <button class="btn moon block" onClick={() => setStep(1)}>시작하기</button>
         </div>

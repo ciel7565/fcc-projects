@@ -16,7 +16,7 @@ import { VOICE_STYLES, EMOTIONS, applyStyleEmotion, styleById, emotionById, tone
 import { WEEK, pad2, dateKey } from '../../lib/util.js';
 
 const MOTIONS = [{ id: 'rich', name: '풍부하게' }, { id: 'calm', name: '가볍게' }];
-const THEMES = [{ id: 'time', name: '시간 따라' }, { id: 'system', name: '기기 설정' }, { id: 'light', name: '밝게' }, { id: 'dark', name: '어둡게' }];
+const THEMES = [{ id: 'light', name: '아침빛' }];
 const GOALS = [5, 10, 15, 20, 30].map((m) => ({ id: m, name: m + '분' }));
 const KEEP = [0, 10, 20, 30, 45, 60].map((m) => ({ id: m, name: m ? m + '분' : '바로 끔' }));
 
@@ -33,7 +33,7 @@ function VoiceSection({ st }) {
   const s = st.settings;
   const previewOn = useRef(false);
   const test = async () => {
-    if (player.state.status !== 'idle') { nav.toast('명상이 끝난 뒤에 들어 볼 수 있어요'); return; }
+    if (player.state.status !== 'idle') { nav.toast('깨우기가 끝난 뒤에 들어 볼 수 있어요'); return; }
     previewOn.current = true;
     const cur = st.settings;
     const r = await P.tts.speak(sampleLine(), { rate: cur.rate, pitch: effectivePitch(cur), volume: cur.voiceVol, voice: cur.voiceId, lang: ttsLang() });
@@ -102,7 +102,7 @@ function DataSection() {
       <div class="card list">
         <Row icon="download" title="백업 파일 만들기" desc="기록·일기·설정을 파일 하나로 내보내요" onClick={() => { P.exportFile('najsum-backup-' + dateKey() + '.json', actions.exportJson()); if (!P.isNative) nav.toast('백업 파일을 만들었어요'); }} />
         <Row icon="upload" title="백업에서 복원" desc="내보낸 파일을 골라 되돌려요" onClick={pick} />
-        <Row icon="trash" title="모든 자료 지우기" desc="기록·일기·설정을 처음 상태로" onClick={() => nav.confirm({ title: '모든 자료를 지울까요?', body: '명상 기록, 일기, 즐겨찾기, 설정이 모두 사라지고 되돌릴 수 없어요. 먼저 백업해 두는 것을 권합니다.', ok: '모두 지우기', danger: true, onOk: () => { player.stop(); actions.reset(); nav.toast('처음 상태로 돌아왔어요'); } })} />
+        <Row icon="trash" title="모든 자료 지우기" desc="기록·일기·설정을 처음 상태로" onClick={() => nav.confirm({ title: '모든 자료를 지울까요?', body: '깨우기 기록, 일기, 즐겨찾기, 설정이 모두 사라지고 되돌릴 수 없어요. 먼저 백업해 두는 것을 권합니다.', ok: '모두 지우기', danger: true, onOk: () => { player.stop(); actions.reset(); nav.toast('처음 상태로 돌아왔어요'); } })} />
       </div>
       <p class="hint">모든 자료는 이 기기 안에만 저장되고 어디로도 보내지 않습니다. 앱을 지우면 함께 사라지니 가끔 백업해 두세요.</p>
     </Section>
@@ -119,34 +119,34 @@ export function SettingsPage() {
     <Page title="설정">
       <Section title="화면">
         <Seg options={THEMES} value={s.theme} onChange={(v) => actions.set('theme', v)} small />
-        <p class="hint">‘시간 따라’는 저녁 7시부터 아침 6시까지 어두운 화면으로 바뀝니다.</p>
+        <p class="hint">낮숨은 밤에도 밝은 아침 테마로 유지됩니다.</p>
         <h4>움직임 효과</h4>
         <Seg options={MOTIONS} value={s.motion === 'calm' ? 'calm' : 'rich'} onChange={(v) => actions.set('motion', v)} small />
         <p class="hint">‘풍부하게’는 살아 움직이는 풍경과 입체로 그린 태양, 화면 전환 움직임을 켭니다. ‘가볍게’는 그림을 멈춘 채로 보여 주어 배터리를 아낍니다.</p>
         <div class="card list"><Row icon="gem" title="낮숨 플러스" desc={plusLabel()} onClick={() => openPlus()} /></div>
         <div class="card list"><Row icon="globe" title="언어" desc={<span translate="no">{langName()}</span>} onClick={() => setLangOpen(true)} /></div>
         {langOpen && <LangSheet onClose={() => setLangOpen(false)} />}
-        <div class="card list"><Row icon="scene" title="명상 화면 풍경" desc={s.playerScene === 'moon' ? '태양만' : (SCENES.find((x) => x.id === s.playerScene) || { name: '어울리게' }).name} onClick={() => nav.sheet('sceneSet')} /></div>
+        <div class="card list"><Row icon="scene" title="깨우기 화면 풍경" desc={s.playerScene === 'moon' ? '태양만' : (SCENES.find((x) => x.id === s.playerScene) || { name: '어울리게' }).name} onClick={() => nav.sheet('sceneSet')} /></div>
       </Section>
       <VoiceSection st={st} />
-      <Section title="명상">
+      <Section title="깨우기">
         <div class="card list">
           <div class="row col"><span class="row-main"><b>기본 길이</b><span>문장 사이 쉬는 시간이 달라져요</span></span><Seg options={LENGTHS.map((l) => ({ id: l.id, name: l.name }))} value={s.lengthId} onChange={(v) => actions.set('lengthId', v)} small /></div>
-          <div class="row col"><span class="row-main"><b>종소리</b><span>시작과 끝, 자유 명상에서 울려요</span></span><Chips options={bells} value={s.bell} onChange={ring} /></div>
-          <Row title="안내 명상 시작 종" desc="첫 문장 전에 종을 한 번 울려요"><Toggle on={s.startBell} onChange={(v) => actions.set('startBell', v)} label="시작 종" /></Row>
+          <div class="row col"><span class="row-main"><b>종소리</b><span>시작과 끝, 활력 타이머에서 울려요</span></span><Chips options={bells} value={s.bell} onChange={ring} /></div>
+          <Row title="깨우기 안내 시작 종" desc="첫 문장 전에 종을 한 번 울려요"><Toggle on={s.startBell} onChange={(v) => actions.set('startBell', v)} label="시작 종" /></Row>
           <Row title="자막" desc="읽어 주는 문장을 화면에도 보여 줘요"><Toggle on={s.subtitles} onChange={(v) => actions.set('subtitles', v)} label="자막" /></Row>
           <div class="row col"><span class="row-main"><b>자막 크기</b><span>재생 화면 자막 글자 크기</span></span><Seg options={[{ id: 'small', name: '작게' }, { id: 'normal', name: '보통' }, { id: 'large', name: '크게' }]} value={s.subtitleSize || 'normal'} onChange={(v) => actions.set('subtitleSize', v)} small /></div>
-          <Row title="화면 켜 두기" desc="명상하는 동안 화면이 꺼지지 않아요"><Toggle on={s.keepAwake} onChange={(v) => actions.set('keepAwake', v)} label="화면 켜 두기" /></Row>
+          <Row title="화면 켜 두기" desc="깨우기를 하는 동안 화면이 꺼지지 않아요"><Toggle on={s.keepAwake} onChange={(v) => actions.set('keepAwake', v)} label="화면 켜 두기" /></Row>
           <Row title="진동" desc="호흡이 바뀔 때 짧게 알려요"><Toggle on={s.haptics} onChange={(v) => actions.set('haptics', v)} label="진동" /></Row>
           <Row title="호흡 안내음" desc="들숨엔 올라가고 날숨엔 내려가는 낮은 음"><Toggle on={s.breathTones} onChange={(v) => actions.set('breathTones', v)} label="호흡 안내음" /></Row>
-          <Row title="다음 명상 이어서" desc="끝나면 같은 갈래의 다음 명상을 이어서 재생해요"><Toggle on={!!s.autoNext} onChange={(v) => actions.set('autoNext', v)} label="다음 명상 이어서" /></Row>
+          <Row title="다음 깨우기 이어서" desc="끝나면 같은 갈래의 다음 깨우기을 이어서 재생해요"><Toggle on={!!s.autoNext} onChange={(v) => actions.set('autoNext', v)} label="다음 깨우기 이어서" /></Row>
           <div class="row col"><span class="row-main"><b>배경음 크기</b><span>{Math.round(s.ambientVol * 100)}%</span></span><Range value={s.ambientVol} min={0} max={1} step={0.05} label="배경음 크기" onInput={(v) => player.setAmbVol(v)} /></div>
-          <div class="row col"><span class="row-main"><b>기본 배경음</b><span>명상에 정해진 소리가 없을 때 써요</span></span>
+          <div class="row col"><span class="row-main"><b>기본 배경음</b><span>깨우기에 정해진 소리가 없을 때 써요</span></span>
             <select class="select" value={s.defaultAmbient} aria-label="기본 배경음" onChange={(e) => actions.set('defaultAmbient', e.target.value)}>
               <option value="">없음</option>{SOUNDS.map((x) => <option value={x.id}>{x.name}</option>)}
             </select>
           </div>
-          <div class="row col"><span class="row-main"><b>활력 명상 뒤 배경음</b><span>안내가 끝난 뒤 이만큼 더 흐르다 서서히 꺼져요</span></span><Chips options={KEEP} value={s.sleepKeepMin} onChange={(v) => actions.set('sleepKeepMin', v)} /></div>
+          <div class="row col"><span class="row-main"><b>활력 깨우기 뒤 배경음</b><span>안내가 끝난 뒤 이만큼 더 흐르다 서서히 꺼져요</span></span><Chips options={KEEP} value={s.sleepKeepMin} onChange={(v) => actions.set('sleepKeepMin', v)} /></div>
         </div>
       </Section>
       <Section title="하루 목표">
@@ -214,9 +214,9 @@ export function AboutPage() {
       <div class="about-head"><span class="about-mark" /><h2>낮숨</h2><p>태양처럼 몸을 깨우는 시간{info && info.version ? ' · ' + info.version : ''}</p></div>
       <div class="card pad prose">
         <h3>이 앱은</h3>
-        <p>혼자 쓰려고 만든 명상 앱입니다. 광고도, 로그인도, 인터넷 연결도 없습니다. 안내 글은 모두 새로 썼고, 배경음과 종소리는 기기 안에서 계산해 만들어 냅니다.</p>
+        <p>혼자 쓰려고 만든 깨우기 앱입니다. 광고도, 로그인도, 인터넷 연결도 없습니다. 안내 글은 모두 새로 썼고, 배경음과 종소리는 기기 안에서 계산해 만들어 냅니다.</p>
         <h3>알아 두세요</h3>
-        <p>낮숨은 마음을 쉬게 돕는 도구이며 진단이나 치료를 대신하지 않습니다. 명상 중에 불편함이 커지면 멈추고 눈을 뜬 채 쉬어 주세요. 운전 중이거나 주의가 필요한 일을 할 때는 쓰지 마세요.</p>
+        <p>낮숨은 마음을 쉬게 돕는 도구이며 진단이나 치료를 대신하지 않습니다. 깨우기 중에 불편함이 커지면 멈추고 눈을 뜬 채 쉬어 주세요. 운전 중이거나 주의가 필요한 일을 할 때는 쓰지 마세요.</p>
         <p>마음이 많이 힘들 때는 혼자 견디지 말고 도움을 청해 주세요. 한국에서는 자살예방 상담전화 <a href="tel:109">109</a>, 정신건강 위기상담전화 <a href="tel:15770199">1577-0199</a>로 24시간 연결됩니다. 위급하면 119로 전화하세요. (번호는 바뀔 수 있으니 보건복지부 안내를 확인하세요.)</p>
         <h3>서체</h3>
         <p>본문은 Pretendard (Kil Hyung-jin), 제목은 Gowun Batang (The Gowun Batang Project Authors), 숫자는 Cormorant Garamond (The Cormorant Project Authors)입니다. 모두 SIL Open Font License 1.1로 배포되는 서체이며, 허락 글 전문을 앱 꾸러미의 licenses 폴더에 함께 넣었습니다.</p>

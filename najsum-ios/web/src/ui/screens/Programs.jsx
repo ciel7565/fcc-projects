@@ -13,7 +13,7 @@ function Challenge() {
       <section class="card challenge">
         <span class="eyebrow">{CHALLENGE_DAYS}일 습관 만들기</span>
         <h3>하루 한 번, {CHALLENGE_DAYS}일 동안</h3>
-        <p>명상이든 호흡이든 하루에 한 번만 하면 도장이 찍힙니다. 빠진 날이 있어도 이어 갈 수 있어요.</p>
+        <p>깨우기든 호흡이든 하루에 한 번만 하면 도장이 찍힙니다. 빠진 날이 있어도 이어 갈 수 있어요.</p>
         <button class="btn sm" onClick={() => { actions.challengeStart(); nav.toast('오늘부터 ' + CHALLENGE_DAYS + '일을 시작해요'); }}>오늘부터 시작</button>
       </section>
     );
@@ -25,7 +25,7 @@ function Challenge() {
       <div class="stamps" aria-label={c.done + '일 완료'}>
         {c.stamps.map((s, i) => <span class={'stamp' + (s.ok ? ' ok' : '') + (s.today ? ' today' : '') + (s.past && !s.ok ? ' miss' : '')}>{s.ok ? <Icon name="check" size={13} sw={2.6} /> : i + 1}</span>)}
       </div>
-      <button class="link" onClick={() => nav.confirm({ title: c.finished ? '새로 시작할까요?' : '도전을 그만둘까요?', body: '지금까지의 도장은 사라지지만 명상 기록은 그대로 남습니다.', ok: c.finished ? '새로 시작' : '그만두기', danger: !c.finished, onOk: () => { if (c.finished) actions.challengeStart(); else actions.challengeStop(); } })}>{c.finished ? '새로 시작하기' : '그만두기'}</button>
+      <button class="link" onClick={() => nav.confirm({ title: c.finished ? '새로 시작할까요?' : '도전을 그만둘까요?', body: '지금까지의 도장은 사라지지만 깨우기 기록은 그대로 남습니다.', ok: c.finished ? '새로 시작' : '그만두기', danger: !c.finished, onOk: () => { if (c.finished) actions.challengeStart(); else actions.challengeStop(); } })}>{c.finished ? '새로 시작하기' : '그만두기'}</button>
     </section>
   );
 }

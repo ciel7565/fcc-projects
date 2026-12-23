@@ -97,7 +97,7 @@ export function Home() {
       </section>
 
       <div class="tools">
-        <button onClick={() => nav.push('timer')}><ToolGlyph kind="timer" /><span>자유 명상</span></button>
+        <button onClick={() => nav.push('timer')}><ToolGlyph kind="timer" /><span>활력 타이머</span></button>
         <button onClick={() => nav.push('breath')}><ToolGlyph kind="breath" /><span>호흡</span></button>
         <button onClick={() => nav.push('sounds')}><ToolGlyph kind="wave" /><span>소리</span></button>
         <button onClick={() => nav.push('scenery', { scene: hs })}><ToolGlyph kind="scene" /><span>풍경</span></button>
@@ -117,7 +117,7 @@ export function Home() {
       })()}
 
       {recent.length > 0 && (
-        <Section title="최근에 한 명상" more="기록" onMore={() => nav.push('history')}>
+        <Section title="최근에 한 깨우기" more="기록" onMore={() => nav.push('history')}>
           <div class="card list">{recent.map((id) => <SessionRow s={sessionById(id)} />)}</div>
         </Section>
       )}

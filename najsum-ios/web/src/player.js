@@ -1,5 +1,5 @@
 import { plusLocked, openPlus } from './plus.js';
-// 재생 조종부: 안내 명상 / 자유 명상(타이머) / 호흡 / 배경음 가운데 하나를 진행하고 기록한다
+// 재생 조종부: 깨우기 안내 / 활력 타이머(타이머) / 호흡 / 배경음 가운데 하나를 진행하고 기록한다
 import { useState, useEffect } from 'preact/hooks';
 import { engine } from './audio/engine.js';
 import { soundById } from './audio/sounds.js';
@@ -86,13 +86,13 @@ function tick() {
   }
 }
 
-// ── 안내 명상
+// ── 깨우기 안내
 // 안내가 끝난 뒤의 순서: 종 → tail초 기다림 → (잠들기 명상이면 keep초 더 들려준 뒤) fade초에 걸쳐 배경음을 줄이고 마침
 function endPlan() {
   const s = getState().settings;
   const bell = s.bell !== 'none' ? s.bell : '';
   const keep = st.sleep && st.amb && s.sleepKeepMin > 0 ? s.sleepKeepMin * 60 : 0;
-  return { bell, vol: s.bellVol == null ? 0.42 : s.bellVol, tail: bell ? 4.2 : 0.9, keep, fade: keep ? 45 : 8 };
+  return { bell, vol: s.bellVol == null ? 0.42 : s.bellVol, tail: bell ? 1.6 : 0.6, keep, fade: keep ? 20 : 4 };
 }
 async function startGuided(session, opt = {}) {
   if (plusLocked('sessions', session.id)) { openPlus('locked'); return; }   // 플러스 명상인데 아직 열지 않았으면 플러스 화면을 띄운다
@@ -108,8 +108,8 @@ async function startGuided(session, opt = {}) {
     if (tr.every(Boolean)) { items = items.map((it, i) => Object.assign({}, it, { t: tr[i] })); vlang = ttsLang(); }
   }
   const rate = s.rate * (session.pace || 1);   // pace: 이 명상만 더 천천히 읽는 배율
-  const ps = s.pauseScale == null ? 1.4 : s.pauseScale;   // 문장 사이 쉼 배율(차분한 기본 1.4)
-  items = items.map((it) => Object.assign({}, it, { p0: it.p, p: Math.round(it.p * ps) + 300 }));
+  const ps = s.pauseScale == null ? 0.7 : s.pauseScale;   // 깨우기 안내: 쉼은 짧게, 길어도 7초를 넘기지 않는다
+  items = items.map((it) => Object.assign({}, it, { p0: it.p, p: Math.min(7000, Math.round(it.p * ps) + 200) }));
   const cps = vlang === 'ko-KR' ? getState().ttsCal.cps : 5;
   starts = []; let acc = 0;
   for (const it of items) { starts.push(acc); acc += speakMs(it.t, cps, rate) + it.p; }
@@ -125,9 +125,9 @@ async function startGuided(session, opt = {}) {
   remember(id);
   engine.setTone(s.toneBright || 0);
   engine.setAmbientVolume(s.duckAmbient === false ? s.ambientVol : s.ambientVol * (s.duckLevel == null ? 0.55 : s.duckLevel), 0.05);   // 안내 음성이 배경음에 묻히지 않게 낮춘다
-  engine.setMix(amb ? { [amb]: 1 } : {}, 4);
-  let lead = 1400;
-  if (s.startBell && s.bell !== 'none') { engine.bell(s.bell, 0, s.bellVol == null ? 0.45 : s.bellVol); lead = 3400; }
+  engine.setMix(amb ? { [amb]: 1 } : {}, 1.5);
+  let lead = 500;
+  if (s.startBell && s.bell !== 'none') { engine.bell(s.bell, 0, s.bellVol == null ? 0.45 : s.bellVol); lead = 1600; }
   P.playback.start({ title: session.title, sub: cat.name, playing: true, id });
   P.keepAwake(s.keepAwake);
   startTick();
@@ -183,13 +183,13 @@ function parkPending() {
 }
 function retimeRemaining(s) {
   // 남은 문장의 쉼·예상 시각을 새 쉼 배율·빠르기로 다시 계산한다
-  const ps = s.pauseScale == null ? 1.4 : s.pauseScale;
+  const ps = s.pauseScale == null ? 0.7 : s.pauseScale;
   const cps = st.vlang === 'ko-KR' ? getState().ttsCal.cps : 5;
   st.rate = s.rate * (st.pace || 1);
   let acc = starts[st.idx] || 0;
   for (let i = st.idx; i < st.items.length; i++) {
     const it = st.items[i];
-    it.p = Math.round((it.p0 == null ? it.p : it.p0) * ps) + 300;
+    it.p = Math.min(7000, Math.round((it.p0 == null ? it.p : it.p0) * ps) + 200);
     starts[i] = acc;
     acc += speakMs(it.t, cps, st.rate) + it.p;
   }
@@ -234,7 +234,7 @@ function finishGuided(e) {
     set({ status: 'done', minimized: false, sleepEnds: keep ? Date.now() + (fadeAt + p.fade - clock()) * 1000 : 0, result: mkResult(logged, keep) });
     P.haptic('success');
     const s2 = getState().settings;
-    if (s2.autoNext && !st.sleep && st.sid) {   // 같은 갈래의 다음 명상을 5초 뒤 이어서 재생(잠들기 명상 제외)
+    if (s2.autoNext && !st.sleep && st.sid) {   // 같은 갈래의 다음 깨우기을 5초 뒤 이어서 재생(잠들기 명상 제외)
       const pool = SESSIONS.filter((x) => x.cat === (SESSIONS.find((y) => y.id === st.sid) || {}).cat);
       const nx = pool[(pool.findIndex((x) => x.id === st.sid) + 1) % pool.length];
       if (nx && nx.id !== st.sid) later(() => { if (my === token && st.status === 'done') startGuided(nx); }, 5000 / speed);
@@ -242,7 +242,7 @@ function finishGuided(e) {
   }, (Math.max(0, at + p.tail - clock()) * 1000) / speed);
 }
 
-// ── 자유 명상(타이머)·호흡 공통 마무리. tail: 끝난 뒤 배경음을 끄기까지의 여유(초)
+// ── 활력 타이머(타이머)·호흡 공통 마무리. tail: 끝난 뒤 배경음을 끄기까지의 여유(초)
 function finishSimple(tail) {
   const my = token, end = runT0 + st.dur;
   endAt = Math.min(clock(), end);
@@ -262,7 +262,7 @@ async function startTimer(opt) {
   const dur = Math.round((opt.min || 0) * 60), amb = opt.amb || '';
   begin();
   runT0 = clock() + 0.4;
-  set(Object.assign(idle(), { mode: 'timer', status: 'playing', kind: 'timer', title: '자유 명상', sub: dur ? opt.min + '분' : '시간 제한 없음', slot: slotOf(), amb, dur, interval: opt.intervalMin || 0 }));
+  set(Object.assign(idle(), { mode: 'timer', status: 'playing', kind: 'timer', title: '활력 타이머', sub: dur ? opt.min + '분' : '시간 제한 없음', slot: slotOf(), amb, dur, interval: opt.intervalMin || 0 }));
   await engine.unlock();
   if (my !== token) return;
   start0 = clock();
@@ -279,7 +279,7 @@ async function startTimer(opt) {
     if (dur) { engine.bell(bell, runT0 + dur, 0.6); engine.bell(bell, runT0 + dur + 2.6, 0.5); engine.bell(bell, runT0 + dur + 5.2, 0.45); }
   }
   if (dur) engine.planEnd(runT0 + dur + 6.5, 5, runT0 + dur);
-  P.playback.start({ title: '자유 명상', sub: st.sub, playing: true, id });
+  P.playback.start({ title: '활력 타이머', sub: st.sub, playing: true, id });
   P.keepAwake(s.keepAwake);
   startTick();
 }
@@ -442,7 +442,7 @@ export const player = {
     actions.set('ambientVol', v); // 실제 볼륨은 설정 실시간 반영이 덕킹까지 계산해 적용한다
     if (left > 5 && st.mode === 'sound') setSleepTimer(Math.max(0.1, (left - 30) / 60));
   },
-  // 마침 화면 닫기. 활력 명상 뒤 배경음이 이어지는 중이면 배경음 재생 상태로 넘긴다.
+  // 마침 화면 닫기. 활력 깨우기 뒤 배경음이 이어지는 중이면 배경음 재생 상태로 넘긴다.
   dismiss() {
     if (st.status !== 'done') return;
     if (st.result && st.result.keep && st.sleepEnds && engine.active.length) {
