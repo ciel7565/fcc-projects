@@ -1,4 +1,4 @@
-// 재생 엔진: 배경음 반복 재생·섞기, 종소리, 호흡 신호음, 서서히 줄이기(페이드)
+// 재생 엔진: 배경음 반복 재생·섞기, 호흡 신호음, 서서히 줄이기(페이드)
 // 웹·Android는 여기 있는 Web Audio 엔진을, iOS는 기기 쪽 재생기를 부리는 NativeEngine을 쓴다(맨 아래).
 import { SOUNDS, soundById } from './sounds.js';
 import { clamp } from '../lib/util.js';
@@ -208,15 +208,8 @@ class Engine {
   planEnd() {}
   warm() {}
 
-  // 종소리. when은 오디오 시계 기준 시각(0이면 지금). 울림이 남는 시간(초)을 돌려준다.
-  bell(type = 'bowl', when = 0, vol = 0.7) {
-    const ctx = this.ensure();
-    const t = Math.max(ctx.currentTime + 0.03, when || 0);
-    const b = buildBell(ctx, this.fxBus, type, t, vol);
-    this.fx.push({ nodes: b.nodes, out: b.out, end: t + b.maxD + 0.5 });
-    this.fx = this.fx.filter((x) => x.end > ctx.currentTime - 1);
-    return b.maxD;
-  }
+  // 안내. when은 오디오 시계 기준 시각(0이면 지금). 울림이 남는 시간(초)을 돌려준다.
+  bell() { return 0; }
   // 호흡 신호음: 들숨은 올라가는 음, 날숨은 내려가는 음
   tone(f0, f1, when, dur, vol = 0.12) {
     const ctx = this.ensure();

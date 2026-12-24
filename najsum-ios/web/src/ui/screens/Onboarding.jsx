@@ -7,11 +7,17 @@ import { actions, getState } from '../../store.js';
 import { P } from '../../platform.js';
 import { ttsLang, sampleLine } from '../../i18n.js';
 import { moonPhase } from '../../lib/util.js';
+import { speakGuide } from '../../voice-guide.js';
 
 const GOALS = [5, 10, 15, 20].map((m) => ({ id: m, name: m + '분' }));
 
 export function Onboarding() {
   const [step, setStep] = useState(0);
+  useEffect(() => {
+    speakGuide(['낮숨이에요. 태양처럼 몸을 깨우는 시간이에요. 기분을 고르고 몸을 깨우는 3분 아침 리프레시와 깨우기 안내를 목소리로 읽어 드려요.',
+      '어떻게 불러 드릴까요? 이름은 비워 둬도 돼요. 하루에 얼마쯤 머물지 골라요.',
+      '목소리를 한번 들어 볼까요? 들어 보기를 눌러 소리가 나는지 확인해요.'][step], { delay: 400 });
+  }, [step]);
   useEffect(() => { ui.onbBack = step > 0 ? () => { setStep(step - 1); return true; } : null; return () => { ui.onbBack = null; }; }, [step]);
   const [name, setName] = useState('');
   const [goal, setGoal] = useState(10);
@@ -51,7 +57,7 @@ export function Onboarding() {
           <p>안내는 기기에 들어 있는 고른 언어의 음성이 읽어 드립니다. 소리가 나는지 먼저 확인해 보세요.</p>
           <button class="btn ghost block on-night" onClick={test}>들어 보기</button>
           {heard === 'yes' && <p class="hint">잘 들렸다면 준비가 끝났어요. 빠르기와 목소리는 설정에서 바꿀 수 있습니다.</p>}
-          {heard === 'no' && <p class="hint">고른 언어의 음성을 찾지 못했어요. 그래도 자막과 종소리, 배경음으로 진행할 수 있고, 기기 설정에서 음성을 내려받으면 목소리가 나옵니다.</p>}
+          {heard === 'no' && <p class="hint">고른 언어의 음성을 찾지 못했어요. 그래도 자막과 배경음으로 진행할 수 있고, 기기 설정에서 음성을 내려받으면 목소리가 나옵니다.</p>}
           <button class="btn moon block" onClick={finish}>낮숨 시작하기</button>
         </div>
       )}

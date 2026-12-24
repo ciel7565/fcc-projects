@@ -9,6 +9,7 @@ import { lang, ttsLang, scriptLine } from './i18n.js';
 import { flatten, speakMs, LENGTHS, BREATHS, catById, SESSIONS } from './data/catalog.js';
 import { slotOf, syllables, pauseMarks, uid } from './lib/util.js';
 import { effectivePitch } from './voice-style.js';
+import { speakGuide } from './voice-guide.js';
 
 const speed = P.mock || 1;
 // iOS에서는 화면이 꺼지면 이 코드가 멈출 수 있다. 그래서 말·종·배경음 끄기의 "계획"을 시작할 때 기기 쪽에 넘겨 두고,
@@ -18,7 +19,7 @@ const nativeSpeech = () => NATIVE && !P.mock && !st.silent; // 기기 쪽이 말
 const idle = () => ({ mode: null, status: 'idle', kind: '', sid: '', title: '', sub: '', hue: 232, minimized: false, items: [], idx: 0, subtitle: '', totalMs: 0, posMs: 0, amb: '', mix: {}, sleep: false, silent: false, result: null, course: null, sleepEnds: 0, dur: 0, pos: 0, pat: null, cyc: 0, lengthId: '' });
 const st = idle();
 const subs = new Set();
-function set(patch) { Object.assign(st, patch); subs.forEach((f) => f()); }
+function set(patch) { Object.assign(st, patch); try { window.__najsumPlayer = { mode: st.mode, status: st.status }; } catch (e) {} subs.forEach((f) => f()); }
 export function usePlayer() {
   const [, s] = useState(0);
   useEffect(() => { const f = () => s((n) => n + 1); subs.add(f); return () => subs.delete(f); }, []);
@@ -76,12 +77,19 @@ function tick() {
     set({ posMs: Math.min(lim, starts[st.idx] + Math.max(0, performance.now() - itemWall) * speed) });
   } else if (st.mode === 'timer') {
     const pos = Math.max(0, clock() - runT0);
+    if (st.interval && pos > 0 && (!st.dur || pos < st.dur)) {
+      const mark = Math.floor(pos / (st.interval * 60));
+      if (mark > 0 && mark !== st.intervalMark) { st.intervalMark = mark; speakGuide((mark * st.interval) + '분 지났어요. 몸을 가볍게 풀어 봐요.', { force: true, kind: 'timer' }); }
+    }
     if (st.dur && pos >= st.dur) finishSimple(6.5); else set({ pos });
   } else if (st.mode === 'breath') {
     const pos = clock() - runT0;
     if (pos >= st.dur) { finishSimple(1.2); return; }
     const ph = breathPhase();
-    if (ph.i !== lastPhase) { lastPhase = ph.i; if (ph.i >= 0 && getState().settings.haptics && !document.hidden) P.haptic(ph.i === 0 ? 'medium' : 'light'); }
+    if (ph.i !== lastPhase) { lastPhase = ph.i;
+      if (ph.i >= 0 && getState().settings.haptics && !document.hidden) P.haptic(ph.i === 0 ? 'medium' : 'light');
+      if (ph.i >= 0 && !document.hidden) speakGuide(['들이쉬어요.', '멈추세요.', '내쉬어요.', '멈추세요.'][ph.i], { force: true, kind: 'breath' });
+    }
     set({ pos: Math.max(0, pos) });
   }
 }
@@ -127,7 +135,6 @@ async function startGuided(session, opt = {}) {
   engine.setAmbientVolume(s.duckAmbient === false ? s.ambientVol : s.ambientVol * (s.duckLevel == null ? 0.55 : s.duckLevel), 0.05);   // 안내 음성이 배경음에 묻히지 않게 낮춘다
   engine.setMix(amb ? { [amb]: 1 } : {}, 1.5);
   let lead = 500;
-  if (s.startBell && s.bell !== 'none') { engine.bell(s.bell, 0, s.bellVol == null ? 0.45 : s.bellVol); lead = 1600; }
   P.playback.start({ title: session.title, sub: cat.name, playing: true, id });
   P.keepAwake(s.keepAwake);
   startTick();
@@ -220,7 +227,7 @@ function finishGuided(e) {
   const at = byDevice ? e.at : clock();
   endAt = at;
   set({ status: 'ending', posMs: st.totalMs, subtitle: '' });
-  if (p.bell && !byDevice) engine.bell(p.bell, at, p.vol);
+  
   later(() => {
     if (my !== token) return;
     const logged = logRun(true, byDevice ? e.wall : 0);
@@ -233,6 +240,7 @@ function finishGuided(e) {
     clearInterval(tickId);
     set({ status: 'done', minimized: false, sleepEnds: keep ? Date.now() + (fadeAt + p.fade - clock()) * 1000 : 0, result: mkResult(logged, keep) });
     P.haptic('success');
+    speakGuide(st.title + '을 마쳤어요. 오늘도 몸을 잘 깨웠어요.', { force: true });
     const s2 = getState().settings;
     if (s2.autoNext && !st.sleep && st.sid) {   // 같은 갈래의 다음 깨우기을 5초 뒤 이어서 재생(잠들기 명상 제외)
       const pool = SESSIONS.filter((x) => x.cat === (SESSIONS.find((y) => y.id === st.sid) || {}).cat);
@@ -254,6 +262,7 @@ function finishSimple(tail) {
     clearInterval(tickId);
     set({ status: 'done', minimized: false, result: mkResult(logged, false) });
     P.haptic('success');
+    speakGuide(st.mode === 'breath' ? '호흡을 마쳤어요. 몸이 조금 더 깨어났어요.' : '시간이 다 됐어요. 천천히 눈을 뜨고 몸을 풀어 봐요.', { force: true, kind: st.mode === 'breath' ? 'breath' : 'timer' });
   }, Math.max(0, end + tail - clock()) * 1000);
 }
 async function startTimer(opt) {
@@ -271,17 +280,11 @@ async function startTimer(opt) {
   engine.setAmbientVolume(s.ambientVol, 0.05);
   engine.setMix(amb ? { [amb]: 1 } : {}, 2.5);
   runT0 = start0 + 0.4;
-  const bell = s.bell === 'none' ? null : s.bell;
-  if (bell) {
-    engine.bell(bell, runT0, 0.6);
-    const limit = dur || 3 * 3600;
-    if (opt.intervalMin) for (let t = opt.intervalMin * 60; t < limit - 5; t += opt.intervalMin * 60) engine.bell('chime', runT0 + t, 0.4);
-    if (dur) { engine.bell(bell, runT0 + dur, 0.6); engine.bell(bell, runT0 + dur + 2.6, 0.5); engine.bell(bell, runT0 + dur + 5.2, 0.45); }
-  }
-  if (dur) engine.planEnd(runT0 + dur + 6.5, 5, runT0 + dur);
+    if (dur) engine.planEnd(runT0 + dur + 6.5, 5, runT0 + dur);
   P.playback.start({ title: '활력 타이머', sub: st.sub, playing: true, id });
   P.keepAwake(s.keepAwake);
   startTick();
+  speakGuide('활력 타이머를 시작해요. ' + (dur ? opt.min + '분 동안 몸을 깨워요.' : '시간 제한 없이 진행해요.') + (opt.intervalMin ? ' ' + opt.intervalMin + '분마다 목소리로 알려 드려요.' : ''), { force: true, kind: 'timer' });
 }
 async function startBreath(opt) {
   await halt(true);
@@ -303,7 +306,7 @@ async function startBreath(opt) {
   engine.setAmbientVolume(s.ambientVol, 0.05);
   engine.setMix(amb ? { [amb]: 1 } : {}, 2.5);
   runT0 = start0 + 3.2; // 3초 준비
-  if (s.breathTones) for (let k = 0; k < n; k++) {
+  if (false) for (let k = 0; k < n; k++) {
     const c0 = runT0 + k * cyc;
     engine.tone(196, 294, c0, pat.ph[0], 0.09);
     engine.tone(294, 196, c0 + pat.ph[0] + pat.ph[1], pat.ph[2], 0.09);
@@ -312,6 +315,7 @@ async function startBreath(opt) {
   P.playback.start({ title: pat.name, sub: '호흡', playing: true, id });
   P.keepAwake(true);
   startTick();
+  speakGuide(pat.name + ' 호흡을 시작해요. 목소리를 따라 들이쉬고 내쉬어요.', { force: true, kind: 'breath' });
 }
 // 현재 호흡 단계: {pre}(시작 전 남은 초) 또는 {i: 0들숨 1멈춤 2날숨 3멈춤, p: 진행률, left: 남은 초, cycle}
 function breathPhase() {
@@ -357,6 +361,7 @@ async function pause() {
   } else { P.tts.stop(); await engine.suspend(); }
   set({ status: 'paused' });
   P.playback.update({ title: st.title, sub: st.sub, playing: false });
+  if (speakGuide('잠시 멈췄어요.', { force: true }) && st.mode === 'guided') needSpeak = true; // 이을 때 현재 문장부터 다시 읽는다
 }
 async function resume() {
   if (st.status !== 'paused') return;
@@ -365,6 +370,7 @@ async function resume() {
   if (cont) itemWall += performance.now() - pausedWall;
   set({ status: 'playing' });
   if (st.mode === 'guided' && !cont) speakFrom(st.idx);
+  else if (st.mode !== 'guided') speakGuide('계속해요.', { force: true });
   P.playback.update({ title: st.title, sub: st.sub, playing: true });
 }
 // 잠금 화면·이어폰 버튼, 전화 같은 끼어들기(iOS)는 기기 쪽이 이미 멈추거나 이어 놓고 알려 준다. 화면 상태만 따라간다.

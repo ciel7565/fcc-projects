@@ -616,7 +616,6 @@ export const SOUNDS = [
   { id: 'white', group: 'noise', name: '화이트 노이즈', desc: '모든 음역이 고르게 섞인 잡음', icon: 'noise', hue: 220, layers: [L(white, 14, 1.5, 32000)] },
   { id: 'pink', group: 'noise', name: '핑크 노이즈', desc: '낮은 음이 조금 더 많은 부드러운 잡음', icon: 'noise', hue: 330, layers: [L(pink, 15, 1.5, 32000)] },
   { id: 'brown', group: 'noise', name: '브라운 노이즈', desc: '먼 폭포처럼 낮고 깊은 잡음', icon: 'noise', hue: 30, layers: [L(brown, 16, 1.5, 24000)] },
-  { id: 'bowl', group: 'music', name: '싱잉볼', desc: '길게 번지는 금속 그릇의 울림', icon: 'bowl', hue: 44, layers: [L(bowls, 36, 4, 24000, { peak: 0.5 })] },
   { id: 'dawnmist', group: 'music', name: '아침 안개', desc: '느리게 바뀌는 화음과 맑은 음', icon: 'music', hue: 205, layers: [L((h) => pads(h, CH_DAWN, 12, 0.5, 1100), 48, 6, 24000), L((h) => sparkle(h, [72, 74, 76, 79, 81, 84], 2.5, 6, 0.12, 2.6, 0.45), 41, 5, 24000, { peak: 0.3, gain: 1 })] },
   { id: 'deepnight', group: 'music', name: '아침 햇살', desc: '밝은 지속음 위로 반짝이는 음', icon: 'music', hue: 42, layers: [L((h) => drone(h, [50, 57, 62], 0.5), 32, 4, 24000), L((h) => sparkle(h, [62, 65, 67, 69, 72, 74, 77], 3, 7, 0.14, 4, 0.6), 53, 6, 24000, { peak: 0.32, gain: 1 })] },
   { id: 'starlight', group: 'music', name: '햇살 반짝임', desc: '메아리를 남기며 떨어지는 밝은 음들', icon: 'music', hue: 45, layers: [L(arps, 44, 5, 24000, { peak: 0.4 }), L((h) => drone(h, [52, 59], 0.4), 20, 3, 24000, { gain: 0.5 })] },

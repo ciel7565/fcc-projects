@@ -18,13 +18,15 @@ import { PlayerOverlay, MiniPlayer } from './ui/screens/Player.jsx';
 import { Onboarding } from './ui/screens/Onboarding.jsx';
 import { SceneryPage, SceneSheet } from './ui/screens/Scenery.jsx';
 import { MoonPage } from './ui/screens/MoonPage.jsx';
+import { RefreshPage, RefreshCalendarPage } from './ui/screens/Refresh.jsx';
 import { setCovered } from './fx/gl.js';
 import { motion } from './fx/motion.js';
 import { setLang, guessLang, onLang } from './i18n.js';
 import { PlusHost } from './ui/Plus.jsx';
+import { installVoiceGuide, speakGuide } from './voice-guide.js';
 
 const TABS = [['home', '오늘', 'today', Home], ['explore', '둘러보기', 'compass', Explore], ['programs', '과정', 'path', Programs], ['journal', '일기', 'book', Journal], ['me', '나', 'user', Me]];
-const PAGES = { category: CategoryPage, course: CoursePage, journalEdit: JournalEdit, badges: BadgesPage, favorites: FavoritesPage, history: HistoryPage, settings: SettingsPage, reminders: RemindersPage, about: AboutPage, timer: TimerPage, breath: BreathPage, sounds: SoundsPage, scenery: SceneryPage, moon: MoonPage };
+const PAGES = { category: CategoryPage, course: CoursePage, journalEdit: JournalEdit, badges: BadgesPage, favorites: FavoritesPage, history: HistoryPage, settings: SettingsPage, reminders: RemindersPage, about: AboutPage, timer: TimerPage, breath: BreathPage, sounds: SoundsPage, scenery: SceneryPage, moon: MoonPage, refresh: RefreshPage, refreshCal: RefreshCalendarPage };
 
 function themeOf() {
   // 낮숨은 달숨과 반대인 아침 앱이라 밤에도 밝은 아침 테마를 유지한다.
@@ -68,6 +70,16 @@ function App() {
   const ps = usePlayer();
   useEffect(applyTheme);
   useEffect(() => { const id = setInterval(applyTheme, 60000); return () => clearInterval(id); }, []);
+  // 모든 부분 음성 안내: 알림 문구·확인 창·화면 이동을 목소리로 읽어 준다
+  const toastKey = u.toast ? u.toast.key : 0;
+  useEffect(() => { if (u.toast) speakGuide(u.toast.msg, { delay: 450 }); }, [toastKey]);
+  const confirmKey = u.confirm ? (u.confirm.title || '') + (u.confirm.body || '') : '';
+  useEffect(() => { if (u.confirm) speakGuide([u.confirm.title, u.confirm.body].filter(Boolean).join('. '), { delay: 350 }); }, [confirmKey]);
+  const topName = nav.top() ? nav.top().name : '';
+  useEffect(() => {
+    const names = { home: '오늘 화면이에요.', explore: '둘러보기 화면이에요.', programs: '과정 화면이에요.', journal: '일기 화면이에요.', me: '나 화면이에요.' };
+    if (!topName && names[u.tab]) speakGuide(names[u.tab], { delay: 500 });
+  }, [u.tab, topName]);
   if (!st.onboarded) return <Onboarding />;
   const Tab = (TABS.find((t) => t[0] === u.tab) || TABS[0])[3];
   const mini = ps.mode && ps.status !== 'idle' && ps.status !== 'done' && (ps.mode === 'sound' || ps.minimized);
@@ -113,13 +125,19 @@ async function boot() {
   window.addEventListener('pagehide', flush);
   P.reminders.set(getState().reminders);
   recoverPending();
-  engine.warm([getState().settings.bell, 'chime']);
+  
   document.documentElement.classList.add('k-' + P.kind);
   applyTheme(); // 첫 화면이 그려지기 전에 밝기·움직임 수준을 정해 둔다
   // 고른 언어(없으면 기기 언어)의 번역 꾸러미를 먼저 불러 첫 화면부터 그 언어로 보이게 한다. 늦어지면 기다리지 않는다.
   const want = getState().settings.lang || guessLang();
   if (want !== 'ko') await Promise.race([setLang(want), new Promise((r) => setTimeout(r, 1200))]);
   onLang(() => update(() => {}));   // 언어가 바뀌면 화면을 다시 그린다(직접 번역해 쓰는 곳들이 따라오게)
+  installVoiceGuide();
   render(<App />, document.getElementById('app'));
+  // 앱을 열면 인사와 오늘 할 일을 목소리로 알려 준다(설정에서 끌 수 있다)
+  if (getState().onboarded) {
+    const nm = getState().profile.name;
+    setTimeout(() => speakGuide((nm ? nm + '님, ' : '') + '낮숨이에요. 기분을 고르고 몸을 깨우는 3분 아침 리프레시를 시작해 볼까요? 모든 화면은 목소리로 안내해 드려요.'), 900);
+  }
 }
 boot();

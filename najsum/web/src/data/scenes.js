@@ -13,7 +13,7 @@ const LIST = [
   ['ripple', '햇살 물결', 0.6, 0.6, { stream: 0.6, stillwater: 0.5 }],
   ['snow-night', '햇살 숲', 0.56, 0.6, { birds: 0.5, wind: 0.4 }],
   ['rain-window', '햇살 창가', 0.5, 0.5, { birds: 0.35, dawnmist: 0.35 }],
-  ['moon-jar', '햇살 항아리', [0.55, 0.6], 0.5, { bowl: 0.5, birds: 0.3 }],
+  ['moon-jar', '햇살 항아리', [0.55, 0.6], 0.5, { birds: 0.5, stream: 0.3 }],
   ['sunbeam', '볕 드는 방', 0.5, 0.5, { birds: 0.4, dawnmist: 0.4 }],
   ['sand', '햇살 모래 정원', 0.55, 0.5, { wind: 0.4, stillwater: 0.4 }],
 ];

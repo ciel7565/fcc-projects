@@ -5,7 +5,7 @@ import { nav } from '../ui.js';
 import { useStore, actions } from '../../store.js';
 import { BREATHS } from '../../data/catalog.js';
 import { SOUNDS, SOUND_GROUPS } from '../../audio/sounds.js';
-import { engine, BELL_LIST } from '../../audio/engine.js';
+import { engine } from '../../audio/engine.js';
 import { player, usePlayer } from '../../player.js';
 import { josa } from '../../lib/util.js';
 
@@ -18,23 +18,21 @@ export function TimerPage() {
   const [min, setMin] = useState(st.settings.timerMin == null ? 10 : st.settings.timerMin);
   const [iv, setIv] = useState(st.settings.timerIv || 0);
   const [amb, setAmb] = useState(st.settings.defaultAmbient || '');
-  const bell = BELL_LIST.find((b) => b.id === st.settings.bell);
   const step = (d) => setMin(Math.max(1, Math.min(180, (min || 0) + d)));
   const start = () => { actions.set('timerMin', min); actions.set('timerIv', iv); player.startTimer({ min, intervalMin: iv, amb }); };
   return (
     <Page title="활력 타이머">
-      <p class="lead">안내 없이 조용히 앉는 시간입니다. 시작과 끝을 종소리로 알려 드려요.</p>
+      <p class="lead">몸을 깨우는 시간입니다. 시작·중간·끝을 목소리로 알려 드려요.</p>
       <div class="stepper">
         <button class="icon-btn ring" onClick={() => step(-1)} disabled={!min || min <= 1} aria-label="1분 줄이기">−</button>
         <div class="stepper-val" aria-live="polite">{min ? <><b>{min}</b><span>분</span></> : <b class="sm">제한 없음</b>}</div>
         <button class="icon-btn ring" onClick={() => step(1)} aria-label="1분 늘리기">+</button>
       </div>
       <Chips options={T_PRESETS.map((m) => ({ id: m, name: m + '분' })).concat([{ id: 0, name: '제한 없음' }])} value={min} onChange={setMin} />
-      <h4>중간 종 <small>정한 간격마다 맑은 차임이 한 번 울려요</small></h4>
+      <h4>중간 음성 안내 <small>정한 간격마다 목소리로 알려 드려요</small></h4>
       <Chips options={IV} value={iv} onChange={setIv} />
       <h4>배경음</h4>
       <AmbPicker value={amb} onChange={setAmb} />
-      <p class="hint">종소리: {bell ? bell.name : '끔'} · 설정에서 바꿀 수 있어요</p>
       <button class="btn block" onClick={start}><Icon name="play" size={16} />시작하기</button>
     </Page>
   );
@@ -51,7 +49,7 @@ export function BreathPage() {
   const start = () => { actions.set('breathId', id); actions.set('breathMin', min); if (own) actions.set('breathCustom', ph); player.startBreath({ id, min, amb, ph: own ? ph : undefined }); };
   return (
     <Page title="호흡">
-      <p class="lead">커지고 작아지는 빛을 따라 숨을 쉽니다. 숫자는 초입니다.</p>
+      <p class="lead">커지고 작아지는 빛과 목소리를 따라 숨을 쉽니다. 들이쉬어요, 내쉬어요를 단계마다 읽어 드려요.</p>
       <div class="radio-list" role="radiogroup" aria-label="호흡 방법">
         {BREATHS.map((b) => (
           <button role="radio" aria-checked={b.id === id ? 'true' : 'false'} class={'radio-card' + (b.id === id ? ' on' : '')} onClick={() => setId(b.id)}>

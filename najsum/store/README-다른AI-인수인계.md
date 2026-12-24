@@ -1,63 +1,20 @@
-# 낮숨 스토어 등록 인수인계 (다른 AI용)
-
-이 문서만 보고 낮숨을 **ONE Store**와 **Google Play**에 신규 등록할 수 있게 정리했다.
-낮숨은 아직 어느 스토어에도 등록된 적 없는 신규 앱이다. 기존 상품 수정이 아니라 **새 상품/새 앱 생성**부터 시작한다.
-
-## 1. 앱 기본 정보
-
-- 앱 이름: 낮숨
-- 패키지: `app.najsum`
-- 버전: **1.2.1 / versionCode 4** (최신본, 이것만 등록)
-- minSdk 26, targetSdk 36
-- 가격: 무료
-- 카테고리: 건강/운동 (없으면 라이프스타일)
-- 개발자: Chan ung Jeon / ONE Store ID `ciel7565`
-- 연락처 이메일: jcw7565@gmail.com
-- 광고 없음, 인앱결제 없음(낮숨 플러스 기본 꺼짐, 가짜 결제 화면 없음), 로그인 없음
-- 개인정보 수집·공유 없음, 인터넷 권한 없음
-
-## 2. 등록 파일 (전부 이 저장소에 있음)
-
-### AAB (스토어 업로드용, 서명 완료)
-- 폴더: https://github.com/ciel7565/fcc-projects/tree/main/najsum/releases/1.2.1-code4
-- 파일: `najsum-1.2.1-code4.aab`
-- raw: https://raw.githubusercontent.com/ciel7565/fcc-projects/main/najsum/releases/1.2.1-code4/najsum-1.2.1-code4.aab
-- 같은 폴더에 설치 확인용 `najsum-1.2.1-code4.apk`와 `SHA256SUMS.txt`도 있다. 업로드 전 해시 대조 권장.
-- **서명 키파일은 없다. 이미 서명된 AAB라 업로드에 키파일이 필요 없다. 키파일을 요구하거나 새로 만들지 마라.**
-
-### 이미지
-- 폴더: https://github.com/ciel7565/fcc-projects/tree/main/najsum/screenshots
-- `screenshot-1.jpg` ~ `screenshot-4.jpg` (1080x1920) — 폰 스크린샷, 2장 이상 요구 충족
-- `najsum-icon-512.png` (512x512) — 앱 아이콘
-- `najsum-feature-1024x500.jpg` (1024x500) — Google Play 피처 그래픽
-- `najsum-feature-1024x578.jpg` (1024x578) — ONE Store 대표 이미지 규격용
-- 주의: 실사 사진 기반 UI 재현 렌더이며 실기기 캡처가 아니다.
-
-### 등록 문구
-- 같은 폴더(`najsum/store/`)의 `스토어-등록정보.md`에 앱 이름·짧은 설명·긴 설명·업데이트 정보·연령등급 답안·데이터 보안 답안을 복사해 넣을 수 있게 정리해 뒀다.
-- 개인정보처리방침 공개 URL: **https://ciel7565.github.io/app-privacy/najsum.html** (게시 완료, 200 확인). 스토어 등록 시 이 주소를 그대로 넣는다. 원본 파일은 `najsum/store/najsum-privacy.html`.
-
-## 3. ONE Store 등록 순서
-
-1. ONEconsole(https://onestore.co.kr 또는 개발자센터)에서 개발자 `ciel7565`로 로그인. **로그인은 jeon 본인이 해야 한다** — 저장된 비밀번호는 거부된 이력이 있어 재시도하면 계정 잠금 위험이 있다.
-2. 새 상품 등록 → 기본정보: 앱 이름 낮숨, 카테고리 건강/운동(또는 라이프스타일), 무료.
-3. 바이너리: 위 AAB 업로드. 업로드 100% 후 오류가 나면 파일 문제가 아닐 수 있으니, 판매정보를 먼저 저장한 뒤 바이너리가 이미 등록됐는지 확인하고, 없을 때만 반대 방식(드래그↔파일선택)으로 한 번만 재시도한다. 반복 실패하면 상품번호와 시각을 들고 ONE Store에 문의한다.
-4. 스크린샷 4장, 아이콘, 대표 이미지(1024x578) 등록.
-5. 연령등급 설문: 전부 없음/아니오 (폭력·선정성·도박·사용자생성콘텐츠·광고·인앱결제·개인정보 수집 없음) → 전체 이용가.
-6. **저장 버튼은 jeon 본인이 직접 눌러야 반영된다.** 자동 클릭 저장은 반영되지 않은 이력이 있다. 입력한 탭을 새로고침하거나 다른 탭으로 이동하면 입력이 날아간다 — 전부 입력한 뒤 jeon에게 저장 클릭을 요청하고, 검증요청 접수 메일이 왔는지로 접수 여부를 확인한다.
-
-## 4. Google Play 등록 순서
-
-1. Play Console 개발자 계정 Chan ung Jeon으로 로그인 (jeon 본인 로그인/폰 승인 필요할 수 있음).
-2. 앱 만들기: 이름 낮숨, 무료, 앱(게임 아님).
-3. 스토어 등록정보: 짧은/긴 설명, 아이콘 512, 피처 1024x500, 폰 스크린샷 4장 — 전부 위 파일/문서 사용.
-4. 앱 콘텐츠 선언: 개인정보처리방침 URL, 광고 없음, 데이터 보안 = 수집·공유 없음, 콘텐츠 등급 설문 전부 없음/아니오, 타겟층 성인/전체, 뉴스 앱 아님, 코로나19 앱 아님.
-5. 프로덕션 또는 비공개 테스트 트랙에 AAB 업로드. 개인 개발자 계정은 프로덕션 출시 전 비공개 테스트 요건(테스터 12명 이상 14일)이 있을 수 있으니, 막히면 비공개 테스트(Alpha)부터 올리고 opt-in 링크를 jeon에게 전달한다.
-6. Play 앱 서명: 신규 앱은 Google Play 앱 서명에 등록된다. 업로드 키 관련 화면에서 키파일을 요구받으면 jeon에게 확인받는다 — 임의로 새 키를 만들지 마라.
-
-## 5. 주의
-
-- 실기기 화면·음성·알림 확인은 아직 안 됐다. 등록 후 jeon 실기기 확인이 필요하다.
-- IPA 없음 (Apple Developer 멤버십 없음, iOS 소스만 `najsum-ios/`에 동기화).
-- 소스: 안드로이드 `najsum/`, iOS `najsum-ios/` (같은 저장소).
-- 이 저장소는 공개(public)다. 서명된 APK/AAB와 이미지가 누구나 다운로드 가능하다 — jeon이 다른 AI 등록용으로 명시적으로 올린 것이다.
+# 다른 AI 인수인계 — 낮숨 2.1.0 code7 스토어 업로드
+## 파일 위치 (이 저장소)
+- Google Play용 AAB: najsum/releases/2.1.0-code7/najsum-2.1.0-code7.aab
+- ONE Store용 APK: najsum/releases/2.1.0-code7/najsum-2.1.0-code7.apk
+- 등록정보: najsum/store/스토어-등록정보.md
+- 스크린샷·아이콘·피처: najsum/screenshots/
+- 개인정보처리방침 URL: https://ciel7565.github.io/app-privacy/najsum.html
+## Google Play
+1. Play Console 개발자 Chan ung Jeon, 앱 낮숨(app.najsum) — 아직 미등록이면 새 앱 생성(무료, 한국어).
+2. AAB 업로드, 스토어 등록정보·스크린샷·아이콘·피처 입력, 개인정보 URL 입력.
+3. 데이터 보안: 수집·공유 없음. 광고 없음. 타겟 연령 전체.
+4. 비공개 테스트 또는 프로덕션 제출 전 jeon 확인.
+## ONE Store
+1. ONEconsole 개발자 ciel7565, 낮숨 기존 상품에 새 버전으로 APK 업로드(새 상품 만들지 말 것). 검증 중이면 결과 후 교체.
+2. 피처 이미지는 1024x578 사용. 저장 후 jeon이 직접 저장 클릭해야 유지됨.
+3. 검증요청 전 jeon 확인.
+## 주의
+- 서명키는 없습니다. 서명된 APK/AAB만 사용하세요. 키를 요구하지 마세요.
+- 치료·효과 표현 금지. 실기기 미확인.
+- 로그인·결제·본인인증은 jeon 본인만.

@@ -88,7 +88,7 @@ export function Me() {
         <Row icon="heart" title="즐겨찾기" desc={st.favorites.length + '편'} onClick={() => nav.push('favorites')} />
         <Row icon="list" title="기록" desc={s.sessions + '번'} onClick={() => nav.push('history')} />
         <Row icon="bell" title="알림" desc={st.reminders.filter((r) => r.enabled).length ? st.reminders.filter((r) => r.enabled).map((r) => r.label).join(', ') : '꺼짐'} onClick={() => nav.push('reminders')} />
-        <Row icon="sliders" title="설정" desc="화면, 목소리, 종소리, 백업" onClick={() => nav.push('settings')} />
+        <Row icon="sliders" title="설정" desc="화면, 목소리, 백업" onClick={() => nav.push('settings')} />
         <Row icon="info" title="낮숨 정보" onClick={() => nav.push('about')} />
       </div>
     </div>

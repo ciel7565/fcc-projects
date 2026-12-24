@@ -8,10 +8,11 @@ import { openPlus, plusLabel } from '../../plus.js';
 import { useStore, actions } from '../../store.js';
 import { LENGTHS } from '../../data/catalog.js';
 import { SOUNDS } from '../../audio/sounds.js';
-import { engine, BELL_LIST } from '../../audio/engine.js';
+import { engine } from '../../audio/engine.js';
 import { player } from '../../player.js';
 import { SCENES } from '../../data/scenes.js';
 import { P } from '../../platform.js';
+import { speakGuide, stopGuideNow } from '../../voice-guide.js';
 import { VOICE_STYLES, EMOTIONS, applyStyleEmotion, styleById, emotionById, toneLabel, TONE_PRESETS, applyTonePreset, tonePresetById, effectivePitch, semiLabel } from '../../voice-style.js';
 import { WEEK, pad2, dateKey } from '../../lib/util.js';
 
@@ -65,14 +66,18 @@ function VoiceSection({ st }) {
           <div class="chips">{(s.myTones || []).map((x) => <button type="button" class="chip" onClick={() => actions.setMany({ toneSemi: x.toneSemi, toneBright: x.toneBright, rate: x.rate, pitch: x.pitch, voiceStyle: x.voiceStyle, emotion: x.emotion, pauseScale: x.pauseScale, tonePreset: 'custom' })}>{x.name}</button>)}
           <button type="button" class="chip" onClick={() => { actions.saveMyTone(); nav.toast('지금 톤을 저장했어요'); }}>+ 지금 톤 저장</button>
           {(s.myTones || []).length > 0 && <button type="button" class="chip" onClick={() => actions.deleteMyTone(s.myTones[0].id)}>최근 저장 지우기</button>}</div></div>
-        <div class="row col"><span class="row-main"><b>음색 밝기</b><span>{toneLabel(s.toneBright || 0)} · 배경음·종소리 음색과 목소리 인상</span></span><Range value={s.toneBright || 0} min={-1} max={1} step={0.1} label="음색 밝기" onInput={(v) => actions.set('toneBright', v)} /></div>
+        <div class="row col"><span class="row-main"><b>음색 밝기</b><span>{toneLabel(s.toneBright || 0)} · 배경음·안내 음색과 목소리 인상</span></span><Range value={s.toneBright || 0} min={-1} max={1} step={0.1} label="음색 밝기" onInput={(v) => actions.set('toneBright', v)} /></div>
         <div class="row col"><span class="row-main"><b>빠르기</b><span>{s.rate < 0.85 ? '느리게' : s.rate > 1.02 ? '빠르게' : '보통'} · {Math.round(s.rate * 100)}%</span></span><Range value={s.rate} min={0.6} max={1.3} step={0.05} label="말 빠르기" onInput={(v) => actions.set('rate', v)} /></div>
         <div class="row col"><span class="row-main"><b>높낮이</b><span>{Math.round(s.pitch * 100)}%</span></span><Range value={s.pitch} min={0.7} max={1.3} step={0.05} label="목소리 높낮이" onInput={(v) => actions.set('pitch', v)} /></div>
         <div class="row col"><span class="row-main"><b>목소리 크기</b><span>{Math.round(s.voiceVol * 100)}%</span></span><Range value={s.voiceVol} min={0.2} max={1} step={0.05} label="목소리 크기" onInput={(v) => actions.set('voiceVol', v)} /></div>
         <div class="row col"><span class="row-main"><b>문장 사이 쉼</b><span>{Math.round((s.pauseScale == null ? 1.4 : s.pauseScale) * 100)}%</span></span><Range value={s.pauseScale == null ? 1.4 : s.pauseScale} min={0.6} max={2.2} step={0.1} label="문장 사이 쉼" onInput={(v) => actions.set('pauseScale', v)} /></div>
         <Row title="배경음 낮추기" desc="안내 음성이 나올 때 배경음을 줄여요"><Toggle on={s.duckAmbient !== false} onChange={(v) => actions.set('duckAmbient', v)} label="배경음 낮추기" /></Row>
         <div class="row col"><span class="row-main"><b>배경음 낮추는 정도</b><span>안내 중 배경음 {Math.round((s.duckLevel == null ? 0.55 : s.duckLevel) * 100)}%</span></span><Range value={s.duckLevel == null ? 0.55 : s.duckLevel} min={0.2} max={1} step={0.05} label="배경음 낮추는 정도" onInput={(v) => actions.set('duckLevel', v)} /></div>
-        <div class="row col"><span class="row-main"><b>종소리 크기</b><span>{Math.round((s.bellVol == null ? 0.45 : s.bellVol) * 100)}%</span></span><Range value={s.bellVol == null ? 0.45 : s.bellVol} min={0.1} max={1} step={0.05} label="종소리 크기" onInput={(v) => actions.set('bellVol', v)} /></div>
+        <div data-no-voice="1">
+          <Row title="모든 부분 음성 안내" desc="화면 이동·선택·카드·달력·알림까지 전부 목소리로 읽어요"><Toggle on={s.voiceGuide !== false} onChange={(v) => { actions.set('voiceGuide', v); if (v) speakGuide('모든 부분 음성 안내를 켰어요. 이제 화면의 모든 부분을 목소리로 읽어 드려요.'); else stopGuideNow(); }} label="모든 부분 음성 안내" /></Row>
+          <Row title="호흡 단계 음성" desc="들이쉬어요·내쉬어요를 단계마다 읽어요"><Toggle on={s.breathVoice !== false} onChange={(v) => { actions.set('breathVoice', v); if (v) speakGuide('호흡 단계 음성을 켰어요.'); }} label="호흡 단계 음성" /></Row>
+          <Row title="타이머 음성 안내" desc="시작·중간·마침을 목소리로 알려요"><Toggle on={s.timerVoice !== false} onChange={(v) => { actions.set('timerVoice', v); if (v) speakGuide('타이머 음성 안내를 켰어요.'); }} label="타이머 음성 안내" /></Row>
+        </div>
         <Row title="들어 보기" desc="지금 설정으로 한 문장을 읽어요" onClick={test} icon="volume" />
       </div>
       <p class="hint">낮숨은 녹음된 목소리 대신 기기의 글 읽기 기능(TTS, 글자를 소리로 바꿔 주는 기능)을 씁니다. {P.kind === 'ios' ? '목소리가 어색하면 iPhone 설정 앱의 손쉬운 사용 메뉴에서 읽어 주기에 쓰는 음성을 더 좋은 품질로 내려받아 보세요(메뉴 이름은 iOS 버전마다 조금 다릅니다).' : '목소리가 어색하거나 나오지 않으면 기기 설정에서 고른 언어의 음성을 내려받아 주세요.'}
@@ -113,8 +118,6 @@ export function SettingsPage() {
   const st = useStore();
   const s = st.settings;
   const [langOpen, setLangOpen] = useState(false);
-  const bells = [{ id: 'none', name: '끔' }].concat(BELL_LIST);
-  const ring = (id) => { actions.set('bell', id); if (id !== 'none' && player.state.status === 'idle') engine.unlock().then(() => engine.bell(id, 0, 0.6)); };
   return (
     <Page title="설정">
       <Section title="화면">
@@ -132,13 +135,10 @@ export function SettingsPage() {
       <Section title="깨우기">
         <div class="card list">
           <div class="row col"><span class="row-main"><b>기본 길이</b><span>문장 사이 쉬는 시간이 달라져요</span></span><Seg options={LENGTHS.map((l) => ({ id: l.id, name: l.name }))} value={s.lengthId} onChange={(v) => actions.set('lengthId', v)} small /></div>
-          <div class="row col"><span class="row-main"><b>종소리</b><span>시작과 끝, 활력 타이머에서 울려요</span></span><Chips options={bells} value={s.bell} onChange={ring} /></div>
-          <Row title="깨우기 안내 시작 종" desc="첫 문장 전에 종을 한 번 울려요"><Toggle on={s.startBell} onChange={(v) => actions.set('startBell', v)} label="시작 종" /></Row>
           <Row title="자막" desc="읽어 주는 문장을 화면에도 보여 줘요"><Toggle on={s.subtitles} onChange={(v) => actions.set('subtitles', v)} label="자막" /></Row>
           <div class="row col"><span class="row-main"><b>자막 크기</b><span>재생 화면 자막 글자 크기</span></span><Seg options={[{ id: 'small', name: '작게' }, { id: 'normal', name: '보통' }, { id: 'large', name: '크게' }]} value={s.subtitleSize || 'normal'} onChange={(v) => actions.set('subtitleSize', v)} small /></div>
           <Row title="화면 켜 두기" desc="깨우기를 하는 동안 화면이 꺼지지 않아요"><Toggle on={s.keepAwake} onChange={(v) => actions.set('keepAwake', v)} label="화면 켜 두기" /></Row>
           <Row title="진동" desc="호흡이 바뀔 때 짧게 알려요"><Toggle on={s.haptics} onChange={(v) => actions.set('haptics', v)} label="진동" /></Row>
-          <Row title="호흡 안내음" desc="들숨엔 올라가고 날숨엔 내려가는 낮은 음"><Toggle on={s.breathTones} onChange={(v) => actions.set('breathTones', v)} label="호흡 안내음" /></Row>
           <Row title="다음 깨우기 이어서" desc="끝나면 같은 갈래의 다음 깨우기을 이어서 재생해요"><Toggle on={!!s.autoNext} onChange={(v) => actions.set('autoNext', v)} label="다음 깨우기 이어서" /></Row>
           <div class="row col"><span class="row-main"><b>배경음 크기</b><span>{Math.round(s.ambientVol * 100)}%</span></span><Range value={s.ambientVol} min={0} max={1} step={0.05} label="배경음 크기" onInput={(v) => player.setAmbVol(v)} /></div>
           <div class="row col"><span class="row-main"><b>기본 배경음</b><span>깨우기에 정해진 소리가 없을 때 써요</span></span>
@@ -214,7 +214,7 @@ export function AboutPage() {
       <div class="about-head"><span class="about-mark" /><h2>낮숨</h2><p>태양처럼 몸을 깨우는 시간{info && info.version ? ' · ' + info.version : ''}</p></div>
       <div class="card pad prose">
         <h3>이 앱은</h3>
-        <p>혼자 쓰려고 만든 깨우기 앱입니다. 광고도, 로그인도, 인터넷 연결도 없습니다. 안내 글은 모두 새로 썼고, 배경음과 종소리는 기기 안에서 계산해 만들어 냅니다.</p>
+        <p>혼자 쓰려고 만든 깨우기 앱입니다. 광고도, 로그인도, 인터넷 연결도 없습니다. 안내 글은 모두 새로 썼고, 배경음과 안내는 기기 안에서 계산해 만들어 냅니다.</p>
         <h3>알아 두세요</h3>
         <p>낮숨은 마음을 쉬게 돕는 도구이며 진단이나 치료를 대신하지 않습니다. 깨우기 중에 불편함이 커지면 멈추고 눈을 뜬 채 쉬어 주세요. 운전 중이거나 주의가 필요한 일을 할 때는 쓰지 마세요.</p>
         <p>마음이 많이 힘들 때는 혼자 견디지 말고 도움을 청해 주세요. 한국에서는 자살예방 상담전화 <a href="tel:109">109</a>, 정신건강 위기상담전화 <a href="tel:15770199">1577-0199</a>로 24시간 연결됩니다. 위급하면 119로 전화하세요. (번호는 바뀔 수 있으니 보건복지부 안내를 확인하세요.)</p>

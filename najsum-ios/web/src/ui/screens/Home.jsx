@@ -8,6 +8,7 @@ import { useStore, actions, stats, todaySlots, todayMinutes } from '../../store.
 import { todayPicks, MOODS, CATS, catById, sessionById, COURSES, QUOTES, TIPS } from '../../data/catalog.js';
 import { slotOf, SLOT_LABEL, moonPhase, dayIndex, dateKey, WEEK } from '../../lib/util.js';
 import { P } from '../../platform.js';
+import { speakGuide, stopGuideNow } from '../../voice-guide.js';
 import { LiveScene } from '../../fx/Scene.jsx';
 import { heroScene, sceneById } from '../../data/scenes.js';
 import { ToolGlyph } from '../../fx/Glyphs.jsx';
@@ -48,6 +49,21 @@ export function Home() {
       </header>
       <h1 class="greet">{name ? name + '님, ' : ''}{GREET[slotOf(now)]}</h1>
 
+      <section class="rf2-hero">
+        <img src="img/refresh/hero.webp" alt="" />
+        <span class="rf2-shade" />
+        <div class="rf2-hero-text">
+          <span class="eyebrow">낮숨 2.1 · 모든 부분 음성 안내 · 3분 아침 리프레시{st.refresh.some((r) => r.k === dateKey(now)) ? ' · 오늘 마침' : ''}</span>
+          <h2>기분을 고르고,<br />몸을 깨우고,<br />작은 일 하나로 열어요</h2>
+          <p>오늘의 날씨 20초 · 몸 깨우기 60초 · 한마디 40초 · 작은 시작 30초 · 하루 열기 30초</p>
+          <div class="btn-row"><button class="btn moon" onClick={() => nav.push('refresh')}>3분 시작하기</button><button class="btn ghost light" onClick={() => nav.push('refreshCal')}>아침 달력</button><button class="btn ghost light" data-no-voice="1" aria-pressed={st.settings.voiceGuide !== false ? 'true' : 'false'} onClick={() => { const v = st.settings.voiceGuide === false; actions.set('voiceGuide', v); if (v) speakGuide('음성 안내를 켰어요. 모든 부분을 목소리로 읽어 드려요.'); else stopGuideNow(); }}>{st.settings.voiceGuide !== false ? '음성 안내 켜짐' : '음성 안내 꺼짐'}</button></div>
+        </div>
+      </section>
+      <div class="rf2-steps">
+        {[['오늘의 날씨','기분 그림 고르기','img/scenes/dawn-sea-m.webp'],['몸 깨우기','기지개·물·커튼·걷기','img/refresh/stretch.webp'],['오늘의 한마디','문장 카드 3장','img/refresh/table.webp'],['작은 시작','몸·공간·사람·일','img/refresh/desk.webp'],['하루 열기','아침 카드 완성','img/refresh/greet.webp']].map((x,i)=>(
+          <button onClick={() => nav.push('refresh')}><img src={x[2]} alt="" /><span><b>{i+1}. {x[0]}</b><small>{x[1]}</small></span></button>
+        ))}
+      </div>
       <section class="hero">
         <LiveScene scene={hs} cls="hero-scn" phase={mp.phase} pos={[0.5, hg.hy]} />
         <div class="hero-shade" />
@@ -72,6 +88,7 @@ export function Home() {
           <button class="btn moon" onClick={() => nav.sheet('session', { id: pick.id })}><Icon name="play" size={16} />시작하기</button>
         </div>
       </section>
+
 
       <div class="goal">
         <div class="goal-text"><span>오늘 <b>{mins}분</b> / 목표 {goal}분</span><span>{doneCount === 3 ? '세 번 모두 채웠어요' : s.streak > 0 ? '연속 ' + s.streak + '일째' : '오늘 첫 활력을 채워 볼까요'}</span></div>

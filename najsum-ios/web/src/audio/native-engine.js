@@ -7,7 +7,7 @@ import { OAC, renderLayerData, renderBellData, renderToneData, wavBase64, bellTa
 import { P } from '../platform.js';
 
 const CHUNK = 720 * 1024;   // 파일을 나눠 보내는 크기(base64 글자 수, 4의 배수)
-const FX_TRIM = 0.8;        // 기기 쪽에는 압축기가 없어 종소리를 조금 낮춰 낸다
+const FX_TRIM = 0.8;        // 기기 쪽에는 압축기가 없어 안내를 조금 낮춰 낸다
 const STALE = 1.5;          // 이보다 오래 지난 종·신호음은 울리지 않는다(화면이 멈췄다 깨어난 경우)
 const send = (m, a, wait) => P.audio.send(m, a, wait);
 const fileKey = (id, i) => 'v1_' + String(id).replace(/[^a-z0-9]/gi, '-') + '_' + i;
@@ -78,7 +78,7 @@ export class NativeEngine {
     this.ready.set(key, p);
     return p;
   }
-  // 자주 쓰는 종소리를 미리 만들어 둔다(첫 종이 늦지 않게)
+  // 자주 쓰는 안내를 미리 만들어 둔다(첫 종이 늦지 않게)
   warm(types) { for (const t of types) if (t && t !== 'none') this.provide('bell_' + t, () => renderBellData(t)).catch(() => {}); }
 
   load(id) {
@@ -169,12 +169,8 @@ export class NativeEngine {
       if (!this.fxFlush) this.fxFlush = Promise.resolve().then(() => { this.fxFlush = null; const items = this.fxBuf; this.fxBuf = []; if (items.length) send('fx', { items }); });
     }, () => {});
   }
-  // 종소리. when은 엔진 시계 기준 시각(0이면 지금)
-  bell(type = 'bowl', when = 0, vol = 0.7) {
-    if (when && when < this.now() - STALE) return bellTail(type);
-    this.fxAdd('bell_' + type, () => renderBellData(type), when, clamp(vol / FX_GAIN * FX_TRIM, 0, 1));
-    return bellTail(type);
-  }
+  // 안내. when은 엔진 시계 기준 시각(0이면 지금)
+  bell() { return 0; }
   // 호흡 신호음
   tone(f0, f1, when, dur, vol = 0.12) {
     if (when && when + dur < this.now() - STALE) return;

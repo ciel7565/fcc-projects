@@ -11,7 +11,7 @@ const DEFAULT = () => ({
   settings: {
     theme: 'light', voiceId: '', rate: 1.04, pitch: 1.12, voiceVol: 1, ambientVol: 0.4, defaultAmbient: 'birds', pauseScale: 0.7, duckAmbient: true, autoNext: false,
     voiceStyle: 'dark', emotion: 'sleep', toneBright: 0.8, bellVol: 0.55, duckLevel: 0.5, tonePreset: 'bright', toneSemi: 2, myTones: [],
-    bell: 'bowl', startBell: false, subtitles: true, subtitleSize: 'normal', favSort: 'recent', keepAwake: true, haptics: true, breathTones: true,
+    bell: 'none', startBell: false, voiceGuide: true, breathVoice: true, timerVoice: true, subtitles: true, subtitleSize: 'normal', favSort: 'recent', keepAwake: true, haptics: true, breathTones: false,
     lengthId: 'normal', sleepKeepMin: 0, motion: 'rich', playerScene: 'auto', breathCustom: [4, 0, 6, 0], lang: '', plusCode: '',
   },
   reminders: [
@@ -20,6 +20,7 @@ const DEFAULT = () => ({
     { id: 'night', label: '저녁 충전', body: '내일을 위한 가벼운 움직임 어때요?', hour: 18, minute: 30, days: [1, 1, 1, 1, 1, 1, 1], enabled: false },
   ],
   history: [], favorites: [], journal: [], moods: [],
+  refresh: [], refreshFav: [], refreshCustom: [], refreshTomorrow: '',
   courses: {}, challenge: null, mixes: [], badges: {}, ttsCal: { cps: 5, n: 0 },
   pending: null, // 진행 중인 명상의 메모. 앱이 꺼졌다 켜져도 기록을 마저 남기기 위한 것(iOS)
 });
@@ -53,14 +54,15 @@ function merge(base, inc) {
   }
   if (inc.settings && inc.settings.sleepKeepMin === 20) out.settings.sleepKeepMin = 0;
   out.ttsCal = Object.assign({}, base.ttsCal, isObj(inc.ttsCal) ? inc.ttsCal : {});
-  for (const k of ['history', 'favorites', 'journal', 'moods', 'mixes', 'reminders']) if (!Array.isArray(out[k])) out[k] = base[k];
+  for (const k of ['history', 'favorites', 'journal', 'moods', 'mixes', 'reminders', 'refresh', 'refreshFav', 'refreshCustom']) if (!Array.isArray(out[k])) out[k] = base[k];
   for (const k of ['courses', 'badges']) if (!isObj(out[k])) out[k] = {};
   // 백업 파일이 깨졌거나 손으로 고쳐진 값이어도 화면이 NaN·오류로 멈추지 않게 범위 안으로 다듬는다
   const s = out.settings, d = base.settings;
   s.rate = numIn(s.rate, 0.6, 1.3, d.rate); s.pitch = numIn(s.pitch, 0.7, 1.3, d.pitch);
   s.voiceVol = numIn(s.voiceVol, 0, 1, d.voiceVol); s.ambientVol = numIn(s.ambientVol, 0, 1, d.ambientVol);
   s.pauseScale = numIn(s.pauseScale, 0.6, 2.2, d.pauseScale); s.duckLevel = numIn(s.duckLevel, 0.2, 1, d.duckLevel);
-  s.bellVol = numIn(s.bellVol, 0.1, 1, d.bellVol); s.toneBright = numIn(s.toneBright, -1, 1, d.toneBright);
+  s.bell = 'none'; s.startBell = false; s.bellVol = 0; s.breathTones = false;
+  s.voiceGuide = s.voiceGuide !== false; s.breathVoice = s.breathVoice !== false; s.timerVoice = s.timerVoice !== false; s.toneBright = numIn(s.toneBright, -1, 1, d.toneBright);
   s.toneSemi = Math.round(numIn(s.toneSemi, -12, 12, 0)); s.sleepKeepMin = numIn(s.sleepKeepMin, 0, 120, d.sleepKeepMin);
   s.myTones = (Array.isArray(s.myTones) ? s.myTones : []).filter(isObj).slice(0, 12).map((x, i) => ({
     id: typeof x.id === 'string' && x.id ? x.id : 'tone-' + i, name: typeof x.name === 'string' && x.name ? x.name : '내 톤 ' + (i + 1),
@@ -75,6 +77,10 @@ function merge(base, inc) {
   out.ttsCal.cps = numIn(out.ttsCal.cps, 2, 12, base.ttsCal.cps); out.ttsCal.n = numIn(out.ttsCal.n, 0, 40, 0);
   out.history = out.history.filter((h) => isObj(h) && Number.isFinite(+h.at) && Number.isFinite(+h.sec));
   out.journal = out.journal.filter(isObj); out.moods = out.moods.filter(isObj);
+  out.refresh = out.refresh.filter((r) => isObj(r) && typeof r.k === 'string').slice(0, 800);
+  out.refreshFav = out.refreshFav.filter((x) => typeof x === 'string').slice(0, 100);
+  out.refreshCustom = out.refreshCustom.filter((x) => typeof x === 'string' && x.trim()).slice(0, 30);
+  out.refreshTomorrow = typeof out.refreshTomorrow === 'string' ? out.refreshTomorrow : '';
   out.favorites = out.favorites.filter((x) => typeof x === 'string');
   out.mixes = out.mixes.filter((m) => isObj(m) && isObj(m.mix));
   out.reminders = out.reminders.filter(isObj).map((r) => Object.assign({}, r, {
@@ -189,6 +195,11 @@ export const actions = {
   },
   pending(p) { if (p || state.pending) update((d) => { d.pending = p || null; }); },
   toggleFav(sid) { update((d) => { d.favorites = d.favorites.indexOf(sid) >= 0 ? d.favorites.filter((x) => x !== sid) : [sid].concat(d.favorites); }); },
+  saveRefresh(r) { const k = dateKey(); update((d) => { d.refresh = [Object.assign({ k, at: Date.now() }, r)].concat(d.refresh.filter((x) => x.k !== k)).slice(0, 800); }); },
+  toggleRefreshFav(t) { update((d) => { d.refreshFav = d.refreshFav.indexOf(t) >= 0 ? d.refreshFav.filter((x) => x !== t) : [t].concat(d.refreshFav).slice(0, 100); }); },
+  addRefreshCustom(t) { const v = String(t || '').trim().slice(0, 40); if (v) update((d) => { d.refreshCustom = [v].concat(d.refreshCustom.filter((x) => x !== v)).slice(0, 30); }); return v; },
+  setRefreshTomorrow(t) { update((d) => { d.refreshTomorrow = String(t || ''); }); },
+  clearRefresh() { update((d) => { d.refresh = []; d.refreshFav = []; d.refreshCustom = []; d.refreshTomorrow = ''; }); },
   mood(v) { update((d) => { const k = dateKey(); d.moods = [{ k, v, at: Date.now() }].concat(d.moods.filter((m) => m.k !== k)).slice(0, 800); }); },
   saveJournal(j) {
     update((d) => {
